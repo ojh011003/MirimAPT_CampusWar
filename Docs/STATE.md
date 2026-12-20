@@ -24,6 +24,8 @@
 
 ## 최근 완료
 
+- A 3단계 · `codex/a-start`. NightShift가 NightShiftState 한 개를 소유해 목표·잔액·부적·완료·오판·퇴마·생존을 표시한다. `Tools > MirimAPT > Validate Night Shift`에서 순서 위반·잔액 부족·중복 입력·종료 후 입력을 검사한다. Unity 6000.7.1f1 복사본의 DummyDemo에서 가상 E로 인터폰 → 택배 → 전달점 → 책상 → 분리수거장 문, R로 결과 확인(100코인·부적 0·완료 2·퇴마 1). 검사 장치가 각 대상 앞으로 이동했다. Editor Search 인덱싱 예외와 별개로 검사 종료 코드 0. HUD 육안·Windows 빌드 미검증. 다음은 4단계 대화·상점 UI다.
+
 - `codex/a-start` 조작 개정 · DummyDemo에서 E 상호작용, F 손전등, Space 지상 점프, R 부적 요청. 기존 커서 잠금·숨김 유지. Unity 6000.7.1f1 Play Mode 복사본에서 택배 수령, 손전등 전환, 점프·착지, 장기 누름 1회 및 UI 입력 차단 확인. 씬 파일 변경 없음. V4는 main에 있다. 실제 커서 표시와 독립 빌드는 미검증.
 
 - A 2단계 · `codex/a-start`. DummyDemo에 CharacterController, 1.6m 카메라, 중앙 조준점과 2.5m E 안내를 연결했다. ActionId 끝에 PickupParcel 추가. Unity 6000.7.1f1 Play Mode에서 계단·기계실 문 앞 왕복, 5종 대상 식별, 거리·벽 차단, E/F 장기 누름 1회, UI 잠금·해제, ESC·클릭 입력 상태 전환을 자동 검사했다(`Logs/StageTwoProbe.log`). 실제 마우스 포인터와 한글 가독성, 독립 빌드는 미검증. 다음은 3단계 단일 상태 관리자를 기존 신호에 연결하는 작업이다.
