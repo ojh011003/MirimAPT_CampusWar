@@ -382,3 +382,8 @@ Patrol의 한글 일지형 상호작용 안내에 책상·진열대 부적 구�
 ### 게임 시작과 경비실 방문 프롤로그
 
 MainMenuController가 게임 시작 버튼에서 MirimV4 로드 완료 시 Patrol에 프롤로그를 요청한다. Opening.cs의 기존 시작 조건과 중복 방지를 사용한다. Unity 6000.7.1f1 런타임 컴파일 및 씬 참조 확인. 배치 편집기가 프로젝트를 연 직후 코드 1로 종료해 버튼 클릭 재현은 미검증이다. 다음은 MainMenu Play Mode에서 게임 시작 후 키 입력 없이 방문 장면을 확인하는 것이다.
+
+### 경비실 노후 형광등 GuardLamp01
+- Assets/Weather01/PatrolWeather.cs에서 Assets/World/GuardLamp01/Resources/BoothLights.prefab을 런타임 생성. 기존 점광원 3개만 비활성, 천장 2등·천장 반사 보조광·전후 보호망 벽등. 경비실 유리 첫 재질만 광택 완화. 빗방울·씬 저장·상호작용 변경 없음.
+- ArtSource/GuardLamp01/build.py를 Blender 5.3 -b --factory-startup -P 로 실행. Daylight/Tungsten PNG를 에셋 폴더에 복사 후 Import.cs를 Unity CLI script eval로 실행. 자체 형상·형광관 열화 무늬, 기존 Breaker02 도장(ambientCG PaintedMetal013 CC0) 재사용.
+- 6000.7.0f1 PC_RPAsset MirimV4 Play, Capture.cs로 [천장](../ArtSource/GuardLamp01/After3.png)·[책상](../ArtSource/GuardLamp01/After1.png)·[입구](../ArtSource/GuardLamp01/After2.png) 확인. Validate.cs로 발광 키워드와 감광·모의 소등 검증. 초기화 오류 수정 후 최종 Play 콘솔 오류 0. 저사양·지정 버전 빌드와 실제 프롤로그 전체 정전은 미확인. 다음은 지하 왕복 시 복전 확인.
