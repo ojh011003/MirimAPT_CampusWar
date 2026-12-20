@@ -161,7 +161,7 @@ namespace Mirim.World
                 else PauseMenu.Toggle();
                 return;
             }
-            if (PauseMenu.IsPaused) return;
+            if (PauseMenu.IsPaused || shift.InScare) return;
             if (keys == null || uiLocked || lockChangedFrame == Time.frameCount) return;
             if (feeds && feeds.Watching)
             {
@@ -242,7 +242,7 @@ namespace Mirim.World
         void OnGUI()
         {
             float x = Screen.width*.5f, y = Screen.height*.5f;
-            if (uiLocked) return;
+            if (uiLocked || shift.InScare) return;
             if (opening != null) { DrawOpening(); return; }
             if (feeds && feeds.Watching) { feeds.Draw(true); return; }
             bool locked = !released;

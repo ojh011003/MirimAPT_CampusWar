@@ -235,7 +235,7 @@ namespace Mirim.World
             Restore();if(root){root.SetActive(false);Destroy(root);}
         }
         public void Impact()=>audio.Play();
-        static AudioClip SynthesizeImpact()
+        internal static AudioClip SynthesizeImpact()
         {
             const int rate=24000;
             var rng=new System.Random(1943);
