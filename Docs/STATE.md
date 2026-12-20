@@ -24,6 +24,8 @@
 
 ## 최근 완료
 
+- `codex/a-start` 조작 개정 · DummyDemo에서 E 상호작용, F 손전등, Space 지상 점프, R 부적 요청. 기존 커서 잠금·숨김 유지. Unity 6000.7.1f1 Play Mode 복사본에서 택배 수령, 손전등 전환, 점프·착지, 장기 누름 1회 및 UI 입력 차단 확인. 씬 파일 변경 없음. V4는 main에 있다. 실제 커서 표시와 독립 빌드는 미검증.
+
 - A 2단계 · `codex/a-start`. DummyDemo에 CharacterController, 1.6m 카메라, 중앙 조준점과 2.5m E 안내를 연결했다. ActionId 끝에 PickupParcel 추가. Unity 6000.7.1f1 Play Mode에서 계단·기계실 문 앞 왕복, 5종 대상 식별, 거리·벽 차단, E/F 장기 누름 1회, UI 잠금·해제, ESC·클릭 입력 상태 전환을 자동 검사했다(`Logs/StageTwoProbe.log`). 실제 마우스 포인터와 한글 가독성, 독립 빌드는 미검증. 다음은 3단계 단일 상태 관리자를 기존 신호에 연결하는 작업이다.
 
 - A 1단계 · `codex/a-start`. Unity 6000.7.1f1에서 `Tools > MirimAPT > Build Dummy Demo`로 `Assets/Scenes/DummyDemo.unity` 생성. 경비실 바닥 0m → 반층 회전 계단참 −1.5m → 지하 −3m, 차량 하부 0.32m. 씬 재실행·재로드 후 생성 노드 255개, 미저장 씬과 사용자 루트·중첩 자식 보존, Missing Script 0개, Visual 충돌체·아트 경로·Editor 코드 의존성 없음. 양쪽 경사 충돌면 높이와 1.6m 시점의 키 고리 렌더 확인. 원본 SampleScene 해시 동일. 검사 로그 `Logs/DummyDemoFinal.log`, 렌더 `Logs/DummyDemoCarKey.png`. 실제 조작 왕복과 독립 빌드는 미검증. 다음은 2단계 플레이어·상호작용 연결 후 계단 왕복이다.

@@ -12,6 +12,7 @@ namespace MirimAPT.World
         [SerializeField] private float degreesPerPixel = .12f;
         private CharacterController body;
         private Transform eye;
+        private Light flashlight;
         private float pitch;
         private float fallSpeed;
         private bool uiLocked;
@@ -26,6 +27,16 @@ namespace MirimAPT.World
         {
             body = GetComponent<CharacterController>();
             eye = GetComponentInChildren<Camera>().transform;
+            flashlight = new GameObject("Guard flashlight").AddComponent<Light>();
+            flashlight.transform.SetParent(eye, false);
+            flashlight.transform.localPosition = new Vector3(.09f, -.08f, .08f);
+            flashlight.type = LightType.Spot;
+            flashlight.range = 18f;
+            flashlight.spotAngle = 50f;
+            flashlight.innerSpotAngle = 28f;
+            flashlight.intensity = 6f;
+            flashlight.shadows = LightShadows.Soft;
+            flashlight.enabled = false;
             promptFont = Font.CreateDynamicFontFromOSFont("Malgun Gothic", 18);
             korean = promptFont && promptFont.HasCharacter('택');
         }
@@ -111,23 +122,26 @@ namespace MirimAPT.World
                 direction.y = keyboard.wKey.ReadValue() - keyboard.sKey.ReadValue();
                 running = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
             }
-            Move(direction, running, Time.deltaTime);
+            bool jump = keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
+            Move(direction, running, jump, Time.deltaTime);
             target = FindTarget();
             if (keyboard == null) return;
             if (target && keyboard.eKey.wasPressedThisFrame) GameSignals.Send(target.action);
-            if (!uiLocked && lockChangedFrame != Time.frameCount && keyboard.fKey.wasPressedThisFrame)
-                GameSignals.Send(ActionId.UseCharm);
+            if (uiLocked || lockChangedFrame == Time.frameCount) return;
+            if (keyboard.fKey.wasPressedThisFrame) flashlight.enabled = !flashlight.enabled;
+            if (keyboard.rKey.wasPressedThisFrame) GameSignals.Send(ActionId.UseCharm);
         }
 
-        private void Move(Vector2 direction, bool running, float dt)
+        private void Move(Vector2 direction, bool running, bool jump, float dt)
         {
             direction = Vector2.ClampMagnitude(direction, 1f);
             Vector3 velocity = (transform.right * direction.x + transform.forward * direction.y)
                 * (running ? runSpeed : walkSpeed);
-            if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
+            if (body.isGrounded) fallSpeed = jump ? Mathf.Sqrt(-2f * Physics.gravity.y) : -2f;
             fallSpeed += Physics.gravity.y * dt;
             velocity.y = fallSpeed;
-            body.Move(velocity * dt);
+            var collisions = body.Move(velocity * dt);
+            if ((collisions & CollisionFlags.Above) != 0 && fallSpeed > 0f) fallSpeed = 0f;
         }
 
         private WorldInteraction FindTarget()
