@@ -21,6 +21,35 @@ public sealed class NightShift : MonoBehaviour
     public ResidentRoutine Grandmother => escort ? escort.Grandmother : null;
     private bool doorChoicePending;
     private bool requestedParcel;
+    private AudioSource bell;
+    private bool ExpectingVisitor => State.Stage == ShiftStage.MeetGrandmother || State.Stage == ShiftStage.MeetResident;
+
+    public void SetOfficeBell(Transform intercom)
+    {
+        if (bell) return;
+        bell = intercom.gameObject.AddComponent<AudioSource>();
+        bell.playOnAwake = false;
+        bell.clip = Resources.Load<AudioClip>("OfficeCallBell");
+        bell.loop = true;
+        bell.spatialBlend = 1f;
+        bell.dopplerLevel = 0f;
+        bell.minDistance = 1f;
+        bell.maxDistance = 10f;
+        bell.rolloffMode = AudioRolloffMode.Linear;
+    }
+
+    public void ReadVisitorKeys(Keyboard keys)
+    {
+        if (inOpening || page != Page.Field || ui == null || transitionFrame == Time.frameCount) return;
+        Mission visitor;
+        if (keys.digit9Key.wasPressedThisFrame || keys.numpad9Key.wasPressedThisFrame) visitor = Mission.Parcel;
+        else if (keys.digit0Key.wasPressedThisFrame || keys.numpad0Key.wasPressedThisFrame) visitor = Mission.Resident;
+        else return;
+        if (!State.CallVisitor(visitor)) return;
+        GameSignals.Play(Cue.Spawn, visitor);
+        RefreshHud();
+    }
+
     private bool heardWaiting;
     private bool awaitingResident;
     private string dailyLine;
@@ -40,11 +69,19 @@ public sealed class NightShift : MonoBehaviour
     private bool IsDialogue => page==Page.Intercom || page==Page.Daily || page==Page.Resident || page==Page.Ghost || page==Page.Parking || page==Page.WaitCall || page==Page.ParcelRequest || page==Page.ParcelThanks || page==Page.GuideTalk;
 
     public bool CanGreet(Transform eye) => page==Page.Field && escort &&
-        (escort.AimingAtParkingResident(eye) || escort.AimingAtGuide(eye) || escort.AimingAtGrandmother(eye));
+        ((ExpectingVisitor && escort.AimingAtReception(eye)) || escort.AimingAtParkingResident(eye) || escort.AimingAtGuide(eye) || escort.AimingAtGrandmother(eye));
 
     public void Greet(Transform eye)
     {
         if (!CanGreet(eye) || transitionFrame==Time.frameCount) return;
+        if (ExpectingVisitor && escort.AimingAtReception(eye))
+        {
+            if (State.Apply(ActionId.AcceptRequest) != ShiftReply.Accepted) return;
+            if (bell) bell.Stop();
+            if (State.CurrentMission == Mission.Parcel) ShowParcelRequest();
+            else Show(Page.Resident);
+            return;
+        }
         if(escort.AimingAtParkingResident(eye)) { Show(Page.Parking); return; }
         if(escort.AimingAtGuide(eye)) { Show(Page.GuideTalk); return; }
         dailyLine=escort.Grandmother.Talk();
@@ -62,6 +99,7 @@ public sealed class NightShift : MonoBehaviour
             resumeEscort = escort && escort.enabled;
             resumeRoutine = Grandmother && Grandmother.enabled;
         }
+        if (value && bell) bell.Stop();
         if (resumeEscort && escort) escort.enabled = !value;
         if (resumeRoutine && Grandmother) Grandmother.enabled = !value;
         ui?.ShowHud(!value);
@@ -76,6 +114,15 @@ public sealed class NightShift : MonoBehaviour
     private void Start()
     {
         if(!TryGetComponent(out escort)) escort=gameObject.AddComponent<ShiftEscort>();
+        if (!bell)
+        {
+            foreach (var station in FindObjectsByType<MirimAPT.World.WorldInteraction>())
+                if (station.gameObject.scene == gameObject.scene && station.action == ActionId.Intercom)
+                {
+                    SetOfficeBell(station.transform);
+                    break;
+                }
+        }
         ui=new ShiftCanvas(transform,Select,Advance,OpenChoice);
         ui.ShowHud(!inOpening);
         RefreshHud();
@@ -84,6 +131,7 @@ public sealed class NightShift : MonoBehaviour
     {
         GameSignals.OnAction-=Handle;
         if (active!=this) return;
+        if (bell) bell.Stop();
         if (page!=Page.Field) GameSignals.LockInput(false);
         if(ui!=null) ui.Close();
         page=Page.Field;
@@ -118,7 +166,7 @@ public sealed class NightShift : MonoBehaviour
             if(State.Apply(action)==ShiftReply.Accepted) Notify("차 키가 있다.","There is a car key.",true);
             return;
         }
-        if(awaitingResident) return;
+        if(awaitingResident || action == ActionId.AcceptRequest) return;
         if(action==ActionId.Deliver && State.Stage==ShiftStage.DeliverParcel && !escort.AtDelivery)
         {
             Notify("할머니와 함께 전달 지점에 도착하세요.","Follow Grandmother to the delivery point.");
@@ -169,7 +217,7 @@ public sealed class NightShift : MonoBehaviour
             return;
         }
         ui.Notice("","");
-        if(action==ActionId.Intercom)
+        if(action==ActionId.Intercom || action==ActionId.DeskPurchase)
         {
             awaitingResident=State.CurrentMission==Mission.Resident;
             GameSignals.Play(Cue.Spawn,State.CurrentMission);
@@ -260,17 +308,21 @@ public sealed class NightShift : MonoBehaviour
                     Show(Page.Field);
                     if(openDoor) GameSignals.Play(Cue.OpenDoor,Mission.CarKey);
                 }
-                else if(index==1 && State.EndCarKey(true))
-                {
-                    GameSignals.Play(Cue.Stop,Mission.CarKey);
-                    Finish();
-                }
+                else if(index==1) EndShift();
                 else if(index==2 && State.Charms>0) Apply(ActionId.UseCharm);
                 break;
             case Page.Result:
                 if(index==0) Restart();
                 break;
         }
+    }
+
+    public bool CanEndFromPause => page == Page.Field && !inOpening && State.Stage == ShiftStage.FindCarKey;
+    public void EndShift()
+    {
+        if (inOpening || !State.EndCarKey(true)) return;
+        GameSignals.Play(Cue.Stop, Mission.CarKey);
+        Finish();
     }
 
     private void Finish()
@@ -303,6 +355,7 @@ public sealed class NightShift : MonoBehaviour
     private void Update()
     {
         if(inOpening || ui==null || Expired()) return;
+        if (ExpectingVisitor && escort.AtReception && bell && !bell.isPlaying) bell.Play();
         ui.UpdateTimedFeedback();
         if(page==Page.Field && State.Stage==ShiftStage.CollectParcel && !requestedParcel && escort.Grandmother.AtReception)
             ShowParcelRequest();
@@ -351,11 +404,12 @@ public sealed class NightShift : MonoBehaviour
     {
         (string ko,string en) goal=State.Stage switch
         {
-            ShiftStage.AwaitIntercom => ("경비실 인터폰에 응답하세요.","Answer the guard office intercom."),
+            ShiftStage.AwaitIntercom => ("인터폰에 응답하거나 주민을 호출하세요. [9] 할머니 · [0] 아저씨","Answer the intercom or call [9] Grandmother / [0] Man."),
             ShiftStage.CollectParcel => ("할머니가 도착하면 경비실에서 택배를 수령하세요.","When Grandmother arrives, pick up her parcel at the guard office."),
             ShiftStage.DeliverParcel => ("할머니를 따라가세요. "+DeliveryGoal,DeliveryGoal.Contains("102")?"Follow Grandmother to Building 102, Unit 102 and deliver the parcel.":"Follow Grandmother and deliver the parcel."),
+            ShiftStage.MeetGrandmother or ShiftStage.MeetResident => ("경비실 앞에서 주민과 대화하세요. [E]","Talk to the visitor outside the guard office. [E]"),
             ShiftStage.BuyCharm => ("경비실 책상에서 부적을 구매하세요.","Buy a charm at the guard desk."),
-            ShiftStage.AwaitResidentIntercom => ("경비실 인터폰으로 아저씨의 전화를 받으세요.","Answer the man's call at the guard office intercom."),
+            ShiftStage.AwaitResidentIntercom => ("인터폰으로 아저씨의 전화를 받거나 [0]으로 호출하세요.","Answer the man's intercom call or press [0] to call him."),
             ShiftStage.CheckResidentDoor when awaitingResident => ("경비실 앞으로 오는 아저씨를 만나세요.","Meet the man outside the guard office."),
             ShiftStage.CheckResidentDoor => ("아저씨와 함께 분리수거장 문을 확인하세요.","Check the recycling door with the man."),
             ShiftStage.FindCarKey when parkingPrompt => ("차 주변을 살펴보고 아저씨에게 말을 거세요. [E]","Inspect the car, then speak to the man. [E]"),

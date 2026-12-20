@@ -58,6 +58,12 @@ public sealed class PauseMenu : MonoBehaviour
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), shade);
         Text(Area(-400, 190, 800, 100), "일시정지", 58, Paper);
         if (MenuButton(390, "계속하기")) SetPaused(false);
+        if (TryGetComponent<NightShift>(out var shift) && shift.CanEndFromPause && MenuButton(568, "업무 중단"))
+        {
+            SetPaused(false);
+            shift.EndShift();
+            return;
+        }
         if (MenuButton(479, "메인 메뉴"))
         {
             Time.timeScale = 1f;

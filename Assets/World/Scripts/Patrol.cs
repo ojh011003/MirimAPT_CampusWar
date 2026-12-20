@@ -38,6 +38,7 @@ namespace Mirim.World
             if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
             shift.DeliveryGoal = "102동 102호 현관에 택배를 전달하세요.";
             stations = new V4ShiftStations(gameObject.scene);
+            shift.SetOfficeBell(stations.Intercom);
             feeds = FindAnyObjectByType<PatrolFeeds>();
             foreach (var candidate in FindObjectsByType<ApartmentDoor>(FindObjectsSortMode.None))
             {
@@ -156,7 +157,8 @@ namespace Mirim.World
             var mouse = Mouse.current;
             if (keys != null && keys.escapeKey.wasPressedThisFrame)
             {
-                PauseMenu.Toggle();
+                if (selecting && !PauseMenu.IsPaused) selecting = false;
+                else PauseMenu.Toggle();
                 return;
             }
             if (PauseMenu.IsPaused) return;
@@ -212,6 +214,7 @@ namespace Mirim.World
             if (move.sqrMagnitude > 0) steps.Move(transform.position-beforeMove, transform.position.y,
                 (collisions & CollisionFlags.Below) != 0, keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed, speed);
             if (opening != null) return;
+            shift.ReadVisitorKeys(keys);
             focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
             bin = hit.collider ? hit.collider.GetComponentInParent<RecyclingBin>() : null;
             greeting = shift.CanGreet(eye);
@@ -263,14 +266,14 @@ namespace Mirim.World
                     ActionId.Intercom => "[E] Intercom",
                     ActionId.PickupParcel => "[E] Pick up parcel",
                     ActionId.Deliver => "[E] Deliver parcel",
-                    ActionId.Shop => "[E] Buy charm (100)",
+                    ActionId.Shop or ActionId.DeskPurchase => "[E] Buy charm (100)",
                     _ => "[E] Check recycling area"
                 };
             else if (focus)
                 text = focus.label + "     [E]  " + (focus.IsOpen ? "Close" : "Open") +
                     (focus.Blocked ? "   /   Step back" : "");
             else if (lift >= 0) text = $"{101+lift}   /   {floor+1}F      [E]  Lift";
-            else if (Time.time < hints) text = "WASD  Walk    Shift  Run    Space  Jump    E  Interact    F  Flashlight    R  Charm    Esc  Cursor";
+            else if (Time.time < hints) text = "WASD  Walk    Shift  Run    Space  Jump    E  Interact    F  Flashlight    R  Charm    Esc  Pause";
             if (text != null) GUI.Box(new Rect(0,Screen.height-78,Screen.width,32),text);
         }
 
