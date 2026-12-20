@@ -42,6 +42,7 @@ namespace Mirim.World
                 }
             }
             motor = GetComponent<CharacterController>();
+            if (!TryGetComponent<GuardAppearance>(out _)) gameObject.AddComponent<GuardAppearance>();
             eye = GetComponentInChildren<Camera>().transform;
             eye.localPosition = new Vector3(eye.localPosition.x, 1.6f, eye.localPosition.z);
             flashlight = new GameObject("Patrol flashlight").AddComponent<Light>();

@@ -5,6 +5,7 @@ public sealed class EscortModels : ScriptableObject
     public GameObject grandmother;
     public GameObject disguised;
     public GameObject revealed;
+    public GameObject guard;
 
     public GameObject Get(Mission mission, bool showRevealed)
     {
