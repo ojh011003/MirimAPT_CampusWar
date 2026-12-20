@@ -6,6 +6,8 @@ namespace Mirim.World
     public sealed partial class Patrol
     {
         [SerializeField] bool autoStartOpening;
+        internal void RequestOpening() => autoStartOpening = true;
+
         bool started;
         OpeningScene opening;
         enum Beat { Visit, Pickup, Walk, Search, Repair, Check, ResetBreaker, Reveal, Stare, Rush, Blackout, Wake }
