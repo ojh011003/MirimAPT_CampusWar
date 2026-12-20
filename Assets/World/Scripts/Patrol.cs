@@ -34,6 +34,7 @@ namespace Mirim.World
 
         void Awake()
         {
+            if (!TryGetComponent<PauseMenu>(out _)) gameObject.AddComponent<PauseMenu>();
             if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
             shift.DeliveryGoal = "102동 102호 현관에 택배를 전달하세요.";
             stations = new V4ShiftStations(gameObject.scene);
@@ -153,20 +154,16 @@ namespace Mirim.World
                 parcelLobby.Toggle();
             var keys = Keyboard.current;
             var mouse = Mouse.current;
+            if (keys != null && keys.escapeKey.wasPressedThisFrame)
+            {
+                PauseMenu.Toggle();
+                return;
+            }
+            if (PauseMenu.IsPaused) return;
             if (keys == null || uiLocked || lockChangedFrame == Time.frameCount) return;
             if (feeds && feeds.Watching)
             {
                 feeds.Controls(keys, mouse);
-                return;
-            }
-            if (keys.escapeKey.wasPressedThisFrame)
-            {
-                if (selecting) selecting = false;
-                else
-                {
-                    released = true;
-                    UpdateCursor();
-                }
                 return;
             }
             if (released)
@@ -198,7 +195,7 @@ namespace Mirim.World
             if (OpeningInput(keys)) return;
             if (mouse != null)
             {
-                Vector2 delta = mouse.delta.ReadValue() * .1f;
+                Vector2 delta = mouse.delta.ReadValue() * PlayerPrefs.GetFloat("MouseSensitivity", .12f);
                 transform.Rotate(0, delta.x, 0);
                 pitch = Mathf.Clamp(pitch-delta.y,-85,85);
                 eye.localRotation = Quaternion.Euler(pitch,0,0);
@@ -223,10 +220,15 @@ namespace Mirim.World
             LocateLift();
             if (keys.eKey.wasPressedThisFrame)
             {
-                if (bin) bin.Toggle();
+                if (greeting) { shift.Greet(eye); return; }
+                if (bin)
+                {
+                    bin.Toggle();
+                    if (shift.State.Stage == ShiftStage.CheckResidentDoor) GameSignals.Send(ActionId.CheckDoor);
+                }
                 else if (station.HasValue) GameSignals.Send(station.Value);
                 else if (seatPrompt) { feeds.Sit(eye); return; }
-                else if (greeting) { shift.Greet(eye); return; }
+
                 else if (focus) focus.Toggle();
                 else if (lift >= 0) { selecting = true; return; }
             }

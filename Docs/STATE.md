@@ -12,6 +12,26 @@
 
 ## 진행 중
 
+### 임시 대화 음성 · 2026-12-20
+
+- TTS 제작 후순위. [설정 및 재현](SOUND.md). Assets/Dialogue, Assets/World/Resources/DialogueVoices.asset, Assets/Shared/NightShift.cs 및 ShiftCanvas.cs에 적용했다. 기존 13개 원문과 민원 판정 유지. 별도 DialogueSet과 DialoguePresenter는 Unity 파일명에 맞춰 분리했다.
+- Unity 6000.7.1f1 URP MirimV4 Play Mode에서 인터폰 타이핑과 전자음 재생, 가상 E로 4자 → 41자 완성 후 접수 대기 유지, 다음 E로 CollectParcel 전환, 동일 프레임 이중 진행 방지 및 버튼 콜백 확인. Logs/DialogueQA.txt, Logs/DialogueTyping.png. 다섯 음색, 위장 매핑, 공백·기호, 2~3자 간격, 자연 종료와 스킵, 코드 합성 시험 클립의 우선 재생과 미등록 대체 검사 통과. Validate Night Shift PASS.
+- 실제 청취와 Windows 빌드, 모든 민원 완주는 미실시. 다음은 빗소리 속에서 인터폰과 주민 음량을 청취하고 조절한다.
+
+- 작업명 · ESC 일시정지 메뉴 / 진행 중 / Unity 6000.7.1f1
+- 목표와 완료 조건 · 플레이 중 ESC를 누르면 블러 배경의 일시정지 메뉴가 열리고 계속하기 또는 메인 메뉴 이동이 된다.
+- 수정한 파일 · `Assets/Shared/PauseMenu.cs` 및 `.meta`, `Assets/World/FirstPersonGuard.cs`, `Assets/World/Scripts/Patrol.cs`, `Docs/IMPLEMENTATION_CHECKLIST.md`
+- 마지막으로 확인한 결과 · 두 플레이어 컨트롤러에 런타임 일시정지 메뉴 부착. 블러 배경 위에 메인 메뉴와 같은 종이색 글자, 코랄 포인트, 테두리 버튼, 그림자 글자 및 비네트를 적용했다. 시간 정지와 계속하기/메인 메뉴 연결 확인. Unity 에디터 실행·Play Mode 검증은 미실시.
+- 실패·미검증 · 블러 캡처, 기존 대화/감시 화면과 입력 우선순위, 메인 메뉴 전환을 에디터에서 확인하지 않음.
+- 다음 한 가지 · MirimV4 Play Mode에서 ESC 일시정지/재개와 메인 메뉴 복귀를 확인한다.
+
+- 작업명 · 메인 메뉴 및 설정 · 2026-12-20 · 현재 체크아웃
+- 상태 · Unity 6000.7.1f1 URP Play Mode 확인 완료. Windows 독립 실행 검증 대기.
+- Assets/Scenes/MainMenu.unity, Assets/World/MainMenuController.cs. 순찰 HUD 생성 전 NightShift 비활성화, 실제 날씨 카메라 선회, 반투명 버튼과 고딕체, 붉은 강조 적용.
+- Assets/World/Resources/MirimNightTitle.png와 .meta는 이 세션에서 OpenAI 이미지 생성으로 직접 만든 메뉴 전용 붓글씨다. 외부 폰트 파일을 포함하지 않았다.
+- Logs/MenuBefore.png → Logs/NightTitle.png, Logs/MenuSliders.png, Logs/MenuProbe.txt. 3840×2160에서 설정, 감도 드래그, 음량, 뒤로, 시작 후 순찰 HUD 표시, 메뉴 재로드 시 감도 0.28 및 음량 68% 복원 확인. 검사 후 설정 원복. 종료 버튼으로 Play Mode 종료 확인.
+- 다음 한 가지 · Windows 빌드에서 프로세스 종료와 실제 음량 청취 확인. 이번 검증은 에디터에서 수행했다.
+
 작업마다 아래 항목을 한 묶음으로 쓴다. 담당자와 파일이 겹치면 조정하고 다른 사람의 항목은 보존한다. “계속 진행해”라는 요청에는 가장 최근의 관련 항목을 실제 변경 사항과 대조하고 다음 행동부터 진행한다.
 
 - 작업명 · 담당 / 갱신 시각 / 브랜치 또는 기준 버전
@@ -252,6 +272,27 @@ NPC 거점·속도·충돌 갱신. 운동기구 손잡이·페달, 그네 좌석
 - 통합 미리보기는 Temp/PlayWindow의 MirimV4 하나로 유지한다. 메인의 Assets/Weather01과 PatrolAmbience.cs를 반영하고 별도 WeatherReview는 저장되지 않은 편집이 없는 상태에서 정상 종료했다. Play에서 빗줄기와 젖은 바닥 반사 캡처 확인, 안개·후처리 12개·셰이더 4종 및 숫자 1 미션 대기 상태 확인. 미션은 사용자 직접 테스트를 위해 시작하지 않았다.
 경비원 외형 · 실제 MirimV4의 Security Guard와 더미 씬의 플레이어가 같은 GuardAppearance를 사용한다. main 카탈로그의 Guard.prefab(CH_Guard)을 플레이어 발 위치 기준으로 연결하고, 외형을 0.20m 뒤에 두어 시야를 확보했다. 기존 CharacterController가 이동과 충돌을 담당하며 Animator는 실제 수평 이동으로 Idle/Walk를 전환한다. 외형 없는 브랜치에서는 기본 도형을 사용한다. Unity 6000.7.1f1 Play Mode에서 수평/위 85도 시야, 아래 80도의 제복·손·신발, 외부 카메라의 전신 렌더, 정지·이동 애니메이션 파라미터, 카메라·리스너·콜라이더 수를 검사했다.
 경비원 외형 Windows x64 빌드 성공(오류 0). 빌드 보고서에서 CH_Guard.fbx 포함 확인. 독립 실행 파일 수동 플레이는 미검증.
+
+### A 6단계 · 차 키 단서와 선택
+
+직사각형 키를 차 밑에 배치했다. 화면 중앙의 첫 충돌이 3m 이내 키로 1초간 이어질 때 KeySeen 1회. 시선 이탈·가림·UI 잠금 시 초기화한다. 정상 주민인 할머니의 바닥 그림자와 거리 기반 합성 발소리, SetZone의 독립 dim/mat, 위장 귀신의 무음·무그림자를 연결했다. 주차장에서 아저씨를 조준해 E 대화 후 키를 봤는지와 관계없이 기계실로 안내한다. B2→B1 대사 번복 유지. 문 앞 선택에서 계속하면 OpenDoor 1회, 실내에 플레이어가 진입하면 EnterMachineRoom 1회. 중단·퇴마는 기존 공통 결과 화면으로 연결한다.
+
+검사 사본에서 키 거리/가림/응시 초기화/중복 방지, 발견·미발견 대화, 문 밖 대기와 입실 단일 신호, 중단·퇴마 결과 통과. 정상 그림자/사각지대의 바닥 표시를 GPU 렌더로 비교했고, 실제 생활 동선에서 매트와 사각지대 각각의 전환 및 발소리 재생을 확인했다. 합성 발소리·발견음·문 열림음 모두 비어 있지 않은 PCM 데이터 확인. Tools > MirimAPT > Validate Night Shift에 키 상태 검사 추가.
+
+MirimV4 Windows x64 빌드 성공(오류 0). 독립 실행 파일에서의 수동 조작과 청감은 미검증.
+
+MirimV4 동행 독촉 응답 · main의 NightShift와 ShiftCanvas에 적용했다. 독촉창을 닫으면 경비원 대사 3종 중 하나를 중앙 하단에 3초 표시한다. main 런타임 스크립트 컴파일 통과. Unity 배치 실행은 프로젝트 경로 설정 직후 코드 1로 종료되어 Play Mode 검사는 미실행. 다음 확인은 MirimV4에서 NPC와 거리를 벌린 뒤 독촉창을 닫아 자막을 보는 것이다.
+
+### MirimV4 택배 대사와 차 키 표시 적용 확인
+
+MirimAPT_CampusWar-main의 실제 MirimV4 경비원(Patrol → NightShift)에 할머니의 도착·완료 대사, 노란 +100 페이드, 금빛 다이아몬드 차 키의 조준 강조와 18pt 발견 문구를 반영했다. 오프닝의 HUD 제어와 동행 독촉 응답을 보존했다. Unity 6000.7.1f1에서 원본과 씬·관련 스크립트·셰이더 해시가 같은 검사 사본으로 경비실 도착 대사, 수령, 배달 가능 상태의 완료 대사와 코인 증가·페이드, 조준 진입·이탈 및 발견 문구를 확인했다. 테스트에서 배달 지점 도착과 응시 시간은 단축했다. Windows x64 MirimV4 단독 씬 빌드 성공(오류 0). 다음 확인은 독립 실행 파일에서의 수동 배달 왕복이다.
+
+MirimV4 주민 대화 UI · 독촉 응답 4종, 하단 대화창, 내용 높이에 맞춰 늘어나는 좌상단 HUD와 캐릭터 대화 2m를 적용했다. 동일 씬 검사 사본의 Unity Editor에서 네 문구, 긴 목표·통계·알림의 선호 높이, 대화창과 메뉴 위치, 캐릭터 레이 충돌 거리 1.95m 허용과 2.05m 차단을 확인했다. 다음 확인은 실제 플레이 화면에서의 가독성이다.
+
+MirimV4 통합 프로젝트에 주민 시작 위치 반영. 경비실 앞 가로등의 경비실 쪽에 할머니, 지하주차장 보행자 출입구와 분리수거장 사이에 아저씨를 배치했다. Unity 6000.7.1f1에서 원본과 씬 및 ShiftEscort 해시가 같은 새 사본으로 두 시작 좌표와 호출 후 경비실 도착을 확인했다. 헤드리스 검사 중 URP Blitter 초기화 예외가 기록됐으며 화면은 미검증. 로그는 개발 작업 폴더의 Logs/V4PlacementFresh.log. 다음 확인은 실제 화면에서 경비실 출입 시 두 인물의 가시성이다.
+
+MirimV4 동행 대화 · 2m 이내 조준 후 E로 할머니와 아저씨가 각각 세 대사 중 하나를 말한다. 닫으면 경비원 사과 세 문구 중 하나가 3초 표시된다. 배달 후 귀가 중인 할머니는 일상 대화 뒤 복귀한다. 검사 사본 Play Mode에서 동행·배달 도착 상태를 설정해 양쪽 NPC 대화와 응답, 3초 소멸, 귀가 중 대화 시작·종료를 확인했다(Logs/V4GuideTalk.log, GUIDE_TALK_PASS). Editor Search 인덱싱 예외 1건. 다음 확인은 독립 실행 파일에서의 수동 플레이.
+
 - 프롤로그 수정 · 메인 및 Temp/PlayWindow에 적용. 주민 대화 직후 강제 회전 제거, 주민 퇴장 동안 직접 조작. 책상 앞 2.1m·손전등 방향 13도 이내·시야가 트였을 때 E로 습득. 지하 진입 시 주변광과 반사광을 줄이고 종료 시 복원. 차 옆에 ResidentAlt 몸과 InkFace를 연결하고 전신 돌진. [퇴장](../ArtSource/Opening01/Departure.png) · [소등](../ArtSource/Opening01/Dark.png) · [손전등](../ArtSource/Opening01/Car.png) · [응시](../ArtSource/Opening01/Stare.png). OpeningQA Play에서 강제 회전 없음, 뒤쪽 E 거부와 조준 E 성공, 경로 8구간, 응시·돌진·복귀·재시작·취소 확인. 단축 테스트이며 실시간 체감은 미확인. PlayWindow 컴파일 성공, 마지막 확인 시 경비실에서 이벤트 실행 중.
 
 ### 프롤로그 · 기계실 옆 배전함 2단계

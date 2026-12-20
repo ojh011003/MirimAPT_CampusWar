@@ -62,7 +62,25 @@ public sealed class ShiftCanvas
         t.localEulerAngles=new Vector3(0,0,angle);
     }
     readonly Text objective, totals, feedback, clock, title, speech;
+    readonly Text coinReward;
+    readonly Text escortReply;
+    float replyUntil;
+    static readonly (string ko,string en)[] escortReplies =
+    {
+        ("네, 네. 갑니다...", "Yes, yes. I'm coming..."),
+        ("아 네, 갑니다.", "Oh, yes. I'm coming."),
+        ("예에... 갑니다...", "Yeees... I'm coming..."),
+        ("갑니다, 가요...", "Coming, coming...")
+    };
+    readonly (string ko,string en)[] apologies =
+    {
+        ("죄, 죄송합니다...", "S-sorry..."),
+        ("아, 아닙니다...", "Oh, never mind..."),
+        ("...아무것도 아닙니다.", "...It's nothing.")
+    };
+    float rewardStarted;
     readonly GameObject overlay;
+    readonly RectTransform card;
     readonly Button[] options = new Button[3];
     readonly Text[] captions = new Text[3];
     readonly Button background;
@@ -70,11 +88,14 @@ public sealed class ShiftCanvas
     readonly Color paper = new Color(.98f,.95f,.88f);
     readonly Color accent = new Color(.86f,.79f,.65f);
     readonly Color ink = new Color(.069f,.066f,.06f,.94f);
-    public void ShowHud(bool visible) { if(root) root.gameObject.SetActive(visible); }
+    readonly DialoguePlayback playback;
     public bool Modal => overlay.activeSelf;
+
+    public void ShowHud(bool visible) { if(root) root.gameObject.SetActive(visible); }
 
     public ShiftCanvas(Transform parent, Action<int> select, Action next, Action openChoice)
     {
+        playback = new DialoguePlayback(parent.gameObject);
         bundled = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (!bundled.HasCharacter('림'))
             korean = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 24);
@@ -120,6 +141,12 @@ public sealed class ShiftCanvas
         fieldChoice.onClick.AddListener(()=>openChoice());
         fieldChoice.gameObject.SetActive(false);
 
+        escortReply = Label(root,"Escort reply",24,Color.white,0,0,620,48);
+        Place(escortReply.rectTransform,.5f,0,0,84,620,48,.5f,0);
+        escortReply.alignment = TextAnchor.MiddleCenter;
+        escortReply.gameObject.AddComponent<Outline>().effectColor = new Color(0,0,0,.85f);
+        escortReply.gameObject.SetActive(false);
+
         var shade = Panel(root,"Modal",new Color(.015f,.027f,.026f,.73f));
         Stretch(shade);
         overlay = shade.gameObject;
@@ -127,7 +154,7 @@ public sealed class ShiftCanvas
         background.transition = Selectable.Transition.None;
         background.navigation = new Navigation { mode = Navigation.Mode.None };
         background.onClick.AddListener(()=>next());
-        var card = Panel(shade,"Panel",ink);
+        card = Panel(shade,"Panel",ink);
         Place(card,.5f,.5f,0,-20,640,252,.5f,.5f);
         card.GetComponent<Image>().raycastTarget = false;
         PrintAt(card,seal,28,-28,44,24,4);
@@ -144,6 +171,10 @@ public sealed class ShiftCanvas
             options[i].onClick.AddListener(()=>select(index));
         }
         overlay.SetActive(false);
+        coinReward = Label(hud,"Coin reward",19,new Color(1f,.85f,.24f),0,0,100,28);
+        coinReward.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        Place(coinReward.rectTransform,0,0,14,-4,100,28,0,1);
+        coinReward.gameObject.SetActive(false);
     }
 
     static RectTransform Rect(Transform parent,string name)
@@ -217,14 +248,84 @@ public sealed class ShiftCanvas
         ledger.sizeDelta=new Vector2(480,multiline?172:148);
         backdrop.rectTransform.sizeDelta=ledger.sizeDelta;
     }
-    public void Notice(string ko,string en) => Write(feedback,ko,en);
+    public void Notice(string ko,string en,bool highlight=false)
+    {
+        feedback.fontSize=highlight?18:15;
+        feedback.color=highlight?new Color(1f,1f,.94f):paper;
+        Write(feedback,ko,en);
+    }
+
+    public void ShowCoinReward(int amount)
+    {
+        coinReward.text="+"+amount;
+        rewardStarted=Time.unscaledTime;
+        coinReward.gameObject.SetActive(true);
+        UpdateCoinReward();
+    }
+
+    public void ShowEscortReply() => ShowReply(escortReplies);
+    public void ShowApology() => ShowReply(apologies);
+
+    void ShowReply((string ko,string en)[] replies)
+    {
+        var reply=replies[UnityEngine.Random.Range(0,replies.Length)];
+        Write(escortReply,reply.ko,reply.en);
+        replyUntil=Time.unscaledTime+3f;
+        escortReply.gameObject.SetActive(true);
+    }
+
+    public void UpdateTimedFeedback()
+    {
+        if(escortReply.gameObject.activeSelf && Time.unscaledTime>=replyUntil)
+            escortReply.gameObject.SetActive(false);
+        UpdateCoinReward();
+    }
+
+    void UpdateCoinReward()
+    {
+        if(!coinReward.gameObject.activeSelf) return;
+        float age=Time.unscaledTime-rewardStarted;
+        var color=coinReward.color;
+        color.a=1f-Mathf.InverseLerp(.4f,1.8f,age);
+        coinReward.color=color;
+        if(age>=1.8f) coinReward.gameObject.SetActive(false);
+    }
     public void Timer(string value) => clock.text=value;
     public void FieldChoice(bool visible) => fieldChoice.gameObject.SetActive(visible);
     public void SetOptionAvailable(int index, bool available) => options[index].interactable=available;
-    public void Close() => overlay.SetActive(false);
+    public void PositionPage(bool dialogue)
+    {
+        if(dialogue) Place(card,.5f,0,0,38,640,252,.5f,0);
+        else Place(card,.5f,.5f,0,-20,640,252,.5f,.5f);
+    }
+    public void Close()
+    {
+        playback.Stop();
+        overlay.SetActive(false);
+    }
+    public void Tick(float delta)
+    {
+        if (!playback.Typing) return;
+        playback.Tick(delta);
+        speech.text = playback.Visible;
+    }
+    public bool Skip()
+    {
+        if (!playback.Skip()) return false;
+        speech.text = playback.Visible;
+        return true;
+    }
+    public void Dialogue(string koTitle,string enTitle,string koBody,string enBody,
+        (string ko,string en) next)
+    {
+        Page(koTitle,enTitle,koBody,enBody,next);
+        playback.Begin(koTitle, speech.text, koBody);
+        speech.text = "";
+    }
     public void Page(string koTitle,string enTitle,string koBody,string enBody,
         params (string ko,string en)[] buttons)
     {
+        playback.Stop();
         overlay.SetActive(true);
         Write(title,koTitle,enTitle); Write(speech,koBody,enBody);
         if(title.font==korean && serif)title.font=serif;
@@ -238,6 +339,7 @@ public sealed class ShiftCanvas
     }
     public void Destroy()
     {
+        playback.Dispose();
         if(root) UnityEngine.Object.Destroy(root.gameObject);
         if(wash) UnityEngine.Object.Destroy(wash);
         if(seal) UnityEngine.Object.Destroy(seal);

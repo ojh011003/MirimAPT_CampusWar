@@ -17,6 +17,7 @@ public sealed class NightShiftState
     public int Mistakes { get; private set; }
     public int Exorcisms { get; private set; }
     public bool Alive { get; private set; } = true;
+    public bool HasSeenKey { get; private set; }
 
     public ShiftReply Apply(ActionId action)
     {
@@ -24,6 +25,9 @@ public sealed class NightShiftState
             return ShiftReply.InsufficientCoins;
         switch (Stage, action)
         {
+            case (ShiftStage.FindCarKey, ActionId.KeySeen) when !HasSeenKey:
+                HasSeenKey = true;
+                break;
             case (ShiftStage.AwaitIntercom, ActionId.Intercom):
                 Stage = ShiftStage.CollectParcel;
                 break;

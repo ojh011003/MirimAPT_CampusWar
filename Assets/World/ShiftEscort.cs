@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using MirimAPT.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,25 +7,44 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class ShiftEscort : MonoBehaviour
 {
+    const float TalkRange = 2f;
     const float GuideSpeed = 1.6f * 1.15f;
-    enum Motion { Hidden, ApproachingOffice, Greeting, Guiding, AtDelivery, Recycling, Door, Entering, Inside, Revealed }
+    enum Motion { Hidden, ApproachingOffice, Greeting, Guiding, AtDelivery, Recycling, Parking, Door, Entering, Inside, Revealed }
     readonly List<Vector3> route = new List<Vector3>();
     readonly List<Vector3> delivery = new List<Vector3>();
-    int waypoint, recycling;
+    int waypoint, recycling, parking;
+    bool enteredRoom, revealPending;
+    Bounds roomInterior;
+    ShiftClues clues;
+    public bool InParking => motion == Motion.Parking;
+    public bool PlayerInside => roomInterior.Contains(transform.position);
     Transform actor, mount, door;
     GameObject dummy, monsterDummy, model;
     CharacterController player, body;
     Transform secondResident;
     CharacterController grandmotherBody;
     public ResidentRoutine Grandmother { get; private set; }
-    public bool AtSecondResident => mission == Mission.Resident && motion == Motion.Greeting && NearPlayer(2.5f);
+    public bool AtSecondResident => mission == Mission.Resident && motion == Motion.Greeting && NearPlayer(TalkRange);
 
     public bool AimingAtGrandmother(Transform eye)
     {
         if (!Grandmother || !Grandmother.CanTalk) return false;
+        return AimingAt(eye,grandmotherBody);
+    }
+
+    public bool GuideIsGrandmother => mission == Mission.Parcel;
+    public bool AimingAtGuide(Transform eye) =>
+        (motion == Motion.Guiding || motion == Motion.AtDelivery || motion == Motion.Recycling ||
+         motion == Motion.Door || motion == Motion.Entering) && AimingAt(eye,body);
+
+    public bool AimingAtParkingResident(Transform eye) => InParking && AimingAt(eye,body);
+
+    static bool AimingAt(Transform eye, CharacterController target)
+    {
         var ray = new Ray(eye.position,eye.forward);
-        return grandmotherBody.Raycast(ray,out var resident,2.5f) &&
-            !Physics.Raycast(ray,resident.distance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        return target.Raycast(ray,out var resident,TalkRange) &&
+            (!Physics.Raycast(ray,out var hit,resident.distance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) ||
+             hit.collider == target);
     }
     Animator animator;
     EscortModels models;
@@ -61,9 +80,12 @@ public sealed class ShiftEscort : MonoBehaviour
             route.Add(root.TransformPoint(new Vector3(4.6f,-3,-1.65f)));
             recycling = route.Count-1;
             route.Add(root.TransformPoint(new Vector3(5,-3,2)));
+            route.Add(root.TransformPoint(new Vector3(6,-3,2.4f)));
+            parking = route.Count-1;
             for (int i=7; i<=9; i++) route.Add(marks.GetChild(i).position);
             door = root.Find("MachineRoom/MachineDoor");
             inside = root.Find("Markers/MachineRoomInside").position;
+            roomInterior = new Bounds(inside,new Vector3(3.2f,1.5f,3.5f));
             monsterDummy = Instantiate(root.Find("GhostRevealed/DummyVisual").gameObject, actor, false);
             monsterDummy.SetActive(false);
         }
@@ -80,8 +102,8 @@ public sealed class ShiftEscort : MonoBehaviour
             capsule.GetComponent<Collider>().enabled = false;
             Destroy(capsule.GetComponent<Collider>());
             new GameObject("ArtMount").transform.SetParent(actor,false);
-            // The pedestrian strip between the garage ramp and the playground.
-            start = new Vector3(-6.5f,0,-7);
+            // Office-facing side of the streetlamp outside the guard office.
+            start = new Vector3(-7.35f,0,-14.7f);
             delivery.AddRange(new[] {
                 new Vector3(-6.5f,0,-18.8f), new Vector3(-6.5f,0,14.5f),
                 new Vector3(0,0,14.5f), new Vector3(0,0,16),
@@ -97,9 +119,11 @@ public sealed class ShiftEscort : MonoBehaviour
                 new Vector3(11.96f,0,-14), new Vector3(11.96f,-1.9f,-21.05f),
                 new Vector3(13.64f,-1.9f,-21.05f), new Vector3(13.64f,-3.8f,-14.5f),
                 new Vector3(12.4f,-3.8f,-14.5f), new Vector3(12.4f,-3.8f,-15.6f),
-                new Vector3(1,-3.8f,-15.85f)
+                new Vector3(8.2f,-3.8f,-15.6f), new Vector3(1,-3.8f,-15.85f)
             });
+            parking = route.Count-2;
             inside = new Vector3(1,-3.8f,-19.95f);
+            roomInterior = new Bounds(inside,new Vector3(6,1.5f,5.1f));
             door = GameObject.Find("B1-Garage_Leaf기계실_Blue")?.transform;
         }
         mount = actor.Find("ArtMount");
@@ -119,7 +143,7 @@ public sealed class ShiftEscort : MonoBehaviour
         models = Resources.Load<EscortModels>("ShiftEscortModels");
         secondResident = Instantiate(actor, actor.parent);
         secondResident.name = "Car key resident";
-        secondResident.position = layout ? layout.transform.TransformPoint(new Vector3(0,0,7)) : new Vector3(-7.25f,0,-5.5f);
+        secondResident.position = layout ? layout.transform.TransformPoint(new Vector3(0,0,7)) : new Vector3(10.25f,0,-18.8f);
         var secondBody = secondResident.GetComponent<CharacterController>();
         Physics.IgnoreCollision(player,secondBody);
         Physics.IgnoreCollision(body,secondBody);
@@ -136,6 +160,8 @@ public sealed class ShiftEscort : MonoBehaviour
         Grandmother = actor.gameObject.AddComponent<ResidentRoutine>();
         Grandmother.Initialize(Resources.Load<ResidentRoutineSettings>(layout ? "GrandmotherDummy" : "GrandmotherV4"),
             transform,route[0],layout ? layout.transform.rotation : Quaternion.identity);
+        clues = gameObject.AddComponent<ShiftClues>();
+        clues.Initialize(layout,Grandmother.transform,secondResident);
     }
 
     void SetVisual(bool revealed)
@@ -206,7 +232,7 @@ public sealed class ShiftEscort : MonoBehaviour
         {
             case Cue.Follow:
             case Cue.LeadToDoor:
-                if (motion == Motion.Greeting) motion = Motion.Guiding;
+                if (motion == Motion.Greeting || motion == Motion.Parking) motion = Motion.Guiding;
                 break;
             case Cue.OpenDoor:
                 if (motion != Motion.Door) break;
@@ -214,9 +240,11 @@ public sealed class ShiftEscort : MonoBehaviour
                 motion = Motion.Entering;
                 break;
             case Cue.Reveal:
+                if (motion == Motion.Entering) { revealPending = true; break; }
                 if (motion != Motion.Inside) break;
                 motion = Motion.Revealed;
                 SetVisual(true);
+                clues.HideGhostShadows(actor);
                 GameSignals.Send(ActionId.Revealed);
                 break;
             case Cue.Exorcised:
@@ -243,8 +271,16 @@ public sealed class ShiftEscort : MonoBehaviour
         if (motion == Motion.Hidden) return;
         if (mission == Mission.Parcel && !Grandmother.AtReception) return;
         float dt = Time.deltaTime;
-        if (motion == Motion.Inside && NearPlayer(ownsActor ? 2.25f : 1.45f))
+        if (!enteredRoom && !locked && (motion == Motion.Entering || motion == Motion.Inside) && PlayerInside)
+        {
+            enteredRoom = true;
             GameSignals.Send(ActionId.EnterMachineRoom);
+        }
+        if (motion == Motion.Inside && revealPending)
+        {
+            revealPending = false;
+            OnCue(Cue.Reveal,Mission.CarKey);
+        }
         bool escorting = motion == Motion.Guiding || motion == Motion.Entering;
         bool moving = escorting || motion == Motion.ApproachingOffice;
         if (escorting && !locked)
@@ -277,6 +313,7 @@ public sealed class ShiftEscort : MonoBehaviour
                     if (motion == Motion.Door) GameSignals.Send(ActionId.AtMachineDoor);
                 }
                 else if (mission == Mission.Resident && waypoint == recycling+1) motion = Motion.Recycling;
+                else if (mission == Mission.CarKey && waypoint == parking+1) motion = Motion.Parking;
             }
         }
         if (animator) animator.SetFloat("Speed",speed>0 ? Mathf.Clamp01(Vector3.ProjectOnPlane(body.velocity,Vector3.up).magnitude/GuideSpeed) : 0,.12f,dt);

@@ -9,7 +9,7 @@ public sealed class ResidentRoutine : MonoBehaviour
     [SerializeField] Activity activity;
     public bool IsRequestActive => activity == Activity.Reception || activity == Activity.Request;
     public bool AtReception => activity == Activity.Request;
-    public bool CanTalk => activity == Activity.Idle || activity == Activity.Wander;
+    public bool CanTalk => activity == Activity.Idle || activity == Activity.Wander || activity == Activity.Returning;
     public bool Talking => activity == Activity.Talk;
 
     CharacterController body;

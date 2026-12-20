@@ -15,6 +15,7 @@ MonoBehaviour:
   EnableWander: 1
   IdlePoint: {x: 0, y: 0, z: 0}
   WanderPoints:
+  - {x: 0, y: 0, z: 1.8}
   - {x: 0, y: 0, z: -2.25}
   - {x: 0, y: 0, z: -5.25}
   IdleDurationMin: 2
