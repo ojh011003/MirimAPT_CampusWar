@@ -146,21 +146,13 @@ namespace Mirim.World
             figure.gameObject.SetActive(false);
             fill=Group(garage.transform,"Impact",face.position).gameObject.AddComponent<Light>();
             fill.range=.7f;fill.intensity=0;fill.color=new(.72f,.81f,1);
-            panel=Group(garage.transform,"B1 Power",new(4.1f,-2.34f,-16.91f));
-            Part(panel,"Case",Vector3.zero,new(.72f,.93f,.15f),Steel,true);
-            Part(panel,"Fuses",new(0,0,.081f),new(.59f,.68f,.05f),Ink);
-            for(int i=0;i<6;i++)
-            {
-                float x=-.22f+i*.089f;
-                Part(panel,"Breaker",new(x,.09f,.127f),new(.078f,.21f,.06f),Color.white);
-                switches[i]=Part(panel,"Switch",new(x,.05f,.17f),new(.058f,.06f,.048f),i==5?Amber:Ink);
-                Part(panel,"Lead",new(x,-.14f,.13f),new(.017f,.107f,.017f),i%2==0?Amber:Paint,false,PrimitiveType.Cylinder);
-            }
-            lid=Group(panel,"Hinge",new(.36f,0,.14f));
-            Part(lid,"Cover",new(-.36f,0,0),new(.7f,.89f,.025f),Paint);
-            Part(lid,"Caution",new(-.36f,.12f,.02f),new(.24f,.24f,.015f),Amber).localEulerAngles=new(0,0,45);
-            Part(lid,"Latch",new(-.61f,-.1f,.03f),new(.05f,.19f,.07f),Ink);
-            for(int i=0;i<3;i++) Part(panel,"Conduit",new(-.15f+i*.15f,1.17f,0),new(.055f,.76f,.055f),Steel,false,PrimitiveType.Cylinder);
+            var cabinet=Resources.Load<GameObject>("Breaker02/Cabinet");
+            panel=Instantiate(cabinet,garage.transform,false).transform;
+            panel.name="B1 Power";
+            panel.localPosition=new(4.1f,-2.34f,-16.91f);
+            lid=panel.Find("Door");
+            for(int i=0;i<switches.Length;i++)
+                switches[i]=panel.Find("Switch"+i);
             effects=new OpeningAudio(stranded.transform,figure,panel);
             audio=Group(root.transform,"Impact",Vector3.zero).gameObject.AddComponent<AudioSource>();
             audio.playOnAwake=false;
@@ -194,9 +186,7 @@ namespace Mirim.World
             for(int i=0;i<6;i++)
             {
                 bool up=i<5 ? final || amount>.34f+i*.135f : final && amount>=1;
-                var pos=switches[i].localPosition;
-                pos.y=up?.14f:.05f;
-                switches[i].localPosition=pos;
+                switches[i].localRotation=Quaternion.Euler(up?-33:33,0,0);
             }
         }
         public void Run(float t)

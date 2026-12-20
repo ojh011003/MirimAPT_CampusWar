@@ -271,3 +271,22 @@ NPC 거점·속도·충돌 갱신. 운동기구 손잡이·페달, 그네 좌석
 ### 오디오 보완 · 보행 1/3, 철문
 - 메인 PatrolSteps.cs에 양발·지하 잔향만 기존의 1/3. ApartmentDoor.cs 및 Resources/UnitDoor 4클립. OpeningQA 단축 Play 검사 종료 0. 3채널 게인과 보행·정지·지하, 문 개방·막힘·반전·닫힘, 프롤로그 통과. 기존 SearchDatabase 초기화 예외 발생.
 - 열린 PlayWindow에서 플레이 유지하며 3채널 0.333과 문 4클립 로드 확인. 현재 플레이 종료 시 이전 해시와 일치하는 미리보기 PatrolSteps.cs 및 ApartmentDoor.cs에만 메인 수정본을 복사하는 일회성 콜백 등록. 종료 전 도메인 재로드나 파일 변경 시 다음 세션에 두 파일 해시 확인. 현재 세션에서 재시작·빌드하지 않음.
+
+### 메인 게임 BGM 원본 음량
+- PatrolAmbience.musicLevel 기본값 0.075 → 1.0. NightPatrol.wav와 합성 원본 해시 일치. PlayWindow의 MirimV4에서 플레이 유지하며 NightPatrol 재생·반복·볼륨 1, 경비실 비 0.75, 발소리 3채널 1/3, 콘솔 오류 0 확인. 미리보기 소스는 플레이 종료 시 기존 파일이 그대로인 경우만 동기화하도록 등록했다. 다음 재시작 때 기본값 확인. 계단과 빌드 설정 변경 없음.
+
+### 프롤로그 · 상시 안내
+- 메인과 PlayWindow의 Opening.cs, OpeningGuide.cs, Resources/PatrolTrail.shader. 반투명 배경에 불투명 글자로 다음 행동까지 목표와 키를 유지한다. 손전등과 배전함에는 이름과 움직이는 삼각형 표시. 지상 입구까지 바닥 화살표, 계단에서는 문구, 지하 출구부터 왼쪽 통로에는 별도 바닥 선. 습격이 시작되면 안내 종료.
+- [손전등](../ArtSource/Opening01/GuideDesk.png) · [지상](../ArtSource/Opening01/GuideCourt.png) · [지하](../ArtSource/Opening01/GuideB1.png) · [배전함](../ArtSource/Opening01/GuidePanel.png). PlayWindow 6000.7.0f1 URP에서 검사 위치와 단계를 지정해 실제 UI 캡처, 콘솔 오류 0. OpeningQA 단축 검사에서 경로·복귀·재시작·중단 통과. 지정 버전 빌드 미실행. 다음은 초행 사용자에게 계단참 안내가 충분한지 확인.
+
+### MirimV4 야간 주광·간접광
+- 메인과 Temp/PlayWindow에 PatrolWeather.cs, PC_RPAsset, Night_Renderer, Night Optics(.meta 포함) 반영. GraphicsSettings는 GI가 요구하는 Raw 버퍼 설정만 원본에 추가. 씬과 기존 렌더러 보존. 플레이어 PC 렌더러 1에서 Surface Cache GI 0.33, SSR 0.34, 볼륨 GTAO 0.74. 달빛과 복도·계단·경비실 등기구 조정. 외부 파일 도입 없이 [Unity Reference Look](https://github.com/Unity-Technologies/com.unity.usd-toolkit/blob/main/Samples~/ReferenceLook/README.md) 설정만 참고.
+- PlayWindow 6000.7.0f1 URP DX12 Play로 GI 캐시 1개와 볼륨 값 확인. ArtSource/NightLight01/Before 및 After 0~4 동일 임시 카메라 960×540, 현관·복도·중정·지하 계단·승강기 평균 화면 휘도(0~255) 76.1→79.3, 65.4→67.2, 21.2→21.8, 36.4→35.4, 72.7→73.1. 콘솔 오류 0, 다른 파일 경고 10. 지정 버전 빌드 및 저사양 성능 미확인. 다음은 6000.7.1f1 빌드에서 CCTV 동시 표시 프레임 시간 검증.
+
+### 야간 근무일지 UI
+- 메인과 Temp/PlayWindow의 ShiftCanvas, Opening, OpeningGuide, Patrol에 먹지 배경과 야간 도장, 명조 제목과 불투명 본문, 대사 폭 자막, 조작 가능할 때 E가 붙는 표식을 반영. 시스템 서체 사용. 왼쪽 안내와 표식이 겹치지 않게 위치 보정. 각 프로젝트의 기존 진행 방식 유지.
+- 6000.7.0f1 URP MirimV4 Play에서 기본 화면과 단계별 테스트 위치를 캡처함(ArtSource/Opening01/WorkUI, LogTalk, LogDesk, LogCourt, LogPanel.png). 재시작 후 비·안개·1번 시작 대기 확인, 컴파일 및 콘솔 오류 0. 이번 검사는 구간별 화면 확인이며 전체 수동 완주와 미설치 6000.7.1f1 빌드는 미실시. 다음은 지정 버전 빌드에서 저해상도 한글 줄바꿈 확인.
+
+### 지하 배전함 02
+- [제작·출처](../ArtSource/Breaker02/README.md). 사용자가 허용한 GitHub ambientCG PaintedMetal013 CC0 표면과 Blender 자체 모델. OpeningScene.cs의 기존 박스를 Resources/Breaker02/Cabinet 프리팹으로 교체. 원본·PlayWindow의 프리팹 포함 25개 및 meta, 코드 대조. Opening.cs와 다른 세션 작업은 변경하지 않음.
+- PlayWindow 6000.7.0f1 URP MirimV4에서 Repair 직접 호출, 닫힘 0도 0개, 열림 112도 5개, 마지막 112도 6개. [외관](../ArtSource/Breaker02/Closed.png) · [내부](../ArtSource/Breaker02/Open.png). 손전등을 켜고 수리 단계에서 AtPanel true 확인, 콘솔 오류 0. 지정 6000.7.1f1 빌드와 실제 E 키 전체 진행 미검증. 다음은 메인에서 프롤로그 첫 수리부터 복전까지 실제 키로 확인.

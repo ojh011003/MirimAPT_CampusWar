@@ -33,3 +33,5 @@ V4 평면의 전면 승강기 표시가 하행 계단 정면을 막아 102·103�
 ### D08 · 2026-12-20 · 장마 야간 환경을 MirimV4에 통합
 - 독립 검토본 NightRain의 날씨와 조명을 채택했다. 다른 세션이 제작 중인 시설·재질과 최신 맵을 유지하기 위해 메인 씬 로드 시 Assets/Weather01의 PatrolWeather가 환경을 구성한다. NightRain으로 씬을 교체하거나 WeatherBuild.Run을 메인에 실행하지 않는다.
 - 오디오는 PatrolAmbience가 계속 담당한다. 새 효과에서 음원을 중복 생성하지 않는다. 별도 검토본은 비교용이다. 지붕이나 건물 외곽 변경 시 [높이 맵 생성 과정](../ArtSource/Weather01/Source/WeatherBuild.cs)을 참고해 Cover를 다시 검증한다.
+
+- MirimV4 야간 조명은 기존 장마 색보정과 노출을 유지한다. PC_RPAsset의 기본 렌더러 0은 보조 카메라용으로 유지하고, PatrolWeather가 플레이어에만 인덱스 1 Night_Renderer를 할당해 Surface Cache GI와 SSR 비용을 분리한다. GI용 GraphicsSettings 기본 메시 버퍼는 Raw이며 정적 배칭은 기존 비활성 상태 유지. 새 렌더러 추가 시 인덱스 1을 보존한다.

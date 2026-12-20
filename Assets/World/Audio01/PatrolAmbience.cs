@@ -6,7 +6,7 @@ namespace Mirim.World
     public sealed class PatrolAmbience : MonoBehaviour
     {
         [Range(0,1)] public float rainLevel = .75f;
-        [Range(0,1)] public float musicLevel = .075f;
+        [Range(0,1)] public float musicLevel = 1f;
         AudioSource outside, room, music;
         AudioLowPassFilter rainFilter;
         float weatherLevel = 1, outdoorLevel = 1;

@@ -9,16 +9,67 @@ public sealed class ShiftCanvas
 {
     readonly Transform root;
     readonly Font bundled;
-    Font korean;
+    Font korean, serif;
+    readonly Texture2D wash, seal;
+    readonly RectTransform ledger;
+    readonly RawImage backdrop;
+
+    public static Font JournalFont(Font fallback)
+    {
+        var f=Font.CreateDynamicFontFromOSFont(new[]{"Batang","바탕","AppleMyungjo","Noto Serif CJK KR"},32);
+        if(f && f.HasCharacter('림') && f.HasCharacter('챙'))return f;
+        if(f)UnityEngine.Object.Destroy(f);
+        return fallback;
+    }
+
+    // A feathered charcoal edge and a hand-cut 야간 seal. No external image or font files.
+    public static Texture2D Print(bool stamp)
+    {
+        int w=stamp?156:480,h=stamp?84:148;
+        var tex=new Texture2D(w,h,TextureFormat.RGBA32,false){name=stamp?"Night Seal":"Charcoal",wrapMode=TextureWrapMode.Clamp};
+        var pixels=new Color32[w*h];
+        var rng=new System.Random(810);
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            float u=(float)x/w,v=(float)y/h;
+            float grain=(float)rng.NextDouble();
+            if(stamp){
+                float edge=Mathf.Min(Mathf.Min(x,w-1-x),Mathf.Min(y,h-1-y));
+                float radius=Mathf.Sqrt((x-37)*(x-37)+(y-41)*(y-41));
+                bool mark=edge>=3&&edge<=7 || radius>15&&radius<22 ||
+                    (x>=64&&x<=69&&y>=14&&y<=68) || (x>=69&&x<=80&&(y>=50&&y<=55||y>=28&&y<=33)) ||
+                    (x>=90&&x<=112&&y>=58&&y<=63) || (x>=107&&x<=112&&y>=38&&y<=63) ||
+                    (x>=124&&x<=129&&y>=30&&y<=68) || (x>=129&&x<=141&&y>=47&&y<=52) ||
+                    (x>=93&&x<=98&&y>=15&&y<=33) || (x>=93&&x<=131&&y>=15&&y<=20);
+                pixels[y*w+x]=new Color32(243,123,95,(byte)(mark && grain>.055f ? 178+grain*77:0));
+            }else{
+                float grit=(Mathf.PerlinNoise(x*.043f,y*.15f)-.5f)*.12f+(grain-.5f)*.06f;
+                float edge=Mathf.SmoothStep(0,1,Mathf.Min(v,1-v)*7+grit);
+                float alpha=edge*Mathf.SmoothStep(0,1,(1-u+grit)*2.7f)*(.84f+grit);
+                byte tone=(byte)(16+grain*9);
+                pixels[y*w+x]=new Color32(tone,tone,(byte)(tone-2),(byte)(alpha*255));
+            }
+        }
+        tex.SetPixels32(pixels);tex.Apply(false,true);
+        return tex;
+    }
+
+    static void PrintAt(RectTransform parent,Texture image,float x,float y,float w,float h,float angle=0)
+    {
+        var t=Rect(parent,image.name);
+        Place(t,0,1,x,y,w,h,0,1);
+        var raw=t.gameObject.AddComponent<RawImage>();
+        raw.texture=image;raw.raycastTarget=false;
+        t.localEulerAngles=new Vector3(0,0,angle);
+    }
     readonly Text objective, totals, feedback, clock, title, speech;
     readonly GameObject overlay;
     readonly Button[] options = new Button[3];
     readonly Text[] captions = new Text[3];
     readonly Button background;
     readonly Button fieldChoice;
-    readonly Color paper = new Color(.91f,.94f,.87f);
-    readonly Color accent = new Color(.76f,.86f,.57f);
-    readonly Color ink = new Color(.07f,.11f,.10f,.97f);
+    readonly Color paper = new Color(.98f,.95f,.88f);
+    readonly Color accent = new Color(.86f,.79f,.65f);
+    readonly Color ink = new Color(.069f,.066f,.06f,.94f);
     public void ShowHud(bool visible) { if(root) root.gameObject.SetActive(visible); }
     public bool Modal => overlay.activeSelf;
 
@@ -46,16 +97,25 @@ public sealed class ShiftCanvas
             events.transform.SetParent(parent, false);
         }
 
-        var hud = Panel(root,"HUD",ink);
-        Place(hud,0,1,16,-16,490,108,0,1);
-        objective = Label(hud,"Objective",21,paper,14,-9,462,35);
-        totals = Label(hud,"Totals",16,accent,14,-46,462,26);
-        feedback = Label(hud,"Notice",15,paper,14,-73,462,28);
+        wash=Print(false);seal=Print(true);serif=JournalFont(korean);
+        var hud=ledger=Rect(root,"Night log");
+        Place(hud,0,1,0,-10,480,148,0,1);
+        PrintAt(hud,wash,0,0,480,148);
+        PrintAt(hud,seal,28,-28,41,22,4);
+        backdrop=ledger.GetComponentInChildren<RawImage>();
+        var heading=Label(hud,"Heading",15,accent,79,-24,310,25);
+        Write(heading,"미림아파트 경비일지","MIRIM   NIGHT LOG");
+        var rule=Panel(hud,"Rule",new Color(.87f,.82f,.72f,.36f));
+        Place(rule,0,1,30,-55,314,1,0,1);
+        rule.GetComponent<Image>().raycastTarget=false;
+        objective=Label(hud,"Objective",21,paper,29,-58,384,35);
+        totals=Label(hud,"Totals",15,paper,30,-93,390,24);
+        feedback=Label(hud,"Notice",15,accent,30,-117,410,22);
         clock = Label(root,"Response time",30,accent,0,0,170,50);
         Place(clock.rectTransform,1,1,-20,-18,170,50,1,1);
         clock.alignment = TextAnchor.MiddleRight;
         fieldChoice = MakeButton(hud,"Field choice",out var fieldText);
-        Place((RectTransform)fieldChoice.transform,1,0,-8,6,140,32,1,0);
+        Place((RectTransform)fieldChoice.transform,0,0,30,-32,140,32,0,0);
         Write(fieldText,"민원 선택","Case options");
         fieldChoice.onClick.AddListener(()=>openChoice());
         fieldChoice.gameObject.SetActive(false);
@@ -70,7 +130,11 @@ public sealed class ShiftCanvas
         var card = Panel(shade,"Panel",ink);
         Place(card,.5f,.5f,0,-20,640,252,.5f,.5f);
         card.GetComponent<Image>().raycastTarget = false;
-        title = Label(card,"Title",21,accent,28,-18,584,34);
+        PrintAt(card,seal,28,-28,44,24,4);
+        title = Label(card,"Title",21,accent,84,-18,528,34);
+        var divider=Panel(card,"Divider",new Color(.86f,.79f,.65f,.42f));
+        Place(divider,0,1,28,-60,584,1,0,1);
+        divider.GetComponent<Image>().raycastTarget=false;
         speech = Label(card,"Body",22,paper,28,-63,584,105);
         for (int i=0;i<options.Length;i++)
         {
@@ -118,7 +182,7 @@ public sealed class ShiftCanvas
     }
     Button MakeButton(Transform parent,string name,out Text caption)
     {
-        var rt=Panel(parent,name,new Color(.20f,.29f,.25f));
+        var rt=Panel(parent,name,new Color(.23f,.215f,.19f));
         var b=rt.gameObject.AddComponent<Button>();
         b.targetGraphic=rt.GetComponent<Image>();
         b.navigation=new Navigation { mode=Navigation.Mode.None };
@@ -143,6 +207,15 @@ public sealed class ShiftCanvas
     public void Hud(string goal,string english,string stats,string englishStats)
     {
         Write(objective,goal,english); Write(totals,stats,englishStats);
+        if(objective.font==korean && serif)objective.font=serif;
+        objective.fontSize=21;
+        bool multiline=objective.preferredWidth>380;
+        objective.fontSize=multiline?18:21;
+        Place(objective.rectTransform,0,1,29,-58,384,multiline?54:35,0,1);
+        Place(totals.rectTransform,0,1,30,multiline?-112:-93,390,24,0,1);
+        Place(feedback.rectTransform,0,1,30,multiline?-136:-117,410,22,0,1);
+        ledger.sizeDelta=new Vector2(480,multiline?172:148);
+        backdrop.rectTransform.sizeDelta=ledger.sizeDelta;
     }
     public void Notice(string ko,string en) => Write(feedback,ko,en);
     public void Timer(string value) => clock.text=value;
@@ -154,6 +227,7 @@ public sealed class ShiftCanvas
     {
         overlay.SetActive(true);
         Write(title,koTitle,enTitle); Write(speech,koBody,enBody);
+        if(title.font==korean && serif)title.font=serif;
         for(int i=0;i<options.Length;i++)
         {
             options[i].gameObject.SetActive(i<buttons.Length);
@@ -165,6 +239,9 @@ public sealed class ShiftCanvas
     public void Destroy()
     {
         if(root) UnityEngine.Object.Destroy(root.gameObject);
+        if(wash) UnityEngine.Object.Destroy(wash);
+        if(seal) UnityEngine.Object.Destroy(seal);
+        if(serif && serif!=korean) UnityEngine.Object.Destroy(serif);
         if(korean && korean!=bundled) UnityEngine.Object.Destroy(korean);
     }
 }

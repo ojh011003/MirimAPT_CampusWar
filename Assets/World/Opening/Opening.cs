@@ -30,6 +30,7 @@ namespace Mirim.World
             if (!cast || !cast.face || !cast.resident || !cast.body) { Debug.LogError("Missing OpeningCast"); return; }
             started=true;
             opening=new OpeningScene(cast,eye,flashlight);
+            CreateGuide();
             savedLight=flashlight.enabled;
             flashlight.enabled=false;
             station=null; bin=null; seatPrompt=greeting=false;
@@ -42,6 +43,7 @@ namespace Mirim.World
         void EndOpening()
         {
             if(opening==null) return;
+            ClearGuide();
             opening.Dispose();
             opening=null;
             if(shift) shift.SetOpening(false);
@@ -75,6 +77,7 @@ namespace Mirim.World
             float dt=Time.deltaTime;
             elapsed+=dt;
             if(beat<Beat.Blackout)o.Adapt(eye.position.y);
+            UpdateTrails();
             var p=transform.position;
             if(keys.backspaceKey.wasPressedThisFrame || p.y < -6.5f)
             {
@@ -213,6 +216,44 @@ namespace Mirim.World
             return true;
         }
 
+        GUIStyle subtitle;
+        void JournalCaption(string text,string speaker=null,float y=.86f,float size=1)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            var saved=GUI.color;
+            float s=Mathf.Clamp(Mathf.Min(Screen.width/1280f,Screen.height/720f),.74f,2.7f);
+            subtitle??=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,padding=new RectOffset(),wordWrap=true};
+            subtitle.font=size>1 && journalFont ? journalFont : feeds ? feeds.LabelFont : null;
+            subtitle.fontSize=Mathf.RoundToInt(21*s*size);
+            float width=Mathf.Min(Screen.width*.92f,subtitle.CalcSize(new GUIContent(text)).x+40*s);
+            float height=subtitle.CalcHeight(new GUIContent(text),width)+15*s;
+            var box=new Rect((Screen.width-width)*.5f,Screen.height*y-height*.5f,width,height);
+            if(size<=1)
+            {
+                GUI.color=new Color(.014f,.017f,.016f,.74f);
+                GUI.DrawTexture(box,Texture2D.whiteTexture);
+            }
+            GUI.color=Color.white;
+            void Write(Rect r,string line,Color tint)
+            {
+                subtitle.normal.textColor=Color.black;
+                GUI.Label(new Rect(r.x+s,r.y+s,r.width,r.height),line,subtitle);
+                subtitle.normal.textColor=tint;
+                GUI.Label(r,line,subtitle);
+            }
+            Write(box,text,Paper);
+            if(speaker!=null)
+            {
+                subtitle.fontSize=Mathf.RoundToInt(16*s);
+                float half=subtitle.CalcSize(new GUIContent(speaker)).x*.5f;
+                var tag=new Rect(Screen.width*.5f-110*s,box.y-32*s,220*s,29*s);
+                Write(tag,speaker,Gold);
+                foreach(int side in new[]{-1,1})
+                    GuideBox(new Rect(tag.center.x+side*(half+24*s)-13*s,tag.center.y,26*s,s),new Color(.9f,.81f,.63f,.74f));
+            }
+            GUI.color=saved;
+        }
+
         void DrawOpening()
         {
             float w=Screen.width,h=Screen.height;
@@ -223,12 +264,12 @@ namespace Mirim.World
             }
             void Caption(string line,float y=.83f,float size=1)
             {
-                var style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontSize=Mathf.RoundToInt(Mathf.Clamp(h*.03f,15,34)*size)};
-                if(feeds && feeds.LabelFont) style.font=feeds.LabelFont;
-                style.normal.textColor=new Color(.94f,.93f,.83f);
-                Shade(y*h,h*.075f,.72f);
-                GUI.Label(new Rect(0,y*h,w,h*.075f),line,style);
+                string speaker=null;
+                int split=line.IndexOf("    ",System.StringComparison.Ordinal);
+                if(split>=0){speaker=line.Substring(0,split);line=line.Substring(split+4);}
+                JournalCaption(line,speaker,y,size);
             }
+            DrawGuide();
             if(released) {Caption("클릭하여 계속");return;}
             if(beat==Beat.Visit)
             {
@@ -246,43 +287,12 @@ namespace Mirim.World
             }
             if(beat>=Beat.Stare) return;
             GUI.DrawTexture(new Rect(w/2-1,h/2-1,3,3),Texture2D.whiteTexture);
-            if(beat==Beat.Pickup)
-            {
-                if(CanTakeTorch()) { Caption("[E]   손전등 집기");return; }
-                Caption("경비실 책상 위의 손전등을 챙기세요.",.88f,.86f);
-            }
-            else if(beat==Beat.Walk && (elapsed<6 || lost>12)) Caption("지하주차장으로 내려가기     ·     [F] 손전등",.88f,.86f);
-            else if(beat==Beat.Reveal)
-            {
-                if(elapsed<2.2f)return;
-                Caption("불이 들어왔다. 주민을 확인하자.",.88f,.86f);
-            }
-            else if(beat>=Beat.Search)
-            {
-                if(!flashlight.enabled) Caption("[F]   손전등 켜기");
-                else if(beat==Beat.Search)
-                {
-                    if(elapsed<4) Caption("주민    저기요… 불이 나가서 출구를 못 찾겠어요.");
-                    else Caption(transform.position.x>5.45f ? "기계실 쪽으로 이동하기" : "손전등으로 주민 확인하기",.88f,.86f);
-                }
-                else if(beat==Beat.Check)
-                {
-                    if(elapsed<1.4f)return;
-                    Caption("뒤에서 소리가 났다. 주민을 확인하자.",.88f,.86f);
-                }
-                else if(work>0 || AtPanel())
-                {
-                    Caption(beat==Beat.Repair ? "[E]   길게 눌러 배전함 점검" : "[E]   길게 눌러 전원 복구");
-                    GUI.color=new Color(0,0,0,.78f);
-                    GUI.DrawTexture(new Rect(w*.38f,h*.91f,w*.24f,h*.005f),Texture2D.whiteTexture);
-                    GUI.color=new Color(.87f,.78f,.52f);
-                    GUI.DrawTexture(new Rect(w*.38f,h*.91f,w*.24f*work,h*.005f),Texture2D.whiteTexture);
-                    GUI.color=old;
-                    return;
-                }
-                else if(beat==Beat.ResetBreaker) Caption(elapsed<2 ? "주민    저 여기 있어요." : "배전함으로 돌아가 전원 복구하기");
-                else Caption(elapsed<2.5f ? "주민    불 좀 켜 주세요. 여기서 기다릴게요." : "기계실 옆 배전함 찾기");
-            }
+            if(beat==Beat.Search && elapsed<4) Caption("주민    저기요… 불이 나가서 출구를 못 찾겠어요.");
+            if(beat==Beat.Repair && elapsed<2.5f) Caption("주민    불 좀 켜 주세요. 여기서 기다릴게요.");
+            if(beat==Beat.ResetBreaker && elapsed<2) Caption("주민    저 여기 있어요.");
+            if(beat==Beat.Pickup && CanTakeTorch())return;
+            if((beat==Beat.Repair || beat==Beat.ResetBreaker) && AtPanel())return;
+            if(beat==Beat.Reveal && elapsed<2.2f || beat==Beat.Check && elapsed<1.4f)return;
             Vector3 local=transform.InverseTransformPoint(aimPoint);
             float angle=Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg;
             if(beat==Beat.Pickup && Mathf.Abs(angle)<65)
@@ -294,7 +304,7 @@ namespace Mirim.World
             Vector2 centre=new(w*.5f,h*.5f);
             var matrix=GUI.matrix;
             GUIUtility.RotateAroundPivot(angle,centre);
-            GUI.color=new Color(.86f,.91f,.72f,(lost>12?.88f:.55f)+.09f*Mathf.Sin(Time.time*3));
+            GUI.color=new Color(1,.85f,.57f,(lost>12?.88f:.55f)+.09f*Mathf.Sin(Time.time*3));
             Vector2 tip=centre+Vector2.up*(-h*.31f);
             foreach(int sign in new[]{-1,1}) {
                 GUIUtility.RotateAroundPivot(sign*42,tip);

@@ -1,0 +1,11 @@
+using UnityEngine;using UnityEditor;using System.Linq;using Mirim.World;var p=Object.FindAnyObjectByType<Patrol>();var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;var field=typeof(Patrol).GetField("opening",flags);if(field.GetValue(p)==null)typeof(Patrol).GetMethod("BeginOpening",flags).Invoke(p,null);var o=field.GetValue(p);if(o==null)return "no opening";var panel=GameObject.Find("B1 Power").transform;var cam=Camera.main;var beam=Object.FindObjectsByType<Light>().First(x=>x.name=="Patrol flashlight");var old=cam.transform.position;var rot=cam.transform.rotation;var prev=RenderTexture.active;var orig=cam.targetTexture;var rt=RenderTexture.GetTemporary(1024,896,24,RenderTextureFormat.ARGB32);var tx=new Texture2D(1024,896,TextureFormat.RGB24,false);var pos=beam.transform.localPosition;var angle=beam.transform.localRotation;var prevI=beam.intensity;var en=beam.enabled;var fov=cam.fieldOfView;
+string report="";
+try{cam.targetTexture=rt;cam.fieldOfView=53;beam.enabled=true;o.GetType().GetMethod("FocusPanel").Invoke(o,new object[]{true});
+void Snap(string label,float amount,bool final,float x,float z,float dx){
+ o.GetType().GetMethod("Repair").Invoke(o,new object[]{amount,final});
+ var cp=panel.position+new Vector3(x,.167f,z);var dir=Quaternion.LookRotation(panel.position+Vector3.right*dx-cp);
+ cam.transform.SetPositionAndRotation(cp,dir);beam.transform.SetPositionAndRotation(cp+new Vector3(.093f,-.082f,0),dir);
+ cam.Render();cam.Render();RenderTexture.active=rt;tx.ReadPixels(new Rect(0,0,1024,896),0,0);tx.Apply();System.IO.File.WriteAllBytes(@"C:/Projects/MirimAPT_CampusWar/ArtSource/Breaker02/"+label+".png",tx.EncodeToPNG());
+ report+=label+":"+panel.Find("Door").localEulerAngles.y+"/"+Enumerable.Range(0,6).Count(i=>panel.Find("Switch"+i).localEulerAngles.x>180)+" ";}
+ Snap("Closed",0,false,.24f,1.43f,0);Snap("Open",1,false,-.29f,1.38f,.155f);Snap("Reset",1,true,-.13f,1.19f,0);
+}finally{cam.targetTexture=orig;cam.fieldOfView=fov;cam.transform.SetPositionAndRotation(old,rot);beam.transform.localPosition=pos;beam.transform.localRotation=angle;beam.enabled=en;beam.intensity=prevI;RenderTexture.active=prev;RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(tx);o.GetType().GetMethod("Repair").Invoke(o,new object[]{0f,false});}return report;
