@@ -48,14 +48,14 @@ namespace Mirim.World
         {
             outside = Track("OutdoorRain");
             room = Track("GuardRain");
-            music = Track("NightPatrol");
+            music = NightPatrolMusic.Play(musicLevel);
         }
 
         void OnEnable()
         {
             // Both rain mixes share a 60 s envelope. Keep their clocks running.
             double start = AudioSettings.dspTime + .35;
-            foreach (var source in new[] { outside, room, music })
+            foreach (var source in new[] { outside, room })
                 if (source) source.PlayScheduled(start);
             fade = 0;
             Mix(1);
@@ -65,7 +65,6 @@ namespace Mirim.World
         {
             if (outside) outside.Stop();
             if (room) room.Stop();
-            if (music) music.Stop();
         }
 
         void LateUpdate()
@@ -87,7 +86,7 @@ namespace Mirim.World
             float rain = rainLevel * fade * (1 - depth) * weatherLevel;
             if (outside) outside.volume = rain * (1 - shelter) * outdoorLevel;
             if (room) room.volume = rain * shelter;
-            if (music) music.volume = musicLevel * fade;
+            if (music) music.volume = musicLevel;
         }
     }
 }

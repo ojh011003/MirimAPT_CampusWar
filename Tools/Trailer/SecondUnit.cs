@@ -138,11 +138,13 @@ namespace Mirim.World
                     man.position=V(12.35f,-3.77f,-15.6f);
                     cc.enabled=true;
                     // Skip the stair route already shown in the blackout sequence.
-                    typeof(ShiftEscort).GetField("waypoint",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).SetValue(guide,13);
+                    var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+                    var stop=typeof(ShiftEscort).GetField("parking",flags).GetValue(guide);
+                    typeof(ShiftEscort).GetField("waypoint",flags).SetValue(guide,stop);
                     GameSignals.Play(Cue.Follow,Mission.CarKey);
                 }
                 float u=Ease((t-79)/4.4f);
-                Aim(V(13.52f-3.75f*u,-2.19f,-14.59f-.95f*u),man.position+Vector3.up*1.24f,67-11*u,u<1?1:0);
+                Aim(V(13.52f-3.30f*u,-2.19f,-14.59f-.95f*u),man.position+Vector3.up*1.24f,67-11*u,u<1?1:0);
             }else if(f<2184){
                 float u=Ease((t-85)/3.6f),v=Ease((t-88)/2.8f);
                 Aim(Vector3.Lerp(V(10.2f,-2.2f,-14.7f),V(8.95f,-2.2f,-13.05f),u)+V(-.86f,-1.04f,.47f)*v,
@@ -159,7 +161,7 @@ namespace Mirim.World
             }else if(f<2688){
                 if(f==2544)GameSignals.Play(Cue.OpenDoor,Mission.CarKey);
                 float u=Ease((t-106)/4.7f);
-                Aim(V(2.68f-1.66f*u,-2.2f,-14.74f-3.23f*u),man.position+Vector3.up*1.36f,63-6*u,u<1?1:0);
+                Aim(V(2.68f-1.66f*Ease((t-106)/2.1f),-2.2f,-14.74f-3.23f*u),man.position+Vector3.up*1.36f,63-6*u,u<1?1:0);
             }else if(f==2688){
                 shift.enabled=true;
                 torch.enabled=false;
@@ -170,6 +172,16 @@ namespace Mirim.World
         {
             try{
                 if(frame<0){frame++;return;}
+                if(frame==0 && File.Exists("../parking-only")){
+                    Stage(0);
+                    shift.State.Apply(ActionId.PickupParcel);
+                    shift.State.Apply(ActionId.Deliver);
+                    shift.State.Apply(ActionId.DeskPurchase);
+                    GameSignals.Play(Cue.Spawn,Mission.Resident);
+                    shift.State.Apply(ActionId.CheckDoor);
+                    GameSignals.Play(Cue.Spawn,Mission.CarKey);
+                    frame=1896;
+                }
                 Stage(frame);
                 if(frame%24==0)Debug.Log($"UNIT {frame} {gran.position} {man.position} {guide.AtDelivery} {guide.InParking} {guide.AtDoor} {shift.InScare}");
                 var old=RenderTexture.active;

@@ -32,6 +32,7 @@ namespace MirimAPT.World
             fixedCamera.clearFlags = CameraClearFlags.SolidColor;
             fixedCamera.backgroundColor = Color.black;
             gameObject.AddComponent<AudioListener>();
+            Mirim.World.NightPatrolMusic.Play();
             window = new Material(Resources.Load<Shader>("MenuWindowRain"));
             window.mainTexture = Resources.Load<Texture2D>("MenuWindow");
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
