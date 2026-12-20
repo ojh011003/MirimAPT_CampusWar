@@ -18,7 +18,8 @@ public enum ActionId
     EnterMachineRoom,
     AtMachineDoor,
     Revealed,
-    UseCharm
+    UseCharm,
+    PickupParcel
 }
 
 public enum Cue
