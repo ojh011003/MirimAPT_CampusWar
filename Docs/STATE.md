@@ -386,3 +386,8 @@ MainMenuController가 게임 시작 버튼에서 MirimV4 로드 완료 시 Patro
 ### 원격 main 동기화 · 차 키 결말과 순찰 일지
 
 NightShift, NightShift.CarKey, Patrol에서 기계실 대사 → 변신·R·방향키 → 결말 자막을 연결하고 일지와 연출 HUD를 보존했다. Unity 6000.7.1f1 런타임·에디터 어셈블리 컴파일 및 기존 상태 검사(별도 실행기) 통과. 원격 에셋 Git LFS 무결성 확인. 다음 검증은 MirimV4 Play Mode에서 대사부터 방향키 성공·실패까지 직접 조작하는 것이다.
+
+### 경비실 노후 형광등 GuardLamp01
+- Assets/Weather01/PatrolWeather.cs에서 Assets/World/GuardLamp01/Resources/BoothLights.prefab을 런타임 생성. 기존 점광원 3개만 비활성, 천장 2등·천장 반사 보조광·전후 보호망 벽등. 경비실 유리 첫 재질만 광택 완화. 빗방울·씬 저장·상호작용 변경 없음.
+- ArtSource/GuardLamp01/build.py를 Blender 5.3 -b --factory-startup -P 로 실행. Daylight/Tungsten PNG를 에셋 폴더에 복사 후 Import.cs를 Unity CLI script eval로 실행. 자체 형상·형광관 열화 무늬, 기존 Breaker02 도장(ambientCG PaintedMetal013 CC0) 재사용.
+- 6000.7.0f1 PC_RPAsset MirimV4 Play, Capture.cs로 [천장](../ArtSource/GuardLamp01/After3.png)·[책상](../ArtSource/GuardLamp01/After1.png)·[입구](../ArtSource/GuardLamp01/After2.png) 확인. Validate.cs로 발광 키워드와 감광·모의 소등 검증. 초기화 오류 수정 후 최종 Play 콘솔 오류 0. 저사양·지정 버전 빌드와 실제 프롤로그 전체 정전은 미확인. 다음은 지하 왕복 시 복전 확인.

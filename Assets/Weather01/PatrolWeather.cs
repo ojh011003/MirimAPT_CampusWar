@@ -106,9 +106,19 @@ namespace Mirim.Atmosphere
                     System.Array.Resize(ref mats,mats.Length+1);
                     mats[mats.Length-1] = w.glass;
                     r.sharedMaterials = mats;
+                    if (r.name == "Ground-Guard_Solid_Window")
+                    {
+                        // Diffuse the lamp hotspot on the glass without touching the rain overlay.
+                        var glassProps = new MaterialPropertyBlock();
+                        r.GetPropertyBlock(glassProps, 0);
+                        glassProps.SetFloat("_Smoothness", .4f);
+                        r.SetPropertyBlock(glassProps, 0);
+                    }
                 }
                 foreach (var light in root.GetComponentsInChildren<Light>()) NightLight(light);
             }
+
+            GuardLamp.Install(group.transform);
 
             void Grade(string name, Vector3 position, Vector3 size, int priority)
             {
