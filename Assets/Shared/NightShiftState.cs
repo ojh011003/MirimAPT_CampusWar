@@ -1,6 +1,7 @@
 public enum ShiftStage
 {
-    AwaitIntercom, CollectParcel, DeliverParcel, BuyCharm, CheckResidentDoor, FindCarKey, Result, AwaitResidentIntercom
+    AwaitIntercom, CollectParcel, DeliverParcel, BuyCharm, CheckResidentDoor, FindCarKey, Result, AwaitResidentIntercom,
+    MeetGrandmother, MeetResident
 }
 
 public enum ShiftReply { Accepted, OutOfOrder, InsufficientCoins, NoCharm }
@@ -19,15 +20,26 @@ public sealed class NightShiftState
     public bool Alive { get; private set; } = true;
     public bool HasSeenKey { get; private set; }
 
+    public bool CallVisitor(Mission visitor)
+    {
+        if (visitor != Mission.Parcel && visitor != Mission.Resident) return false;
+        if (Stage != ShiftStage.AwaitIntercom &&
+            !(Stage == ShiftStage.AwaitResidentIntercom && visitor == Mission.Resident)) return false;
+        CurrentMission = visitor;
+        Stage = visitor == Mission.Parcel ? ShiftStage.MeetGrandmother : ShiftStage.MeetResident;
+        return true;
+    }
+
     public ShiftReply Apply(ActionId action)
     {
-        if (action == ActionId.Shop && CurrentMission == Mission.Parcel && Coins < CharmPrice)
+        if ((action == ActionId.Shop || action == ActionId.DeskPurchase) && CurrentMission == Mission.Parcel && Coins < CharmPrice)
             return ShiftReply.InsufficientCoins;
         switch (Stage, action)
         {
             case (ShiftStage.FindCarKey, ActionId.KeySeen) when !HasSeenKey:
                 HasSeenKey = true;
                 break;
+            case (ShiftStage.MeetGrandmother, ActionId.AcceptRequest):
             case (ShiftStage.AwaitIntercom, ActionId.Intercom):
                 Stage = ShiftStage.CollectParcel;
                 break;
@@ -39,11 +51,13 @@ public sealed class NightShiftState
                 Stage = ShiftStage.BuyCharm;
                 break;
             case (ShiftStage.BuyCharm, ActionId.Shop):
+            case (ShiftStage.BuyCharm, ActionId.DeskPurchase):
                 Coins -= CharmPrice;
                 Charms++;
                 CurrentMission = Mission.Resident;
-                Stage = ShiftStage.AwaitResidentIntercom;
+                Stage = action == ActionId.DeskPurchase ? ShiftStage.CheckResidentDoor : ShiftStage.AwaitResidentIntercom;
                 break;
+            case (ShiftStage.MeetResident, ActionId.AcceptRequest):
             case (ShiftStage.AwaitResidentIntercom, ActionId.Intercom):
                 Stage = ShiftStage.CheckResidentDoor;
                 break;

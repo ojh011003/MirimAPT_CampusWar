@@ -38,6 +38,7 @@ namespace Mirim.World
             if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
             shift.DeliveryGoal = "102동 102호 현관에 택배를 전달하세요.";
             stations = new V4ShiftStations(gameObject.scene);
+            shift.SetOfficeBell(stations.Intercom);
             feeds = FindAnyObjectByType<PatrolFeeds>();
             foreach (var candidate in FindObjectsByType<ApartmentDoor>(FindObjectsSortMode.None))
             {
@@ -156,7 +157,8 @@ namespace Mirim.World
             var mouse = Mouse.current;
             if (keys != null && keys.escapeKey.wasPressedThisFrame)
             {
-                PauseMenu.Toggle();
+                if (selecting && !PauseMenu.IsPaused) selecting = false;
+                else PauseMenu.Toggle();
                 return;
             }
             if (PauseMenu.IsPaused) return;
@@ -212,6 +214,7 @@ namespace Mirim.World
             if (move.sqrMagnitude > 0) steps.Move(transform.position-beforeMove, transform.position.y,
                 (collisions & CollisionFlags.Below) != 0, keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed, speed);
             if (opening != null) return;
+            shift.ReadVisitorKeys(keys);
             focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
             bin = hit.collider ? hit.collider.GetComponentInParent<RecyclingBin>() : null;
             greeting = shift.CanGreet(eye);
@@ -262,14 +265,14 @@ namespace Mirim.World
                     ActionId.Intercom => "[E]  인터폰 받기",
                     ActionId.PickupParcel => "[E]  택배 수령",
                     ActionId.Deliver => "[E]  택배 전달",
-                    ActionId.Shop => "[E]  부적 구매  ·  100코인",
+                    ActionId.Shop or ActionId.DeskPurchase => "[E]  부적 구매  ·  100코인",
                     _ => "[E]  분리수거장 확인"
                 };
             else if (focus)
                 text = focus.label + "     [E]  " + (focus.IsOpen ? "닫기" : "열기") +
                     (focus.Blocked ? "     한 걸음 물러나세요" : "");
             else if (lift >= 0) text = $"{101+lift}동  {floor+1}층      [E]  승강기";
-            else if (Time.time < hints) text = "WASD  이동     Shift  달리기     Space  점프     E  사용     F  손전등     R  부적     Esc  커서";
+            else if (Time.time < hints) text = "WASD  이동     Shift  달리기     Space  점프     E  사용     F  손전등     R  부적     Esc  일시정지";
             if (text != null) JournalCaption(text,null,.91f,.8f);
         }
 

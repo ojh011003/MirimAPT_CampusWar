@@ -111,6 +111,7 @@ namespace MirimAPT.World
                 return;
             }
 
+            if (keyboard != null) shift.ReadVisitorKeys(keyboard);
             if (mouse != null)
             {
                 Vector2 delta = mouse.delta.ReadValue() * PlayerPrefs.GetFloat("MouseSensitivity", degreesPerPixel);

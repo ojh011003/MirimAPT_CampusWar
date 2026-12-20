@@ -12,6 +12,8 @@ namespace Mirim.World
         private readonly Collider intercom;
         private readonly Collider parcel, charms;
 
+        public Transform Intercom => intercom.transform;
+
         public V4ShiftStations(Scene scene)
         {
             props = new GameObject("Shift world objects");
@@ -75,6 +77,8 @@ namespace Mirim.World
             if (hit.collider == parcel) return ActionId.PickupParcel;
             if (!hit.collider) return null;
             if (hit.collider == charms) return ActionId.Shop;
+            if (hit.collider.name == "Ground-Guard_Solid_Wood" && hit.point.z < -22.1f)
+                return ActionId.DeskPurchase;
             if (door && door.label == "102   /   102" && stage == ShiftStage.DeliverParcel)
                 return ActionId.Deliver;
             if (hit.collider.name.StartsWith("Ground-Recycling_Solid_", System.StringComparison.Ordinal))

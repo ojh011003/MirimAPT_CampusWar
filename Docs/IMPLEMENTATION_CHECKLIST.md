@@ -150,7 +150,7 @@
 
 | 항목 | 상태 | 담당 | 실제 검증 및 미완료 사유 / 추가 작업 |
 |---|---|---|---|
-| 메인 메뉴 | [x] | A | `Assets/Scenes/MainMenu.unity`, `Assets/World/MainMenuController.cs` 및 `Assets/World/Resources/MirimNightTitle.png`. 4K 렌더, 제목 고정, 반투명 버튼 강조, 순찰 HUD 미표시와 종료 버튼의 Play Mode 종료 확인. `Logs/NightTitle.png`. |
+| 메인 메뉴 | [x] | A | `Assets/Scenes/MainMenu.unity`, `Assets/World/MainMenuController.cs` 및 `Assets/World/Resources/MirimNightTitle.png`. 4K 렌더, 제목 고정, 반투명 버튼 강조, 순찰 HUD 미표시와 종료 버튼의 Play Mode 종료 확인. `Logs/NightTitle.png`. 게임 시작 시 Opening.cs의 방문 프롤로그 자동 요청 추가. 컴파일 확인, 버튼 입력 재검증 대기. |
 | 게임 시작 버튼 | [x] | A | `Assets/World/MainMenuController.cs`에서 MirimV4 순찰 진입, 메뉴 제거와 인터폰 HUD 활성 확인. `Logs/MenuProbe.txt`. |
 | 조작법 안내 | [?] | A | Patrol의 시작 힌트 문자열 존재. 실제 빌드 노출·가독성 미검증. |
 | 조준점 | [?] | A | Patrol.OnGUI에 조준점 코드 있음. 현재 시작 씬에는 플레이어 없음. |
