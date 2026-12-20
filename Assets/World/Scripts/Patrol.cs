@@ -13,6 +13,7 @@ namespace Mirim.World
             Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6
         };
         CharacterController motor;
+        PatrolSteps steps;
         Transform eye;
         Light flashlight;
         NightShift shift;
@@ -46,6 +47,7 @@ namespace Mirim.World
                 }
             }
             motor = GetComponent<CharacterController>();
+            steps = new PatrolSteps(transform);
             if (!TryGetComponent<GuardAppearance>(out _)) gameObject.AddComponent<GuardAppearance>();
             eye = GetComponentInChildren<Camera>().transform;
             if (!eye.TryGetComponent<PatrolAmbience>(out _))
@@ -107,6 +109,7 @@ namespace Mirim.World
         void Place(Vector3 pos, Quaternion rot)
         {
             motor.enabled = false;
+            steps.Reset();
             transform.SetPositionAndRotation(pos, rot);
             eye.localRotation = Quaternion.identity;
             pitch = fall = 0;
@@ -206,8 +209,11 @@ namespace Mirim.World
                 fall = keys.spaceKey.wasPressedThisFrame ? 6f : -3f;
             fall -= 18f * Time.deltaTime;
             float speed = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? 4.4f : 2.8f;
+            Vector3 beforeMove = transform.position;
             var collisions = motor.Move((transform.TransformDirection(move.normalized)*speed + Vector3.up*fall)*Time.deltaTime);
             if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
+            if (move.sqrMagnitude > 0) steps.Move(transform.position-beforeMove, transform.position.y,
+                (collisions & CollisionFlags.Below) != 0, keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed, speed);
             if (opening != null) return;
             focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
             bin = hit.collider ? hit.collider.GetComponentInParent<RecyclingBin>() : null;

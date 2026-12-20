@@ -8,9 +8,9 @@ namespace Mirim.World
         [SerializeField] bool autoStartOpening;
         bool started;
         OpeningScene opening;
-        enum Beat { Visit, Pickup, Walk, Search, Stare, Rush, Blackout, Wake }
+        enum Beat { Visit, Pickup, Walk, Search, Repair, Check, ResetBreaker, Reveal, Stare, Rush, Blackout, Wake }
         Beat beat;
-        float elapsed, gaze, knock, lost;
+        float elapsed, gaze, work, lost;
         int waypoint;
         Vector3 aimPoint, launch;
         Quaternion turnFrom;
@@ -27,15 +27,15 @@ namespace Mirim.World
         {
             if (opening!=null || !shift.CanOpen || gameObject.scene.name!="MirimV4") return;
             var cast=Resources.Load<OpeningCast>("OpeningCast");
-            if (!cast || !cast.face || !cast.resident) { Debug.LogError("Missing OpeningCast"); return; }
+            if (!cast || !cast.face || !cast.resident || !cast.body) { Debug.LogError("Missing OpeningCast"); return; }
             started=true;
-            opening=new OpeningScene(cast,eye);
+            opening=new OpeningScene(cast,eye,flashlight);
             savedLight=flashlight.enabled;
             flashlight.enabled=false;
             station=null; bin=null; seatPrompt=greeting=false;
             shift.SetOpening(true);
             Place(Booth,Quaternion.identity);
-            waypoint=0; gaze=knock=0;
+            waypoint=0; gaze=work=0;
             Next(Beat.Visit);
         }
 
@@ -48,6 +48,24 @@ namespace Mirim.World
             if(flashlight) flashlight.enabled=savedLight;
         }
 
+        bool CanTakeTorch()
+        {
+            Vector3 delta=opening.torch.position-eye.position;
+            return delta.sqrMagnitude<2.1f*2.1f && Vector3.Angle(eye.forward,delta)<13 &&
+                !Physics.Raycast(eye.position,delta.normalized,delta.magnitude-.1f,
+                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        }
+
+        bool InSight(Vector3 point,float range,float angle)
+        {
+            var delta=point-eye.position;
+            return delta.magnitude<range && Vector3.Angle(eye.forward,delta)<angle &&
+                !Physics.Raycast(eye.position,delta.normalized,Mathf.Max(0,delta.magnitude-.28f),
+                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        }
+
+        bool AtPanel()=>InSight(opening.panel.position,1.95f,23) && eye.position.z>opening.panel.position.z+.55f;
+
         bool OpeningInput(Keyboard keys)
         {
             if(opening==null && (autoStartOpening && !started || keys.digit1Key.wasPressedThisFrame || keys.numpad1Key.wasPressedThisFrame))
@@ -56,6 +74,7 @@ namespace Mirim.World
             var o=opening;
             float dt=Time.deltaTime;
             elapsed+=dt;
+            if(beat<Beat.Blackout)o.Adapt(eye.position.y);
             var p=transform.position;
             if(keys.backspaceKey.wasPressedThisFrame || p.y < -6.5f)
             {
@@ -66,30 +85,25 @@ namespace Mirim.World
             if(beat==Beat.Visit)
             {
                 o.Visit(elapsed);
-                if(elapsed>=13)
-                {
-                    o.visitor.SetActive(false);
-                    Place(Booth,Quaternion.Euler(0,180,0));
-                    pitch=29;eye.localRotation=Quaternion.Euler(pitch,0,0);
-                    Next(Beat.Pickup);
-                }
-                return true;
+                if(elapsed<11) return true;
+                Next(Beat.Pickup);
             }
+            o.Depart(dt);
             if(beat==Beat.Pickup)
             {
                 aimPoint=o.torch.position;
-                if(Vector3.Distance(p,aimPoint)<2.3f && keys.eKey.wasPressedThisFrame)
+                if(keys.eKey.wasPressedThisFrame && CanTakeTorch())
                 {
                     o.torch.gameObject.SetActive(false);
-                    flashlight.enabled=true;Next(Beat.Walk);
+                    flashlight.enabled=true;aimPoint=PathToB1[0];Next(Beat.Walk);
                 }
                 return false;
             }
-            if(beat==Beat.Walk || beat==Beat.Search)
+            if(beat>=Beat.Walk && beat<=Beat.Reveal)
             {
                 if(keys.fKey.wasPressedThisFrame) flashlight.enabled=!flashlight.enabled;
                 bool underground=p.y < -3.25f && (p.z> -14.7f || p.x<10.9f || p.x>14.7f);
-                if(underground && beat==Beat.Walk) { Next(Beat.Search);knock=4; }
+                if(underground && beat==Beat.Walk) { Next(Beat.Search); }
                 if(beat==Beat.Search && p.y> -2.7f) { waypoint=0;Next(Beat.Walk); }
                 if(beat==Beat.Walk)
                 {
@@ -103,45 +117,89 @@ namespace Mirim.World
                     aimPoint=PathToB1[waypoint]; lost+=dt;
                     return false;
                 }
-                Vector3 toFace=o.FacePoint-eye.position;
-                bool visible=toFace.magnitude<4.6f && Vector3.Angle(eye.forward,toFace)<11 &&
-                    !Physics.Linecast(eye.position,o.FacePoint,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
-                gaze=visible && flashlight.enabled ? gaze+dt : Mathf.Max(0,gaze-2*dt);
-                float distance=Vector3.Distance(eye.position,o.panel.position);
-                if(distance<2.1f && keys.eKey.wasPressedThisFrame) {o.OpenBox(); knock=0;}
-                knock-=dt;
-                if(knock<=0 && gaze<.1f) {o.Sound(0,o.FacePoint); knock=8;}
-                aimPoint=distance<2.6f || elapsed>38 ? o.FacePoint:o.panel.position;
-                if(gaze>=3)
+                if(!o.powered)o.FocusPanel(AtPanel());
+                if(beat==Beat.Search && p.x>5.45f && p.z< -10)
                 {
-                    turnFrom=o.face.rotation;
-                    Next(Beat.Stare);
+                    // Follow the aisle around the parked cars before pointing into the bay.
+                    aimPoint=p.x>10.7f ? new Vector3(10.4f,-3.8f,-14.49f)
+                        : new Vector3(4.1f,-3.8f,-15.75f);
+                    return false;
+                }
+                if(beat==Beat.Search || beat==Beat.Check || beat==Beat.Reveal)
+                {
+                    bool lit=beat==Beat.Reveal;
+                    aimPoint=lit?o.FacePoint:o.WitnessPoint;
+                    bool seen=(lit || flashlight.enabled) && InSight(aimPoint,lit?12:7,lit?28:19);
+                    gaze=seen ? gaze+dt:0;
+                    if(gaze>=(lit?.06f:.4f))
+                    {
+                        gaze=0;
+                        if(lit)
+                        {
+                            turnFrom=o.face.rotation;
+                            Next(Beat.Stare);
+                        }
+                        else
+                        {
+                            Next(beat==Beat.Search?Beat.Repair:Beat.ResetBreaker);
+                            aimPoint=o.panel.position;
+                        }
+                    }
+                    return false;
+                }
+
+                bool final=beat==Beat.ResetBreaker;
+                aimPoint=o.panel.position;
+                bool held=AtPanel() && flashlight.enabled && keys.eKey.isPressed;
+                o.effects.Work(work,final,held);
+                work=held?Mathf.Min(1,work+dt/(final?1.65f:2)):Mathf.Max(0,work-dt);
+                o.Repair(work,final);
+                if(work>=1)
+                {
+                    o.effects.Finish(final);
+                    work=0;
+                    if(final)
+                    {
+                        o.PowerOn();
+                        flashlight.enabled=false;
+                        aimPoint=o.FacePoint;
+                        Next(Beat.Reveal);
+                    }
+                    else
+                    {
+                        aimPoint=o.WitnessPoint;
+                        o.effects.Call();
+                        Next(Beat.Check);
+                    }
                 }
                 return false;
             }
             if(beat==Beat.Stare)
             {
-                o.face.rotation=Quaternion.Slerp(turnFrom,Quaternion.LookRotation(eye.position-o.FacePoint),Mathf.SmoothStep(0,1,elapsed/.9f));
-                if(elapsed>1 && Vector3.Angle(eye.forward,o.FacePoint-eye.position)>75 && !o.running)
+                const float turnDuration=.23f, eyeContact=.06f;
+                o.face.rotation=Quaternion.Slerp(turnFrom,Quaternion.LookRotation(eye.position-o.FacePoint),Mathf.SmoothStep(0,1,elapsed/turnDuration));
+                if(elapsed>=turnDuration+eyeContact)
                 {
-                    o.running=true;o.Sound(1,o.FacePoint);
-                }
-                if(elapsed>=3)
-                {
-                    flashlight.enabled=false;
-                    launch=o.face.position;Next(Beat.Rush);
+                    launch=o.figure.position;
+                    o.effects.Rush();
+                    Next(Beat.Rush);
                 }
                 return false;
             }
             if(beat==Beat.Rush)
             {
-                float t=Mathf.Clamp01((elapsed-.13f)/.32f);
-                o.face.rotation=Quaternion.LookRotation(-eye.forward,eye.up);
+                const float rushDuration=.74f;
+                float t=Mathf.Clamp01(elapsed/rushDuration);
+                var dir=Vector3.ProjectOnPlane(eye.position-launch,Vector3.up);
+                if(dir.sqrMagnitude>.001f)o.figure.rotation=Quaternion.Slerp(Quaternion.Euler(0,76,0),Quaternion.LookRotation(dir),Mathf.Clamp01(t*4));
+                o.Run(t);
+                o.face.rotation=Quaternion.Slerp(Quaternion.LookRotation(eye.position-o.FacePoint),Quaternion.LookRotation(-eye.forward,eye.up),t);
                 var end=eye.position+eye.forward*.265f-eye.up*.076f;
-                o.face.position=Vector3.Lerp(launch,end,t*t);
+                o.figure.position=Vector3.Lerp(launch,end-(o.face.position-o.figure.position),t*(.55f+.45f*t))
+                    +Vector3.up*(.045f*Mathf.Abs(Mathf.Sin(t*4*Mathf.PI)));
                 o.fill.transform.position=eye.position;
-                o.fill.intensity=t*.29f;
-                if(elapsed>.51f) {o.Sound(2,eye.position);Next(Beat.Blackout);}
+                o.fill.intensity=t*t*.21f;
+                if(elapsed>rushDuration+.07f) {o.Impact();Next(Beat.Blackout);}
                 return true;
             }
             if(beat==Beat.Blackout && elapsed>2.3f)
@@ -175,7 +233,7 @@ namespace Mirim.World
             if(beat==Beat.Visit)
             {
                 if(elapsed>3 && elapsed<11)
-                    Caption(elapsed<5 ? "주민    경비 아저씨, 잠시만요." : elapsed<8 ? "주민    지하주차장에 불이 하나도 안 들어와요." : "주민    계단 내려가서 왼쪽에 있는 배선함 좀 봐 주세요.");
+                    Caption(elapsed<5 ? "주민    경비 아저씨, 잠시만요." : elapsed<8 ? "주민    지하주차장에 불이 하나도 안 들어와요." : "주민    기계실 옆 배전함 좀 봐 주세요.");
                 return;
             }
             if(beat==Beat.Blackout) {Shade(0,h,1);return;}
@@ -186,21 +244,53 @@ namespace Mirim.World
                 if(elapsed>=7.5f) {Shade(0,h,.88f);Caption("미림아파트  야간일지",.46f,1.4f);}
                 return;
             }
-            if(beat>=Beat.Stare) {if(beat==Beat.Rush && elapsed<.13f) Shade(0,h,1);return;}
+            if(beat>=Beat.Stare) return;
             GUI.DrawTexture(new Rect(w/2-1,h/2-1,3,3),Texture2D.whiteTexture);
-            bool near=Vector3.Distance(eye.position,opening.panel.position)<2.1f;
-            if(beat==Beat.Pickup) Caption(Vector3.Distance(transform.position,aimPoint)<2.3f ? "[E]   책상 위 손전등 집기" : "경비실 책상으로 돌아가기");
+            if(beat==Beat.Pickup)
+            {
+                if(CanTakeTorch()) { Caption("[E]   손전등 집기");return; }
+                Caption("경비실 책상 위의 손전등을 챙기세요.",.88f,.86f);
+            }
             else if(beat==Beat.Walk && (elapsed<6 || lost>12)) Caption("지하주차장으로 내려가기     ·     [F] 손전등",.88f,.86f);
-            else if(beat==Beat.Search && gaze<.1f)
+            else if(beat==Beat.Reveal)
+            {
+                if(elapsed<2.2f)return;
+                Caption("불이 들어왔다. 주민을 확인하자.",.88f,.86f);
+            }
+            else if(beat>=Beat.Search)
             {
                 if(!flashlight.enabled) Caption("[F]   손전등 켜기");
-                else if(near) Caption(opening.opened ? "차 안에서 소리가 난다." : "[E]   배선함 확인");
-                else if(elapsed<5) Caption("배선함 찾기    ·    기계실 옆",.88f,.86f);
+                else if(beat==Beat.Search)
+                {
+                    if(elapsed<4) Caption("주민    저기요… 불이 나가서 출구를 못 찾겠어요.");
+                    else Caption(transform.position.x>5.45f ? "기계실 쪽으로 이동하기" : "손전등으로 주민 확인하기",.88f,.86f);
+                }
+                else if(beat==Beat.Check)
+                {
+                    if(elapsed<1.4f)return;
+                    Caption("뒤에서 소리가 났다. 주민을 확인하자.",.88f,.86f);
+                }
+                else if(work>0 || AtPanel())
+                {
+                    Caption(beat==Beat.Repair ? "[E]   길게 눌러 배전함 점검" : "[E]   길게 눌러 전원 복구");
+                    GUI.color=new Color(0,0,0,.78f);
+                    GUI.DrawTexture(new Rect(w*.38f,h*.91f,w*.24f,h*.005f),Texture2D.whiteTexture);
+                    GUI.color=new Color(.87f,.78f,.52f);
+                    GUI.DrawTexture(new Rect(w*.38f,h*.91f,w*.24f*work,h*.005f),Texture2D.whiteTexture);
+                    GUI.color=old;
+                    return;
+                }
+                else if(beat==Beat.ResetBreaker) Caption(elapsed<2 ? "주민    저 여기 있어요." : "배전함으로 돌아가 전원 복구하기");
+                else Caption(elapsed<2.5f ? "주민    불 좀 켜 주세요. 여기서 기다릴게요." : "기계실 옆 배전함 찾기");
             }
-            if(beat==Beat.Search && (gaze>0 || elapsed<18 && !near)) return;
             Vector3 local=transform.InverseTransformPoint(aimPoint);
             float angle=Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg;
-            if(Mathf.Abs(angle)<13 && lost<12) return;
+            if(beat==Beat.Pickup && Mathf.Abs(angle)<65)
+            {
+                var toward=eye.InverseTransformPoint(aimPoint);
+                angle=Mathf.Atan2(toward.x,toward.y)*Mathf.Rad2Deg;
+            }
+            else if(Mathf.Abs(angle)<13 && lost<12) return;
             Vector2 centre=new(w*.5f,h*.5f);
             var matrix=GUI.matrix;
             GUIUtility.RotateAroundPivot(angle,centre);

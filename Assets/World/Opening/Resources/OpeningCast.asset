@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: OpeningCast
   m_EditorClassIdentifier: Assembly-CSharp::Mirim.World.OpeningCast
   resident: {fileID: 3306676317630884336, guid: 8d80e549d29c427883d709c9330d3e8f, type: 3}
+  body: {fileID: 1195675310080755997, guid: 9d7bc1c629782ee4696cce454278ce84, type: 3}
   face: {fileID: 3482695390829477401, guid: d5ad74e1f0477c8468cd263d309dda70, type: 3}

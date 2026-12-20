@@ -90,3 +90,24 @@ Patrol.Awake에서 1인칭 카메라에 PatrolAmbience를 연결한다. Assets/W
 
 ### 장마 통합 이후
 MirimV4에서 Monsoon이 PatrolAmbience.SetWeather로 처마·복도·세대·계단의 차폐와 옥상 강도를 전달한다. 야외 빗소리만 별도 자식에서 저역 통과 필터를 적용해 음악과 경비실 비에는 영향을 주지 않는다. F8을 끄면 비만 사라진다. 기존 3개 루프와 DSP 동기화를 그대로 사용한다.
+
+## 1번 프롤로그 · 배전함과 돌진
+[7.9초 시청용 믹스](../ArtSource/Audio01/OpeningPreview.wav)는 플레이 대기 구간을 줄이고 기존 암전 충격은 제외한 예시다. [효과음 연결](../Assets/World/Opening/OpeningAudio.cs)은 배전함과 주민, 돌진하는 괴물의 서로 다른 위치에서 재생한다.
+
+- E 점검 2초 중 첫 0.667초에 PanelOpen의 걸쇠·경첩·멈춤 소리를 낸다. 이후 Repair의 접점 5개를 스위치가 올라가는 시점에 맞춘다. E를 놓거나 조준에서 벗어나면 작업음을 멈추며 재개 시 진행도에 맞춰 재생한다.
+- 점검 완료 뒤 기존 노크 대신 플레이어 뒤 주민 위치에서 Presence가 울린다. 다시 확인하고 E로 복전할 때 뚜껑은 열린 상태를 유지한다. 1.65초 수리 뒤 Breaker가 재생된다.
+- 돌진 0.74초에 Charge의 가속하는 여섯 발과 RushVoice를 겹친다. 도착 후 기존 충격과 이명은 유지한다.
+- 루트에서 `python -B ArtSource/Audio01/opening_audio.py` 실행. 같은 디렉터리의 opening_panel.py, opening_creature.py, opening_charge.py에서 시드와 합성값을 관리한다. 외부 소스 없이 직접 합성한 48kHz 24비트 모노 WAV 6개는 Assets/World/Opening/Resources/OpeningAudio에 저장한다. [검사 코드](../ArtSource/Opening01/OpeningAudioTest.cs)는 OpeningQA의 Assets/Editor 복사본에서만 사용한다.
+
+## 1번 프롤로그 · 채택본 V2
+위 프롤로그 1차 조합을 대체한다. PanelV2의 PanelOpen, Inspect, Repair, Breaker를 점검 시작·문 열림 완료·복전 준비·복전 완료에 각각 연결했다. Presence와 암전 충격은 유지한다. 돌진 시 목소리를 빼고 최초 24kHz 돌진음의 간격과 음량을 보존해 48kHz로 변환하고 0.74초 끝에서 10ms 페이드한다.
+
+프로젝트 루트에서 `python -B ArtSource/Audio01/opening_v2.py`로 승인된 원본을 적용한다. 원본을 다시 만들 때는 먼저 ArtSource/Audio01/OriginalPreview 아래의 Export.ps1과 panel_v2.py를 루트에서 실행한다. opening_audio.py는 과거 버전 미리듣기와 OpeningV1 보관본만 만든다. 게임의 Presence.wav는 해당 보관본과 같다.
+
+## 플레이어 운동화와 지하주차장
+[일반 한 걸음](../ArtSource/Audio01/StepsV7/sneaker_01.wav) · [주차장 한 걸음](../ArtSource/Audio01/GarageStep.wav). 기존 7차 합성본 8종을 사용한다. 프로젝트 루트에서 `python -B ArtSource/Audio01/garage_steps.py`로 지상 원음 및 직접 계산한 천장·벽·기둥 반사와 주파수별 감쇠를 가진 지하 전용 스테레오 잔향 8개를 Resources/PatrolSteps에 배치한다. 별도 공간 녹음 사용 없음. V6의 CC0 분석 통계와 출품 보류 조건은 유지한다.
+
+Patrol의 CharacterController.Move 직후 수평 실이동 거리와 바닥 접촉을 확인한다. 정상 속도에서 보행 0.405초, 달리기 0.275초 간격에 맞는 거리로 양발을 교대한다. 발 높이 −1.9m부터 −3.65m까지 지하 반사를 보간한다. 걷기·달리기 게인은 0.43·0.59이며 이동 중단 후 잔향은 끝까지 둔다.
+
+### 플레이어 발소리 조정과 세대 철문
+위의 보행·달리기 원래 게인에 플레이어 전용 양발과 지하 잔향 채널 모두 1/3을 곱한다. 돌진음과 다른 채널은 유지한다. 세대 철문 2종은 `python -B ArtSource/Audio01/install_doors.py`로 0.46초를 기준으로 이동과 끝점 클립으로 나눈다. ApartmentDoor.Kind.Unit만 적용하며 막히면 정지, 역전하면 실제 각도부터 재생한다.

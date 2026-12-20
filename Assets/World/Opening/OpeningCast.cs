@@ -4,6 +4,6 @@ namespace Mirim.World
 {
     public sealed class OpeningCast : ScriptableObject
     {
-        public GameObject resident, face;
+        public GameObject resident, face, body;
     }
 }

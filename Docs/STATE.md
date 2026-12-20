@@ -252,3 +252,22 @@ NPC 거점·속도·충돌 갱신. 운동기구 손잡이·페달, 그네 좌석
 - 통합 미리보기는 Temp/PlayWindow의 MirimV4 하나로 유지한다. 메인의 Assets/Weather01과 PatrolAmbience.cs를 반영하고 별도 WeatherReview는 저장되지 않은 편집이 없는 상태에서 정상 종료했다. Play에서 빗줄기와 젖은 바닥 반사 캡처 확인, 안개·후처리 12개·셰이더 4종 및 숫자 1 미션 대기 상태 확인. 미션은 사용자 직접 테스트를 위해 시작하지 않았다.
 경비원 외형 · 실제 MirimV4의 Security Guard와 더미 씬의 플레이어가 같은 GuardAppearance를 사용한다. main 카탈로그의 Guard.prefab(CH_Guard)을 플레이어 발 위치 기준으로 연결하고, 외형을 0.20m 뒤에 두어 시야를 확보했다. 기존 CharacterController가 이동과 충돌을 담당하며 Animator는 실제 수평 이동으로 Idle/Walk를 전환한다. 외형 없는 브랜치에서는 기본 도형을 사용한다. Unity 6000.7.1f1 Play Mode에서 수평/위 85도 시야, 아래 80도의 제복·손·신발, 외부 카메라의 전신 렌더, 정지·이동 애니메이션 파라미터, 카메라·리스너·콜라이더 수를 검사했다.
 경비원 외형 Windows x64 빌드 성공(오류 0). 빌드 보고서에서 CH_Guard.fbx 포함 확인. 독립 실행 파일 수동 플레이는 미검증.
+- 프롤로그 수정 · 메인 및 Temp/PlayWindow에 적용. 주민 대화 직후 강제 회전 제거, 주민 퇴장 동안 직접 조작. 책상 앞 2.1m·손전등 방향 13도 이내·시야가 트였을 때 E로 습득. 지하 진입 시 주변광과 반사광을 줄이고 종료 시 복원. 차 옆에 ResidentAlt 몸과 InkFace를 연결하고 전신 돌진. [퇴장](../ArtSource/Opening01/Departure.png) · [소등](../ArtSource/Opening01/Dark.png) · [손전등](../ArtSource/Opening01/Car.png) · [응시](../ArtSource/Opening01/Stare.png). OpeningQA Play에서 강제 회전 없음, 뒤쪽 E 거부와 조준 E 성공, 경로 8구간, 응시·돌진·복귀·재시작·취소 확인. 단축 테스트이며 실시간 체감은 미확인. PlayWindow 컴파일 성공, 마지막 확인 시 경비실에서 이벤트 실행 중.
+
+### 프롤로그 · 기계실 옆 배전함 2단계
+- Assets/World/Opening과 Temp/PlayWindow 반영. 기존 차 옆 3초 응시 이벤트 대체. 전용 차량 생성 제거, 원래 주차 차량 유지. 배전함 (4.1, -2.34, -16.91), 주민 (4.14, -3.79, -12.1). 손전등으로 주민 확인 → E 2초 점검 → 기존 노크 → 돌아서 주민 재확인 → E 1.65초 전원 복구 → 직접 돌아보면 고개 회전, 전신 돌진, 기절·복귀. 괴물 음성 없음.
+- [첫 노크 뒤](../ArtSource/Opening01/AfterKnock.png) · [배전함](../ArtSource/Opening01/OpenBox.png) · [복전](../ArtSource/Opening01/Changed.png) · [응시](../ArtSource/Opening01/Stare.png) · [돌진](../ArtSource/Opening01/Rush.png). OpeningQA 6000.7.0f1 Play 10구간과 상태 전환, 복귀·재시작·취소 확인. 시간·누적 작업 단축 시험. Unity SearchDatabase 초기화 예외는 기존과 동일. PlayWindow 컴파일 성공. 다음은 실시간 노크 방향 및 복전 후 회전 타이밍 체감 확인.
+- 돌진만 0.74초에서 0.50초로 단축. 도착 후 0.07초 유지, 고개 회전 동일. 메인과 PlayWindow 반영. OpeningQA 단축 검사에서 0.49초 돌진, 0.59초 암전, 복귀·재시작·취소 통과. 실시간 체감 확인은 남음.
+- 직전 돌진 단축을 대체. 고개 회전 0.23초 유지, 눈 맞춤 0.25초 → 0.06초, 돌진은 원래 0.74초 복원. 메인·PlayWindow 적용. OpeningQA에서 0.237초 응시, 0.30초 돌진 전환, 돌진 0.72초 유지와 암전·복귀·재시작·취소 확인.
+
+### 1번 프롤로그 · 괴물과 배전함 효과음
+- [제작 설정 및 청취](SOUND.md). Opening.cs, OpeningScene.cs, OpeningAudio.cs와 Resources/OpeningAudio에 적용. 이전 점검 후 노크와 돌진음 대체. 복전 때 배전함 문은 열림 유지. 메인과 PlayWindow 모두 반영하되 미리보기의 기존 greeting 없는 분기 보존.
+- Temp/OpeningQA Unity 6000.7.0f1 URP 단축 Play 검사 OpeningAudioTest.Run 종료 0. 가상 1·E 입력, 작업 중단 후 0.513초 위치 재개, 6종 재생, 복귀·반복·취소 통과. 기존 UnityEditor.Search.SearchDatabase 예외 별도 발생. PlayWindow 재시작 후 Visit, 6종 및 충격 클립, 콘솔 오류 0 확인. 6000.7.1f1 미설치로 지정 버전 빌드 미실행. 다음은 실시간 플레이에서 뒤쪽 울음 방향과 발소리 균형 확인.
+
+### 1번 효과음 V2 및 순찰자 보행
+- [기록과 재생성](SOUND.md). 메인과 PlayWindow의 OpeningAudio에 V2 열기·점검·수리·복전 적용, 최초 돌진 발소리 사용, RushVoice 제거. 뒤쪽 울음·충격 유지. Patrol.cs, PatrolSteps.cs와 Resources/PatrolSteps에 V7 8종과 지하 반사 8종 적용. 각 프로젝트 기존 이동 속도와 분기 유지.
+- OpeningQA 6000.7.0f1 URP 단축 검사 종료 0. 가상 1·E로 점검 중단 후 재개, 수리 분리, 복전·돌진·복귀·재시작·취소 통과. 보행 함수에 거리와 접지 상태를 넣어 정지·공중·좌우·지하·달리기·지상 복귀 채널 확인. 기존 SearchDatabase 초기화 예외 별도. PlayWindow 컴파일 오류 0, Play에서 16클립과 3채널 확인. 지정 6000.7.1f1 미설치로 빌드 미실행. 다음은 실제 입력으로 계단 하행 중 울림 및 주민 단서 음량 청취.
+
+### 오디오 보완 · 보행 1/3, 철문
+- 메인 PatrolSteps.cs에 양발·지하 잔향만 기존의 1/3. ApartmentDoor.cs 및 Resources/UnitDoor 4클립. OpeningQA 단축 Play 검사 종료 0. 3채널 게인과 보행·정지·지하, 문 개방·막힘·반전·닫힘, 프롤로그 통과. 기존 SearchDatabase 초기화 예외 발생.
+- 열린 PlayWindow에서 플레이 유지하며 3채널 0.333과 문 4클립 로드 확인. 현재 플레이 종료 시 이전 해시와 일치하는 미리보기 PatrolSteps.cs 및 ApartmentDoor.cs에만 메인 수정본을 복사하는 일회성 콜백 등록. 종료 전 도메인 재로드나 파일 변경 시 다음 세션에 두 파일 해시 확인. 현재 세션에서 재시작·빌드하지 않음.
