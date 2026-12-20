@@ -254,27 +254,26 @@ namespace Mirim.World
                 GUI.DrawTexture(new Rect(x-1.5f,y-1.5f,3,3),Texture2D.whiteTexture);
             }
             string text = null;
-            if (!locked) text = "Click to resume";
-            else if (selecting) text = $"Lift   {lift+101}    /    {floor+1}F     [1 - 6]   Select floor     Esc   Cancel";
-            else if (greeting) text = "[E] Talk";
+            if (!locked) text = "클릭하여 계속";
+            else if (selecting) text = $"{lift+101}동  {floor+1}층     [1 – 6]  층 선택     [Esc]  취소";
             else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
             else if (seatPrompt && feeds) { feeds.Draw(false); return; }
-
+            else if (greeting) text = "[E] 할머니와 대화";
             else if (station.HasValue)
                 text = station.Value switch
                 {
-                    ActionId.Intercom => "[E] Intercom",
-                    ActionId.PickupParcel => "[E] Pick up parcel",
-                    ActionId.Deliver => "[E] Deliver parcel",
-                    ActionId.Shop or ActionId.DeskPurchase => "[E] Buy charm (100)",
-                    _ => "[E] Check recycling area"
+                    ActionId.Intercom => "[E]  인터폰 받기",
+                    ActionId.PickupParcel => "[E]  택배 수령",
+                    ActionId.Deliver => "[E]  택배 전달",
+                    ActionId.Shop or ActionId.DeskPurchase => "[E]  부적 구매  ·  100코인",
+                    _ => "[E]  분리수거장 확인"
                 };
             else if (focus)
-                text = focus.label + "     [E]  " + (focus.IsOpen ? "Close" : "Open") +
-                    (focus.Blocked ? "   /   Step back" : "");
-            else if (lift >= 0) text = $"{101+lift}   /   {floor+1}F      [E]  Lift";
-            else if (Time.time < hints) text = "WASD  Walk    Shift  Run    Space  Jump    E  Interact    F  Flashlight    R  Charm    Esc  Pause";
-            if (text != null) GUI.Box(new Rect(0,Screen.height-78,Screen.width,32),text);
+                text = focus.label + "     [E]  " + (focus.IsOpen ? "닫기" : "열기") +
+                    (focus.Blocked ? "     한 걸음 물러나세요" : "");
+            else if (lift >= 0) text = $"{101+lift}동  {floor+1}층      [E]  승강기";
+            else if (Time.time < hints) text = "WASD  이동     Shift  달리기     Space  점프     E  사용     F  손전등     R  부적     Esc  일시정지";
+            if (text != null) JournalCaption(text,null,.91f,.8f);
         }
 
         void OnDestroy() => stations?.Dispose();
