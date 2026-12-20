@@ -46,6 +46,14 @@ namespace MirimAPT.World
             Update();
         }
 
+        static void StartOpeningOnLoad(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != PlayScene) return;
+            SceneManager.sceneLoaded -= StartOpeningOnLoad;
+            var patrol = FindAnyObjectByType<Mirim.World.Patrol>();
+            if (patrol && patrol.gameObject.scene == scene) patrol.RequestOpening();
+        }
+
         void OnDestroy()
         {
             if (window) Destroy(window);
@@ -142,6 +150,7 @@ namespace MirimAPT.World
             if (GUI.Button(ButtonRect(0), GUIContent.none, GUIStyle.none))
             {
                 starting = true;
+                SceneManager.sceneLoaded += StartOpeningOnLoad;
                 SceneManager.LoadSceneAsync(PlayScene);
             }
             if (GUI.Button(ButtonRect(1), GUIContent.none, GUIStyle.none)) settings = true;
