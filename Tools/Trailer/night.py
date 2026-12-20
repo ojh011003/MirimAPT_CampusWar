@@ -12,7 +12,7 @@ name='Mirim_After_Hours'
 fps=24
 # Each interval is [in, out). Never reuse an image, even under a title.
 cuts=[('yard',1696,1816),('dream',0,1512),('shift',0,552),
-      ('shift',720,828),('shift',924,2740),('hall',1816,1936)]
+      ('shift',720,828),('shift',924,2742),('hall',1816,1936)]
 timeline=[(tag,i) for tag,a,b in cuts for i in range(a,b)]
 assert len(set(('new' if tag=='shift' else 'old',i) for tag,i in timeline))==len(timeline)
 def when(tag,t=0):
@@ -21,6 +21,7 @@ def when(tag,t=0):
 # Modest falloff at the edges. Keep wet pavement and the key visible.
 y,x=np.ogrid[-1:1:720j,-1:1:1280j]
 falloff=Image.fromarray(np.uint8(255-42*(x*x+y*y)**1.65)).convert('RGB')
+shade=Image.fromarray(np.uint8(196*np.exp(-((x+0.86)/.39)**2-((y-.61)/.23)**2)))
 grade=[max(0,min(255,round(251*(v/255)**.86-1))) for v in range(256)]
 def sub(im,msg,y=618):
     d=ImageDraw.Draw(im,'RGBA')
@@ -29,7 +30,7 @@ def sub(im,msg,y=618):
     text(d,640,y-1,msg,30,(248,244,231),2,shade=1)
 
 def location(im,time,place,a):
-    layer=im.copy()
+    layer=Image.composite(black,im,shade)
     d=ImageDraw.Draw(layer,'RGBA')
     d.line((69,544,69,614),fill=(188,54,37),width=4)
     text(d,89,556,time,23,amber,3,'lm',1)
@@ -64,6 +65,12 @@ def dream(im,i):
     return fade(im,t*3)
 
 def shift(im,t):
+    for a,z,msg in [(41.2,45.9,'할머니를 따라갈 땐 발소리가 둘이었다.'),
+                    (97.55,101.1,'지금은 내 발소리만 들린다.')]:
+        if a<=t<z:
+            layer=im.copy()
+            text(ImageDraw.Draw(layer),640,613,msg,31,paper,0,shade=2)
+            im=Image.blend(im,layer,clamp(min(t-a,z-t)*2.5))
     if t<3:im=location(im,'02 : 13','경비실',min(t,3-t)*3)
     if 79<=t<82.5:im=location(im,'03 : 46','지하 1층',min(t-79,82.5-t)*3)
     if 3.08<t<4.1:interact(im,'E','인터폰 받기')
