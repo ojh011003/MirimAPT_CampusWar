@@ -1,0 +1,42 @@
+CH_Resident_Woman ResidentAlt
+Curls_Mask.png 1024 G 201 255 B 0 0 A 51 109
+Hair_Mask.png 2048 G 255 255 B 0 0 A 51 122
+Jacket_Mask.png 2048 G 9 255 B 255 255 A 13 38
+  smooth 0.051 0.149
+  smooth 0.051 0.149
+Skin_Mask.png 4096 G 232 255 B 0 211 A 95 139
+Sneakers_Mask.png 2048 G 185 248 B 0 240 A 13 60
+ok
+CH_Resident_Grandmother ResidentGrandmother
+Curls_Mask.png 1024 G 198 253 B 0 0 A 51 113
+Hair_Mask.png 2048 G 255 255 B 0 0 A 51 122
+Jacket_Mask.png 2048 G 9 255 B 255 255 A 13 38
+  smooth 0.051 0.149
+  smooth 0.051 0.149
+Skin_Mask.png 4096 G 234 255 B 0 211 A 95 127
+Sneakers_Mask.png 2048 G 236 236 B 0 0 A 34 72
+ok
+CH_Guard Guard
+Duty_Mask.png 1024 G 240 240 B 255 255 A 28 54
+Hair_Mask.png 2048 G 255 255 B 0 0 A 51 122
+Jacket_Mask.png 2048 G 0 255 B 255 255 A 13 62
+  smooth 0.051 0.149
+  smooth 0.1059 0.2431
+Skin_Mask.png 4096 G 234 255 B 0 211 A 87 123
+Sneakers_Mask.png 2048 G 236 236 B 0 0 A 37 71
+ok
+CH_Ghost_Disguised GhostDisguised
+Hair_Mask.png 2048 G 255 255 B 0 0 A 51 122
+Jacket_Mask.png 2048 G 21 255 B 255 255 A 13 38
+  smooth 0.051 0.149
+  smooth 0.051 0.149
+Skin_Mask.png 4096 G 235 255 B 0 211 A 87 140
+Sneakers_Mask.png 2048 G 185 248 B 0 240 A 13 60
+ok
+CH_Ghost_Revealed GhostRevealed
+Carapace_Mask.png 2048 G 108 255 B 0 0 A 27 88
+Ivory_Mask.png 1024 G 199 255 B 0 0 A 118 157
+Maw_Mask.png 1024 G 200 255 B 0 0 A 141 179
+Pit_Mask.png 1024 G 199 255 B 0 0 A 88 126
+Sinew_Mask.png 1024 G 195 255 B 0 0 A 47 85
+ok

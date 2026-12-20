@@ -1,0 +1,24 @@
+CAST start CH_Resident_Woman
+CAST ResidentAlt human=True valid=True clips=Idle,Walk bones=51
+CAST start CH_Resident_Grandmother
+CAST ResidentGrandmother human=True valid=True clips=Idle,Walk bones=51
+CAST start CH_Guard
+CAST Guard human=True valid=True clips=Idle,Walk bones=51
+CAST start CH_Ghost_Disguised
+CAST GhostDisguised human=True valid=True clips=Walk,Idle bones=51
+CAST start CH_Ghost_Revealed
+CAST GhostRevealed human=False valid=True clips=Idle,Walk,Lunge bones=0
+CAST finger count ResidentAlt(Clone) 30 chest=Chest (UnityEngine.Transform)
+CAST PASS ResidentAlt(Clone) idle True walk True shadowsOff True n=8 bounds (-0.275, 0.000, -0.160) (0.275, 1.599, 0.147) Walk (0.547, 1.576, 0.604)
+CAST finger count ResidentGrandmother(Clone) 30 chest=Chest (UnityEngine.Transform)
+CAST PASS ResidentGrandmother(Clone) idle True walk True shadowsOff True n=8 bounds (-0.258, -0.001, -0.148) (0.258, 1.491, 0.188) Walk (0.514, 1.466, 0.580)
+CAST finger count Guard(Clone) 30 chest=Chest (UnityEngine.Transform)
+CAST hands flex vertices 3171
+CAST PASS Guard(Clone) idle True walk True shadowsOff True n=10 bounds (-0.292, 0.000, -0.198) (0.282, 1.701, 0.143) Walk (0.570, 1.687, 0.657)
+CAST finger count GhostDisguised(Clone) 30 chest=Chest (UnityEngine.Transform)
+CAST PASS GhostDisguised(Clone) idle True walk True shadowsOff True n=6 bounds (-0.305, 0.000, -0.209) (0.305, 1.766, 0.147) Walk (0.607, 1.746, 0.702)
+CAST PASS GhostRevealed(Clone) idle True walk True shadowsOff True n=5 bounds (-0.674, 0.000, -0.391) (0.663, 2.408, 0.684) Walk (1.416, 2.393, 1.367)
+CAST Lunge True (-0.909, 0.000, 0.209) (0.902, 2.361, 2.213)
+CAST PASS Resident(Clone) idle True walk True shadowsOff True n=8 bounds (-0.318, 0.000, -0.223) (0.318, 1.731, 0.140) Walk (0.633, 1.715, 0.677)
+CAST switch True location delta 0 direction 1
+CAST rendered PC_RPAsset (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)

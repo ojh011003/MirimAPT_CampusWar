@@ -1,0 +1,9 @@
+ROOM ray (0.00, 1.00, 0.00) Ground-Paving_Solid_Tile (1.000, -0.140, -19.950)
+ROOM ray (0.00, -1.00, 0.00) B1-Garage_Solid_Concrete (1.000, -3.800, -19.950)
+ROOM ray (1.00, 0.00, 0.00) B1-Garage_Solid_Cream (5.880, -2.400, -19.950)
+ROOM ray (-1.00, 0.00, 0.00) B1-Garage_Solid_Cream (-3.880, -2.400, -19.950)
+ROOM ray (0.00, 0.00, 1.00) B1-Garage_Leaf기계실_Blue (1.000, -2.400, -17.103)
+ROOM ray (0.00, 0.00, -1.00) B1-Garage_Solid_Cream (1.000, -2.400, -21.880)
+ROOM Idle overlap 0/25 bounds (0.326, -3.800, -20.358) (1.663, -1.377, -19.201) front gap 2.081026
+ROOM Walk overlap 0/25 bounds (0.270, -3.802, -20.423) (1.716, -1.361, -19.031) front gap 1.911219
+ROOM Lunge overlap 0/25 bounds (0.091, -3.800, -20.347) (1.902, -1.382, -17.737) front gap 0.6170292

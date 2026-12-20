@@ -1,0 +1,42 @@
+CASTHD CH_Resident_Woman Brows HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Woman Curls HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Woman Eyes HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Woman Filament HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Woman Hair HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Woman Jacket HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Woman Skin HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Woman Sneakers HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Grandmother Brows HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Grandmother Curls HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Grandmother Eyes HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Grandmother Filament HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Grandmother Hair HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Grandmother Jacket HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Grandmother Skin HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Resident_Grandmother Sneakers HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Badge HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Belt HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Brows HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Buckle HDRP/Lit mask=False normal=False remap=0..1 metal=0.84 coat=0
+CASTHD CH_Guard Duty HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Eyes HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Hair HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Jacket HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Skin HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Guard Sneakers HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Disguised Brows HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Disguised Eyes HDRP/Lit mask=False normal=False remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Disguised Hair HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Disguised Jacket HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Disguised Skin HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Disguised Sneakers HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Revealed Carapace HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Revealed Ivory HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Revealed Maw HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Revealed Pit HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+CASTHD CH_Ghost_Revealed Sinew HDRP/Lit mask=True normal=True remap=0..1 metal=0 coat=0
+HDRENDER ResidentAlt UnityEngine.Rendering.HighDefinition.HDRenderPipeline
+HDRENDER ResidentGrandmother UnityEngine.Rendering.HighDefinition.HDRenderPipeline
+HDRENDER Guard UnityEngine.Rendering.HighDefinition.HDRenderPipeline
+HDRENDER GhostDisguised UnityEngine.Rendering.HighDefinition.HDRenderPipeline
+HDRENDER GhostRevealed UnityEngine.Rendering.HighDefinition.HDRenderPipeline

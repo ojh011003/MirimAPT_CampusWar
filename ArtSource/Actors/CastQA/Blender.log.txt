@@ -1,0 +1,149 @@
+LOADED 0 Resident 51 ['Walk', 'Idle']
+LOADED 1 Resident.001 51 ['Walk.001', 'Idle.001']
+LOADED 2 Resident.002 51 ['Walk.002', 'Idle.002']
+LOADED 3 Resident.003 51 ['Walk.003', 'Idle.003']
+LOADED 4 Resident.004 51 ['Walk.004', 'Idle.004']
+LOADED 5 Resident.005 40 ['Walk.005', 'Lunge', 'Idle.005']
+CHECK Zip 568 852 1
+CHECK Sneakers 1594 3064 1
+CHECK Skin 7992 15816 1
+CHECK Placket 90 144 1
+CHECK Jacket 3195 5996 1
+CHECK Hair 865 1050 1
+CHECK Eyes 552 1060 1
+CHECK Brows 124 192 1
+CHECK Sneakers.001 1594 3064 1
+CHECK Skin.001 7992 15816 1
+CHECK Jacket.001 3195 5996 1
+CHECK Hair.001 865 1050 1
+CHECK Filament 4608 4032 1
+CHECK Eyes.001 552 1060 1
+CHECK Curls 4736 8288 1
+CHECK Brows.001 124 192 1
+CHECK Sneakers.002 1722 3320 1
+CHECK Skin.002 7992 15816 1
+CHECK Jacket.002 3195 5996 1
+CHECK Hair.002 865 1050 1
+CHECK Filament.001 4608 4032 1
+CHECK Eyes.002 552 1060 1
+CHECK Curls.001 4736 8288 1
+CHECK Brows.002 124 192 1
+CHECK Sneakers.003 1722 3320 1
+CHECK Skin.003 7992 15816 1
+CHECK Jacket.003 2499 4800 1
+CHECK Hair.003 865 1050 1
+CHECK Eyes.003 552 1060 1
+CHECK Duty 642 1048 1
+CHECK Buckle 27 32 1
+CHECK Brows.003 124 192 1
+CHECK Belt 192 288 1
+CHECK Badge 54 64 1
+CHECK Sneakers.004 1594 3064 1
+CHECK Skin.004 7800 15500 1
+CHECK Jacket.004 8426 16672 1
+CHECK Hair.004 865 1050 1
+CHECK Eyes.004 552 1060 1
+CHECK Brows.004 124 192 1
+CHECK Sinew 2108 4048 1
+CHECK Pit 132 260 1
+CHECK Maw 1010 2000 1
+CHECK Ivory 2464 4620 1
+CHECK Carapace 6868 13372 1
+TEXTURE Badge_Base.png True
+TEXTURE Brows_Base.png True
+TEXTURE Brows_Base.png.001 True
+TEXTURE Brows_Base.png.002 True
+TEXTURE Brows_Base.png.003 True
+TEXTURE Brows_Base.png.004 True
+TEXTURE Carapace_Base.png True
+TEXTURE Carapace_Mask.png True
+TEXTURE Carapace_Normal.png True
+TEXTURE Curls_Base.png True
+TEXTURE Curls_Base.png.001 True
+TEXTURE Curls_Mask.png True
+TEXTURE Curls_Mask.png.001 True
+TEXTURE Curls_Normal.png True
+TEXTURE Curls_Normal.png.001 True
+TEXTURE Duty_Base.png True
+TEXTURE Duty_Mask.png True
+TEXTURE Duty_Normal.png True
+TEXTURE Eyes_Base.png True
+TEXTURE Eyes_Base.png.001 True
+TEXTURE Eyes_Base.png.002 True
+TEXTURE Eyes_Base.png.003 True
+TEXTURE Eyes_Base.png.004 True
+TEXTURE Filament_Base.png True
+TEXTURE Filament_Base.png.001 True
+TEXTURE Hair_Base.png True
+TEXTURE Hair_Base.png.001 True
+TEXTURE Hair_Base.png.002 True
+TEXTURE Hair_Base.png.003 True
+TEXTURE Hair_Base.png.004 True
+TEXTURE Hair_Mask.png True
+TEXTURE Hair_Mask.png.001 True
+TEXTURE Hair_Mask.png.002 True
+TEXTURE Hair_Mask.png.003 True
+TEXTURE Hair_Mask.png.004 True
+TEXTURE Hair_Normal.png True
+TEXTURE Hair_Normal.png.001 True
+TEXTURE Hair_Normal.png.002 True
+TEXTURE Hair_Normal.png.003 True
+TEXTURE Hair_Normal.png.004 True
+TEXTURE Ivory_Base.png True
+TEXTURE Ivory_Mask.png True
+TEXTURE Ivory_Normal.png True
+TEXTURE Jacket_Base.png True
+TEXTURE Jacket_Base.png.001 True
+TEXTURE Jacket_Base.png.002 True
+TEXTURE Jacket_Base.png.003 True
+TEXTURE Jacket_Base.png.004 True
+TEXTURE Jacket_Mask.png True
+TEXTURE Jacket_Mask.png.001 True
+TEXTURE Jacket_Mask.png.002 True
+TEXTURE Jacket_Mask.png.003 True
+TEXTURE Jacket_Mask.png.004 True
+TEXTURE Jacket_Normal.png True
+TEXTURE Jacket_Normal.png.001 True
+TEXTURE Jacket_Normal.png.002 True
+TEXTURE Jacket_Normal.png.003 True
+TEXTURE Jacket_Normal.png.004 True
+TEXTURE Maw_Base.png True
+TEXTURE Maw_Mask.png True
+TEXTURE Maw_Normal.png True
+TEXTURE Pit_Base.png True
+TEXTURE Pit_Mask.png True
+TEXTURE Pit_Normal.png True
+TEXTURE Sinew_Base.png True
+TEXTURE Sinew_Mask.png True
+TEXTURE Sinew_Normal.png True
+TEXTURE Skin_Base.png True
+TEXTURE Skin_Base.png.001 True
+TEXTURE Skin_Base.png.002 True
+TEXTURE Skin_Base.png.003 True
+TEXTURE Skin_Base.png.004 True
+TEXTURE Skin_Mask.png True
+TEXTURE Skin_Mask.png.001 True
+TEXTURE Skin_Mask.png.002 True
+TEXTURE Skin_Mask.png.003 True
+TEXTURE Skin_Mask.png.004 True
+TEXTURE Skin_Normal.png True
+TEXTURE Skin_Normal.png.001 True
+TEXTURE Skin_Normal.png.002 True
+TEXTURE Skin_Normal.png.003 True
+TEXTURE Skin_Normal.png.004 True
+TEXTURE Sneakers_Base.png True
+TEXTURE Sneakers_Base.png.001 True
+TEXTURE Sneakers_Base.png.002 True
+TEXTURE Sneakers_Base.png.003 True
+TEXTURE Sneakers_Base.png.004 True
+TEXTURE Sneakers_Mask.png True
+TEXTURE Sneakers_Mask.png.001 True
+TEXTURE Sneakers_Mask.png.002 True
+TEXTURE Sneakers_Mask.png.003 True
+TEXTURE Sneakers_Mask.png.004 True
+TEXTURE Sneakers_Normal.png True
+TEXTURE Sneakers_Normal.png.001 True
+TEXTURE Sneakers_Normal.png.002 True
+TEXTURE Sneakers_Normal.png.003 True
+TEXTURE Sneakers_Normal.png.004 True
+TEXTURE Yarn_Normal.png True

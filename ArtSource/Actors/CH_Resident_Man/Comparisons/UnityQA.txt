@@ -1,0 +1,32 @@
+BAKE Skin_Base 4096 RGBA_BC7_SRGB
+BAKE Skin_Normal 4096 RGBA_BC7_UNorm
+BAKE Skin_Mask 2048 RGBA_BC7_UNorm
+BAKE Eyes_Base 512 RGBA_BC7_SRGB
+BAKE Brows_Base 512 RGBA_BC7_SRGB
+BAKE Hair_Base 2048 RGBA_BC7_SRGB
+BAKE Hair_Normal 2048 RGBA_BC7_UNorm
+BAKE Hair_Mask 2048 RGBA_BC7_UNorm
+PORTRAIT color Linear
+PORTRAIT components OK, root motion False renderers 8
+PORTRAIT Brows Universal Render Pipeline/Lit  Brows_Base (UnityEngine.Texture2D)
+PORTRAIT Eyes Universal Render Pipeline/Lit  Eyes_Base (UnityEngine.Texture2D)
+PORTRAIT Hair Universal Render Pipeline/Lit  Hair_Base (UnityEngine.Texture2D)
+PORTRAIT Jacket Universal Render Pipeline/Lit Jacket_Normal (UnityEngine.Texture2D) Jacket_Base (UnityEngine.Texture2D)
+PORTRAIT Placket Universal Render Pipeline/Lit Jacket_Normal (UnityEngine.Texture2D) Jacket_Base (UnityEngine.Texture2D)
+PORTRAIT Skin Universal Render Pipeline/Lit  Skin_Base (UnityEngine.Texture2D)
+PORTRAIT Sneakers Universal Render Pipeline/Lit Sneakers_Normal (UnityEngine.Texture2D) Sneakers_Base (UnityEngine.Texture2D)
+PORTRAIT Zip Universal Render Pipeline/Lit  
+PORTRAIT humanoid True valid True walk True
+PORTRAIT idle True
+PORTRAIT Head (0.00, 1.57, -0.03) Prefab Resident
+PORTRAIT components OK, root motion False renderers 8
+PORTRAIT Brows Universal Render Pipeline/Lit  Brows_Base (UnityEngine.Texture2D)
+PORTRAIT Eyes Universal Render Pipeline/Lit  Eyes_Base (UnityEngine.Texture2D)
+PORTRAIT Hair Universal Render Pipeline/Lit Hair_Normal (UnityEngine.Texture2D) Hair_Base (UnityEngine.Texture2D)
+PORTRAIT Jacket Universal Render Pipeline/Lit Jacket_Normal (UnityEngine.Texture2D) Jacket_Base (UnityEngine.Texture2D)
+PORTRAIT Placket Universal Render Pipeline/Lit Jacket_Normal (UnityEngine.Texture2D) Jacket_Base (UnityEngine.Texture2D)
+PORTRAIT Skin Universal Render Pipeline/Lit Skin_Normal (UnityEngine.Texture2D) Skin_Base (UnityEngine.Texture2D)
+PORTRAIT Sneakers Universal Render Pipeline/Lit Sneakers_Normal (UnityEngine.Texture2D) Sneakers_Base (UnityEngine.Texture2D)
+PORTRAIT Zip Universal Render Pipeline/Lit  
+PORTRAIT humanoid True valid True walk True
+PORTRAIT idle True
