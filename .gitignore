@@ -140,3 +140,7 @@ crashlytics-build.properties
 # Generated submission documents
 /output/
 *.pdf
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]
