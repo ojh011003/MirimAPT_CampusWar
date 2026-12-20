@@ -98,7 +98,7 @@ namespace MirimAPT.World
                 PauseMenu.Toggle();
                 return;
             }
-            if (PauseMenu.IsPaused) return;
+            if (PauseMenu.IsPaused || shift.InScare) return;
             if (uiLocked || lockChangedFrame == Time.frameCount) return;
             if (released)
             {
@@ -163,7 +163,7 @@ namespace MirimAPT.World
 
         private void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || uiLocked || released) return;
+            if (Event.current.type != EventType.Repaint || uiLocked || released || shift.InScare) return;
             float x = Screen.width * .5f;
             float y = Screen.height * .5f;
             GUI.DrawTexture(new Rect(x - 2, y - 2, 4, 4), Texture2D.whiteTexture);

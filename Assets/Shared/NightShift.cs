@@ -13,7 +13,8 @@ public sealed class NightShift : MonoBehaviour
     private Page page;
     private int line;
     private int transitionFrame = -1;
-    private double deadline = -1;
+    private MachineRoomScare scare;
+    public bool InScare => scare != null;
     private float noticeUntil;
     private bool restarting;
     private bool continued;
@@ -89,7 +90,7 @@ public sealed class NightShift : MonoBehaviour
     }
 
     private bool inOpening, resumeEscort, resumeRoutine;
-    public bool CanOpen => page == Page.Field && deadline < 0 && !restarting && transitionFrame != Time.frameCount;
+    public bool CanOpen => page == Page.Field && !InScare && !restarting && transitionFrame != Time.frameCount;
     public void SetOpening(bool value)
     {
         if (value == inOpening) return;
@@ -131,6 +132,7 @@ public sealed class NightShift : MonoBehaviour
     {
         GameSignals.OnAction-=Handle;
         if (active!=this) return;
+        EndScare();
         if (bell) bell.Stop();
         if (page!=Page.Field) GameSignals.LockInput(false);
         if(ui!=null) ui.Close();
@@ -160,7 +162,11 @@ public sealed class NightShift : MonoBehaviour
             return;
         }
         if(inOpening || ui==null || page!=Page.Field) return;
-        if(Expired()) return;
+        if(InScare)
+        {
+            if(action==ActionId.UseCharm && !PauseMenu.IsPaused) scare.React();
+            return;
+        }
         if(action==ActionId.KeySeen)
         {
             if(State.Apply(action)==ShiftReply.Accepted) Notify("차 키가 있다.","There is a car key.",true);
@@ -182,14 +188,9 @@ public sealed class NightShift : MonoBehaviour
             ShowParcelRequest();
             return;
         }
-        if(action==ActionId.EnterMachineRoom && continued && escort.PlayerInside && State.Stage==ShiftStage.FindCarKey && deadline<0)
+        if(action==ActionId.EnterMachineRoom && continued && escort.PlayerInside && State.Stage==ShiftStage.FindCarKey)
         {
             GameSignals.Play(Cue.Reveal,Mission.CarKey);
-            return;
-        }
-        if(action==ActionId.Revealed && State.Stage==ShiftStage.FindCarKey && deadline<0)
-        {
-            deadline=Time.unscaledTimeAsDouble+8;
             return;
         }
         if(Time.frameCount==transitionFrame) return;
@@ -253,7 +254,7 @@ public sealed class NightShift : MonoBehaviour
     }
     private void OpenChoice()
     {
-        if(page==Page.Field && !continued && escort.PlayerAtDoor && State.Stage==ShiftStage.FindCarKey && deadline<0)
+        if(page==Page.Field && !continued && escort.PlayerAtDoor && State.Stage==ShiftStage.FindCarKey && !InScare)
             Show(Page.Choice);
     }
     private void Advance()
@@ -327,15 +328,24 @@ public sealed class NightShift : MonoBehaviour
 
     private void Finish()
     {
-        deadline=-1;
-        ui.Timer("");
+        EndScare();
         Show(Page.Result);
     }
-    private bool Expired()
+
+    internal void BeginScare(Transform actor, Transform mount, System.Func<Animator> reveal)
     {
-        if(deadline<0 || Time.unscaledTimeAsDouble<deadline) return false;
-        if(State.EndCarKey(false)) { GameSignals.Play(Cue.Death,Mission.CarKey); Finish(); }
-        return true;
+        scare = new MachineRoomScare(State,ui,GetComponentInChildren<Camera>(),actor,mount,reveal);
+    }
+    private void EndScare()
+    {
+        scare?.Dispose();
+        scare=null;
+    }
+    private void LateUpdate()
+    {
+        if (!InScare || PauseMenu.IsPaused || !scare.Animate()) return;
+        GameSignals.Play(State.Alive ? Cue.Exorcised : Cue.Death, Mission.CarKey);
+        Finish();
     }
     private void Restart()
     {
@@ -354,7 +364,12 @@ public sealed class NightShift : MonoBehaviour
 
     private void Update()
     {
-        if(inOpening || ui==null || Expired()) return;
+        if(inOpening || ui==null) return;
+        if(InScare)
+        {
+            scare.ReadInput(Keyboard.current);
+            return;
+        }
         if (ExpectingVisitor && escort.AtReception && bell && !bell.isPlaying) bell.Play();
         ui.UpdateTimedFeedback();
         if(page==Page.Field && State.Stage==ShiftStage.CollectParcel && !requestedParcel && escort.Grandmother.AtReception)
@@ -378,10 +393,8 @@ public sealed class NightShift : MonoBehaviour
             doorChoicePending=false;
             OpenChoice();
         }
-        if(deadline>=0)
-            ui.Timer(Mathf.Max(0,(float)(deadline-Time.unscaledTimeAsDouble)).ToString("0.0")+" s");
         if(noticeUntil>0 && Time.unscaledTime>=noticeUntil) { ui.Notice("",""); noticeUntil=0; }
-        ui.FieldChoice(page==Page.Field && !continued && escort.PlayerAtDoor && deadline<0 && Cursor.visible);
+        ui.FieldChoice(page==Page.Field && !continued && escort.PlayerAtDoor && Cursor.visible);
         if(page==Page.Field || Time.frameCount==transitionFrame) return;
         var keys=Keyboard.current;
         if(keys==null) return;
@@ -492,8 +505,8 @@ public sealed class NightShift : MonoBehaviour
             case Page.Result:
                 var (ko,en)=Stats();
                 ui.Page("야간 근무 결과","Night shift report",
-                    (State.Exorcisms>0?"퇴마 성공":State.Alive?"업무 중단":"대응 시간 초과")+"\n"+ko,
-                    (State.Exorcisms>0?"Ghost banished":State.Alive?"Shift ended":"Time expired")+"\n"+en,
+                    (State.Exorcisms>0?"퇴마 성공":State.Alive?"업무 중단":"퇴마 실패")+"\n"+ko,
+                    (State.Exorcisms>0?"Ghost banished":State.Alive?"Shift ended":"Exorcism failed")+"\n"+en,
                     ("다시 시작","Restart"));
                 break;
         }
