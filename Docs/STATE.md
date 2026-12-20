@@ -51,3 +51,10 @@ AGENTS.md와 D07에 외부 무료 에셋 사용 보류와 사운드 전량 직�
 ### Unity V4 이관과 F 상호작용 · 2026-12-20
 
 [검증 및 재현](../ArtSource/World/UnityV4/README.md). Assets/Scenes/MirimV4.unity와 Assets/World에 저장. Blender V4의 108세대 및 중앙 현관 3곳을 F로 열고 닫는다. 경비실에서 시작하며 E 승강기, R 복귀를 지원한다. SampleScene과 빌드 목록은 유지했다. Unity 6000.7.0f1 복사본의 편집 모드에서 전 세대 통행 검사 통과, Play 모드 F 개방 및 별도 충돌체로 닫힘 정지·재개 확인. 시작 시 UnityEditor.Search 인덱싱 예외 1건, 이후 조작 검사 중 추가 오류 없음. 다음은 지정 버전 6000.7.1f1에서 본 씬을 열고 빌드 환경의 문 상호작용을 확인하는 것이다.
+
+
+### 101동 야간 외부 1차 · 2026-12-20
+
+[별도 Blender 원본](../ArtSource/World/MasterPlan/Exterior01/Mirim_Exterior01.blend) · [진입 시야](../ArtSource/World/MasterPlan/Exterior01/Approach.png) · [현관](../ArtSource/World/MasterPlan/Exterior01/Entrance.png). V4 기반 외부 시각 비교용. 직접 생성한 수목, 조명 부품, 101동 창틀·배관·게시판, 젖은 포장과 원경을 적용했다. 외부 자료 추가 없음. V4 및 Unity 원본 유지.
+재현은 ArtSource/World/MasterPlan에서 Blender 5.3.0으로 `blender -b V4/Mirim_V4.blend --python-exit-code 1 -P Exterior01/build.py` 실행 후 같은 명령에서 build.py를 check.py로 변경한다. 별도 결과물은 재생성 시 갱신된다. before.py는 V4 참고 구도용이다.
+Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 439개 이름과 위치 대조 통과. 추가 컬렉션 374,482면. 외관 시안 범위라 Unity 이관·충돌·왕복·빌드는 미실행. 다음은 수목 경량화 전후 동일 구도 비교.
