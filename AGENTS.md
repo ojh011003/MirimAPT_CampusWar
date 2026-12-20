@@ -18,6 +18,8 @@
 | [RESIDENT](Docs/RESIDENT.md) | 모델 선정, 인체·리깅·손과 소품, 걷기와 동행 검사 |
 | [캐릭터 에셋](ArtSource/Actors/README.md) | 표시 프리팹, 원본·재질·출처, 기계실 교체 위치와 렌더 검증 |
 | [CASE](Docs/CASE.md) | 민원 두 건의 시연 제안, 보상과 오판 예외. 구현 여부는 STATE와 실제 씬에서 확인 |
+| [공포 민원 시나리오](Docs/Scenarios/README.md) | 민원 5편의 대사, 현장 단서, 판정과 재플레이 변형 초안 |
+| [SOUND](Docs/SOUND.md) | 사운드 기획, 합성 원본과 WAV 재생성, 청취 검수 |
 | [QA](Docs/QA.md) | 변경 종류별 회귀 시험, 재현 기록과 빌드 점검 |
 | [대회 시작](Docs/시작.md) | 출품 규정, 역할 분담, 당일 시간표 |
 | [대회 프롬프트](Docs/PROMPTS.md) | A 통합 ①②⑤, B 공간 ①③, C 주민 ①④, 재개 ⑥, 제출 전 ⑦ |

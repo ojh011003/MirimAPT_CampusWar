@@ -1,4 +1,4 @@
-﻿# 작업 현황
+# 작업 현황
 
 이 파일은 여러 세션이 공유하는 현재 상태다. 초기값은 미확인이다. 이 문서를 설치했다는 이유로 프로젝트를 새로 만들거나 기존 작업을 초기화하지 않는다.
 
@@ -71,6 +71,16 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 
 [Blender 원본·비교 렌더·출처](../ArtSource/Actors/CH_Resident_Man/README.md) · [표시용 프리팹](../Assets/ActorArt/Prefabs/Resident.prefab). 사용자 선택에 따라 팀 캐릭터 경로에 배치했다. 이전 캐릭터 stash는 보존했다. 4K 피부, 눈가·이마 주름, 수염 자국과 모공, 2K 모발 결 및 관자놀이 흰머리를 적용했다. Blender 5.3.1에서 메시·UV·의상·리그와 Idle/Walk 곡선 일치 확인. 별도 Unity 6000.7.1f1 URP 17.7.0 Linear에서 수정 전후 5개 구도 렌더 및 Humanoid 대기↔보행 전환 검사 통과. FBX와 의상 이미지 해시 일치. 실제 씬이나 빌드에는 연결하지 않았다. 다음은 통합 담당자가 ArtMount에서 복도 조명 아래 근접 시 헤어 경계와 눈가를 확인하는 일이다.
 
+## VFX 시연 · 2026-12-20
+- Assets/NightVFX/NightDemo.unity를 열고 Play 후 Reveal, Exorcised, Wrong, Death, Stop으로 시연한다. URP용 자체 제작 셰이더와 Particle System 사용. SampleScene은 변경하지 않았다.
+- Unity 6000.7.1f1 복사본에서 컴파일 및 GameSignals 신호 순회, 부적 표시와 재질 복구 검사 통과. 종료 시 Light 참조 오류 수정 후 재검사 통과. 복사본의 UnityEditor.Search 인덱싱 예외는 남아 있다.
+- 배치 검사로 화면 품질과 빌드는 미검증. 다음은 통합 씬에서 실제 주민과 조명, 열쇠를 연결하고 demo를 끈 뒤 단서 가독성을 확인한다.
+
+### 대사 시스템 초안 · 2026-12-20
+- 첨부 상황별 대사 문서의 임시안을 기준으로 `Assets/Dialogue/DialogueLine.cs`에 ScriptableObject 대사표와 `DialoguePresenter.Play(key)` 호출/UI를 추가했다. 담당자의 동행 상태 파일과 `GameSignals`는 수정하지 않았다.
+- 개별 대사 키의 ScriptableObject 데이터 생성, 씬 배치, 이벤트 연결, 실제 렌더/플레이는 아직 미검증이다. 대사 문서의 신규 제안은 확정 규칙으로 취급하지 않았다.
+- 다음 한 가지: 팀 통합 담당자가 원하는 이벤트 키와 완료 순서를 정한 뒤 대사표를 채우고 실제 호출부에 연결한다.
+
 ### 캐릭터 5종과 기계실 교체 검사 · 2026-12-20
 
 [원본·프리팹·출처·검증](../ArtSource/Actors/README.md) · [6인 비교](../ArtSource/Actors/CastQA/CastLineup.png) · [기계실 돌진](../ArtSource/Actors/CastQA/RoomLunge.png)
@@ -78,6 +88,84 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 - ArtSource/Actors와 Assets/ActorArt에 ResidentAlt, ResidentGrandmother, Guard, GhostDisguised, GhostRevealed를 추가했다. 요청에 따라 기존 아저씨의 이전 Fabric 원본과 구형 HDRP 패키지만 삭제했다. 최신 Portrait 원본, FBX, Resident 프리팹 해시 유지 확인.
 - Blender 5.3.1 원본 재개방과 6인 렌더, Unity 6000.7.1f1 복사본에서 URP/HDRP 렌더 및 URP Animator 대기↔보행, 경비원 손가락 변형, 두 귀신 프리팹 교체, 그림자 끄기, Lunge 검사 통과. 네 사람은 각자 51본 Humanoid, 본색형은 턱과 손가락을 포함한 40본 Generic이다. 실제 팀 프로젝트는 URP를 유지하고 HDRP 교체 재질은 ArtSource에만 뒀다.
 - V4 기계실 사본 (1, −3.8, −19.95), +Z 기준 변형 경계 상자와 벽·천장 충돌 0/75회. 2.29m 문을 지난 뒤 본색형으로 바꿔야 한다. 확대 시 헤어 카드와 관절 경계가 남는다. 실제 게임 이벤트, 빌드와 성능은 미검증이다. 다음은 통합 담당자가 ArtMount 교체와 플레이어 카메라에서 돌진 타이밍을 확인하는 일이다.
+
+### 캐릭터 음성 준비
+- Tools/Voice에 첨부 대본의 발화 79개와 제작 ID, 예정 WAV 경로, 화자 5명의 Voice와 샘플 후보 15개를 저장했다. ID 중복 및 샘플 참조 검사 통과. 공식 권장 모델 gpt-realtime-2.1-mini를 선택했다. 현재 API 키가 없어 모델 접근과 청취는 미확인. 다음은 키 설정 뒤 Tools/Voice/check_access.ps1 실행이다.
+
+### 캐릭터 음성 샘플
+- 공식 OpenAI API 모델 접근 확인. Tools/Voice/generate_samples.ps1로 화자별 3개, 총 15개 WAV 제작. 모든 출력 전사와 원문 대조(공백·문장부호 제외), PCM 24 kHz 모노 16비트 및 무음·클리핑 검사 통과. 귀신 3개에 저음 레이어와 잔향 적용. Tools/Voice/samples.html에서 청취 가능. Unity 편집기 재생은 미검증. 다음은 한국어 발음·캐스팅 청취 승인 후 남은 64개 제작.
+
+### 캐릭터 음성 샘플 2차
+- 5명 15줄의 상황별 연기를 direction-v2.json으로 재설정했다. generate_samples.ps1 -Take2로 생성한 원문 일치 테이크를 기존 WAV 경로에 반영했다. 전사 대조와 PCM 규격·클리핑 검사 완료. 이전 테이크는 Tools/Voice/previous, 비교 청취는 Tools/Voice/samples.html. 실제 연기 선호도 및 Unity 씬 재생은 미확인. 다음은 새 샘플 청취 검토.
+
+### 캐릭터 음성 샘플 3차 · 모델 비교
+- gpt-realtime-2.1로 5명 15줄 생성. Tools/Voice/direction-v3.json의 상황별 지시, 기존 화자 Voice와 귀신 효과 사용. generate_samples.ps1 -Take3으로 재현. Tools/Voice/auditions/take3에 별도 보관. 15개 전사 원문 대조·WAV 형식 확인. samples.html에서 2차와 비교 청취 후 게임용 테이크를 선정한다.
+
+### GPT-4o mini TTS 비교 샘플
+- Tools/Voice/generate_tts.mjs로 5명 15개를 공식 Speech API에서 합성. 3차와 같은 화자 Voice·장면별 지시·후처리 사용. auditions/gpt-4o-mini-tts와 samples.html에 반영. 파일 수 및 WAV 규격 확인, 한국어 발음과 감정은 청취 검토 대기. 다음은 모델 선택.
+
+### 음성 캐스팅 · 할머니부터 개별 검토
+- 사용자가 지정한 [할머니 연기 참고 영상](https://www.youtube.com/shorts/vaRt6TlTU-E). YouTube에서 제목을 확인했고 이번 세션은 오디오 입력을 지원하지 않아 실제 음색·억양은 미확인. 다음은 사용자에게 인상적인 말투를 확인한 뒤 MIR_01_08 한 줄로 기존 gpt-4o-mini-tts 샘플과 비교한다.
+
+- 할머니 개별 샘플 · 사용자 지정 ‘쉰 느낌’으로 gpt-realtime-2.1-mini / sage, MIR_01_08 한 줄 생성. generate_samples.ps1 -GrandmotherHusky. 원문 전사 대조 및 WAV 확인. samples.html 할머니 완료에서 청취 후 강도 결정.
+
+- 할머니 강도 비교 · MIR_01_08을 Realtime mini / sage로 더 걸걸하게 재생성했다(-GrandmotherTone gravelly). 원문 전사와 WAV 확인. samples.html에서 살짝 쉰 버전과 함께 청취 후 강도 선택.
+
+### 1인칭 플레이 창 · 2026-12-20
+
+- 현재 Assets/Scenes/MirimV4.unity를 Temp/PlayWindow에 복사해 Unity 6000.7.0f1로 실행했다. 원본 지정 버전은 6000.7.1f1이며 원본 설정은 유지했다.
+- Game 창에 포커스를 요청했다. Play 모드에서 프레임 2217 → 2884 진행, 콘솔 오류 0건 확인. 실제 키보드·마우스 입력은 수동 확인이 남아 있다.
+- Game 창 클릭 후 WASD 이동, 마우스 시점, Shift 빠른 이동, F 문, E 승강기, R 복귀, Esc 커서 해제.
+
+### Exterior01 Unity 실시간 표시 · 2026-12-20
+
+- 외부 환경 변경 후에는 메인 통합 세션에서 Unity Game 창까지 바로 확인한다. 현재 창은 Temp/PlayWindow 복사본이므로 원본과 별도 변경 여부를 확인하고 동기화한다.
+- Assets/Scenes/MirimV4.unity와 Assets/World/Exterior01에 Blender 추가 메시, URP 재질, CourtyardRain 및 Paving.shader 적용. 기존 수목 렌더러만 끄고 충돌체 유지. 가동부와 시작 위치 유지. 외부 자료 추가 없음. 외부 포장 3종에 플레이 중 반해상도 평면 반사 적용. 복도·실내 제외.
+- ArtSource/World/MasterPlan/Exterior01에서 Blender 5.3.0 -b Mirim_Exterior01.blend -P export_exterior.py로 FBX 재생성 가능. V4 일괄 재생성 시 씬의 추가 연결 보존 필요.
+- [Unity 실제 화면](../ArtSource/World/MasterPlan/Exterior01/GameRain.png). 6000.7.0f1 복사본에서 2시점 반사 확인, 콘솔 오류 0건. 원본 씬과 추가 에셋 바이트 일치. 원본 지정 6000.7.1f1 실행과 빌드·저사양 성능 미검증. 다음은 실내·지하에서 추가 카메라 렌더 비용 점검.
+
+### 공포 민원 기획 · 2026-12-20
+- [민원 5편](Scenarios/README.md)에 대사, 현장 대조, 오판과 변형을 정리했다. 기획 초안으로 씬 변경과 플레이 검증은 없다. 다음은 03 차 키의 최소 시연 동선을 기존 열쇠 민원과 대조하는 일이다.
+
+### 생활시설 1차 · 2026-12-20
+- [Unity 화면](../ArtSource/Facilities01/PlayYard.png). Assets/Scenes/MirimV4.unity 및 Assets/World/Facilities01에 벤치, 놀이터, 자전거, 운동기구, 정자, 분리수거장·흡연구역, 경비실 보강. 구형 렌더러 선택 비활성화, 기존 충돌 유지. 새 소품은 시각용. 직접 생성, 외부 자료 없음.
+- ArtSource/Facilities01에서 Blender 5.3.0으로 blender -b -t 3 -P build.py -- Benches 실행. Play, Bikes, Gym, Pavilion, Services, Office도 동일. FBX를 전용 폴더에 반영. FacilitiesApply.cs는 기존 V4 씬에 적용한 Unity CLI script eval 기록. Before.txt는 적용 전 씬.
+- Temp/PlayWindow 6000.7.0f1 URP 플레이 재시작, 108 렌더러·175012 삼각형, 재질 누락 0, 콘솔 오류 0. 원본과 동기화. 시각 검수만 진행. 놀이기구 움직임 미구현. 지정 버전 빌드와 세부 충돌·동행 미검증. 다음은 미끄럼틀 곡면과 기존 판형 충돌 차이 점검.
+
+### 세대 내부 및 유리 중문 · 2026-12-20
+- Assets/Scenes/MirimV4.unity 및 Assets/World/Interiors01. 108세대, 세 평면, 반투명 유리문 216짝, 현관·주방·식탁·침실·욕실 소품. [중문](../ArtSource/Interiors01/Hall.png) · [침실](../ArtSource/Interiors01/Sleep.png). 외부 에셋 없이 직접 생성. ArtSource/Interiors01에서 Blender 5.3.0 -b -t 3 -P build.py -- Wide 실행. Left, Right, Deep, Compact도 동일. RoomsPrefab.cs 및 RoomsApply.cs는 초기 생성·배치 기록.
+- Temp/PlayWindow 6000.7.0f1 URP에서 저장 후 재개방, 108세대 개폐 및 열린 통로 캡슐 검사 통과. 102동 602호에서 끼임 재현 후 ApartmentDoor.cs의 침실 중문 닫힘 방향에만 0.105m 여유 추가. 재접속 후 0.658m 간격 정지, 캐릭터 통과, 양쪽 완전 닫힘 확인. 테스트 객체 제거. 원본·복사본 씬과 에셋 및 수정 코드 일치. 지정 6000.7.1f1 빌드와 주민 동행 미검증. 다음은 세대 내부 주민 교행 검사.
+
+### 사운드 1차 원본 · 2026-12-20
+- [기획과 재생성](SOUND.md). ArtSource/Audio01에 경비원·주민 콘크리트 발걸음, 세대 철문 열림·닫힘, 야외 빗소리 총 5개와 합성 코드 보관.
+- 48kHz 24비트 WAV 5개 재읽기와 PCM 일치, 클리핑 검사 통과. 비 반복 경계 변화량은 좌우 각각 평소 차분 RMS의 0.53배·0.55배. 이번 범위는 청취용 원본이며 실제 청취와 Unity 연결·플레이·빌드는 미실행. 다음은 두 발소리의 구분과 빗소리 반복 청취.
+
+### 욕실 교체와 실시간 거울 · 2026-12-20
+- Assets/Scenes/MirimV4.unity 및 Assets/World/Bath01. 108세대 기존 욕실 삼각형을 선별 제거한 별도 메시와 새 충돌체 적용. 벽 부착 거울·조명, 타일, 하부장·세면대, 변기, 샤워부스용 설비, 수건, 선반, 배수구, 미닫이문. 외부 에셋 없음.
+- ArtSource/Bath01에서 Blender 5.3.0 -b -t 3 -P build.py -- Vanity 실행. Tiles, Sanitary, BathDoor도 동일. FBX를 전용 폴더로 복사. BathPrefabs.cs 및 BathInstall.cs는 교체 전 씬에서 실행한 Unity CLI 기록. Before.txt는 교체 전 씬. BathMirror.cs는 가까운 거울 한 곳에 시야 기반 반사 카메라를 공유한다. 플레이어 몸 모델은 없음.
+- Temp/PlayWindow 6000.7.0f1 URP Game 및 별도 시점 검수. [문 닫힘](../ArtSource/Bath01/BathClosed.png) · [열림](../ArtSource/Bath01/BathOpen.png) · [설비](../ArtSource/Bath01/BathShower.png). 108개 반사면 연결 및 내부 기립 캡슐 검사 통과. 102동 102호 욕실문 개폐 및 진입 캡슐 검사 통과. 콘솔 오류 0. 원본 씬·에셋과 복사본 일치. 지정 6000.7.1f1 빌드와 전 세대 수동 왕복은 미실행. 다음은 저사양에서 거울 활성 시 프레임 비용 점검.
+
+### 2026-12-20 · V4 계단 보수
+
+- 103동 1층 승강기 옆 계단 하부 마감벽과 세 동 옥상 계단참 통행 수정. MirimV4.prefab과 World/StairAccess, Blender V4 생성기 반영. 씬 파일 유지. 6000.7.0f1 별도 복사본에서 103동 1~2층 및 세 동 6층~옥상 플레이어 왕복 확인. 다음 검증은 주민 동행이다. [검사 기록 및 재현](../ArtSource/World/StairAccess/STATE.md)
+
+### 주차 차량과 경비실 · 2026-12-20
+- Assets/Scenes/MirimV4.unity, Assets/World/Patrol01. 외부 자료 없이 Blender 모델링. 12자리 유지, 세단·SUV·경차 각 4대, 5색과 가상 번호판 12종. 경비실 책상·의자·키 보관함·근무일지·전화기·무전기 등 교체. [차량](../ArtSource/Patrol01/GaragePatrol.png) · [경비실](../ArtSource/Patrol01/OfficePatrol.png) · [모니터](../ArtSource/Patrol01/CCTV.png). 엘리베이터 변경 없음.
+- ArtSource/Patrol01에서 Blender 5.3.0 -b --factory-startup -t 2 -P build.py -- Sedan 실행. Utility, City, Station도 동일. FBX 4개와 PatrolFeeds.cs를 Unity 전용 폴더에 둔 뒤 교체 전 씬(Before.txt)에서 Make.cs, Install.cs 순서로 Unity CLI script eval 실행, 씬 저장 후 NumberPlates.cs 실행. 이미 적용된 씬에 중복 실행 금지.
+- Temp/PlayWindow 6000.7.0f1 URP 저장·재개방 후 플레이. 주차장과 지상 놀이터 각 480×270, 6m 내 채널당 초당 약 4회 갱신 확인. 24개 번호판, 누락 메시·재질 0, 콘솔 오류 0. 차량 중심에서 좌우 1.24m, 반경 0.29m 기립 캡슐 216개 통과. 경비실 입구 통과. 31번 왼쪽 1.39m는 기존 콘크리트 벽과 겹침. 원본과 복사본 씬·신규 에셋 바이트 일치. 차량과 전화기 등은 정적 소품. 6000.7.1f1 빌드·주민 동행 미검증. 다음은 31번 옆 좁은 길 주민 교행 검사.
+
+### 발소리 2차 청취안 · 2026-12-20
+- ArtSource/Audio01/walk_v2.py와 StepsV2. 원본 두 걸음의 이중 타격감을 줄이고 작업화와 운동화 각 5걸음 비교본을 합성했다. 1차 원본과 2차 비교본 청취, 2차 WAV 3개 PCM 재읽기 및 피크 검사 통과. 채택 전이므로 Unity 미연결. 다음은 [청취안](SOUND.md)에서 보행 질감 확인.
+
+### 발소리 3차 청취안 · 2026-12-20
+- ArtSource/Audio01/walk_v3.py와 StepsV3. 타격음 제거 후 비교본 청취 및 WAV 3개 PCM 검사 통과. 10걸음 각각 시작 후 460ms 중 가장 강한 10ms의 에너지 비율 평균이 V2 약 38%에서 V3 약 19%로 감소. 마찰이 바람처럼 들릴 가능성이 남아 채택 전 Unity 미연결. 다음은 사용자 청취로 질감 확인.
+ - 103동 1층 후속 보수. 승강기 옆에서 뒤로 진입하던 틈도 폐쇄. 측면 3점 충돌과 승강기 앞 접근 및 계단 왕복 확인.
+
+### 운동화 4차 청취안 · 2026-12-20
+- ArtSource/Audio01/walk_v4.py와 StepsV4. V3의 지속 마찰음을 짧은 고무 접촉으로 변경. 운동화 8걸음과 복도 비교본 PCM 검사 통과, 5초 비교본 청취. V3와 평균 레벨 차이 0.01dB. 일부 걸음에 타격감이 남아 있어 다음은 [4차 청취안](SOUND.md) 질감 확인. 채택 전 Unity 연결·플레이 미실행.
+
+### 2026-12-20 · 승강기 측면 배치
+- 계단 보수 후속. 102·103동 1~6층 승강기 문·호출부·탑승 위치를 왼쪽 벽으로 이동. 기존 103동 1층 전체 채움 방식은 폐기하고 양쪽 1층 계단 밑만 막았다. MirimV4.prefab, LiftSide, 기존 Bath01 금속 메시의 승강기 문 부분, Patrol.cs, V4 생성기 반영. 씬 파일 유지. [재현과 검증](../ArtSource/World/LiftSide/README.md)
 
 ### A 4단계 · V4 야간 근무 UI
 
