@@ -26,6 +26,7 @@ namespace MirimAPT.World
         private void Awake()
         {
             body = GetComponent<CharacterController>();
+            if (!TryGetComponent<NightShift>(out _)) gameObject.AddComponent<NightShift>();
             eye = GetComponentInChildren<Camera>().transform;
             flashlight = new GameObject("Guard flashlight").AddComponent<Light>();
             flashlight.transform.SetParent(eye, false);
@@ -70,6 +71,7 @@ namespace MirimAPT.World
         private void SetInputLock(bool locked)
         {
             uiLocked = locked;
+            if (!locked) released = false;
             lockChangedFrame = Time.frameCount;
             target = null;
             SetCursor(!locked && !released);
