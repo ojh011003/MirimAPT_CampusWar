@@ -12,6 +12,26 @@
 
 ## 진행 중
 
+### 임시 대화 음성 · 2026-12-20
+
+- TTS 제작 후순위. [설정 및 재현](SOUND.md). Assets/Dialogue, Assets/World/Resources/DialogueVoices.asset, Assets/Shared/NightShift.cs 및 ShiftCanvas.cs에 적용했다. 기존 13개 원문과 민원 판정 유지. 별도 DialogueSet과 DialoguePresenter는 Unity 파일명에 맞춰 분리했다.
+- Unity 6000.7.1f1 URP MirimV4 Play Mode에서 인터폰 타이핑과 전자음 재생, 가상 E로 4자 → 41자 완성 후 접수 대기 유지, 다음 E로 CollectParcel 전환, 동일 프레임 이중 진행 방지 및 버튼 콜백 확인. Logs/DialogueQA.txt, Logs/DialogueTyping.png. 다섯 음색, 위장 매핑, 공백·기호, 2~3자 간격, 자연 종료와 스킵, 코드 합성 시험 클립의 우선 재생과 미등록 대체 검사 통과. Validate Night Shift PASS.
+- 실제 청취와 Windows 빌드, 모든 민원 완주는 미실시. 다음은 빗소리 속에서 인터폰과 주민 음량을 청취하고 조절한다.
+
+- 작업명 · ESC 일시정지 메뉴 / 진행 중 / Unity 6000.7.1f1
+- 목표와 완료 조건 · 플레이 중 ESC를 누르면 블러 배경의 일시정지 메뉴가 열리고 계속하기 또는 메인 메뉴 이동이 된다.
+- 수정한 파일 · `Assets/Shared/PauseMenu.cs` 및 `.meta`, `Assets/World/FirstPersonGuard.cs`, `Assets/World/Scripts/Patrol.cs`, `Docs/IMPLEMENTATION_CHECKLIST.md`
+- 마지막으로 확인한 결과 · 두 플레이어 컨트롤러에 런타임 일시정지 메뉴 부착. 블러 배경 위에 메인 메뉴와 같은 종이색 글자, 코랄 포인트, 테두리 버튼, 그림자 글자 및 비네트를 적용했다. 시간 정지와 계속하기/메인 메뉴 연결 확인. Unity 에디터 실행·Play Mode 검증은 미실시.
+- 실패·미검증 · 블러 캡처, 기존 대화/감시 화면과 입력 우선순위, 메인 메뉴 전환을 에디터에서 확인하지 않음.
+- 다음 한 가지 · MirimV4 Play Mode에서 ESC 일시정지/재개와 메인 메뉴 복귀를 확인한다.
+
+- 작업명 · 메인 메뉴 및 설정 · 2026-12-20 · 현재 체크아웃
+- 상태 · Unity 6000.7.1f1 URP Play Mode 확인 완료. Windows 독립 실행 검증 대기.
+- Assets/Scenes/MainMenu.unity, Assets/World/MainMenuController.cs. 순찰 HUD 생성 전 NightShift 비활성화, 실제 날씨 카메라 선회, 반투명 버튼과 고딕체, 붉은 강조 적용.
+- Assets/World/Resources/MirimNightTitle.png와 .meta는 이 세션에서 OpenAI 이미지 생성으로 직접 만든 메뉴 전용 붓글씨다. 외부 폰트 파일을 포함하지 않았다.
+- Logs/MenuBefore.png → Logs/NightTitle.png, Logs/MenuSliders.png, Logs/MenuProbe.txt. 3840×2160에서 설정, 감도 드래그, 음량, 뒤로, 시작 후 순찰 HUD 표시, 메뉴 재로드 시 감도 0.28 및 음량 68% 복원 확인. 검사 후 설정 원복. 종료 버튼으로 Play Mode 종료 확인.
+- 다음 한 가지 · Windows 빌드에서 프로세스 종료와 실제 음량 청취 확인. 이번 검증은 에디터에서 수행했다.
+
 작업마다 아래 항목을 한 묶음으로 쓴다. 담당자와 파일이 겹치면 조정하고 다른 사람의 항목은 보존한다. “계속 진행해”라는 요청에는 가장 최근의 관련 항목을 실제 변경 사항과 대조하고 다음 행동부터 진행한다.
 
 - 작업명 · 담당 / 갱신 시각 / 브랜치 또는 기준 버전

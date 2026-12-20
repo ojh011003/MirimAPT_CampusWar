@@ -16,6 +16,7 @@ public sealed class ShiftCanvas
     readonly Text[] captions = new Text[3];
     readonly Button background;
     readonly Button fieldChoice;
+    readonly DialoguePlayback playback;
     readonly Color paper = new Color(.91f,.94f,.87f);
     readonly Color accent = new Color(.76f,.86f,.57f);
     readonly Color ink = new Color(.07f,.11f,.10f,.97f);
@@ -24,6 +25,7 @@ public sealed class ShiftCanvas
 
     public ShiftCanvas(Transform parent, Action<int> select, Action next, Action openChoice)
     {
+        playback = new DialoguePlayback(parent.gameObject);
         bundled = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (!bundled.HasCharacter('림'))
             korean = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 24);
@@ -148,10 +150,34 @@ public sealed class ShiftCanvas
     public void Timer(string value) => clock.text=value;
     public void FieldChoice(bool visible) => fieldChoice.gameObject.SetActive(visible);
     public void SetOptionAvailable(int index, bool available) => options[index].interactable=available;
-    public void Close() => overlay.SetActive(false);
+    public void Close()
+    {
+        playback.Stop();
+        overlay.SetActive(false);
+    }
+    public void Tick(float delta)
+    {
+        if (!playback.Typing) return;
+        playback.Tick(delta);
+        speech.text = playback.Visible;
+    }
+    public bool Skip()
+    {
+        if (!playback.Skip()) return false;
+        speech.text = playback.Visible;
+        return true;
+    }
+    public void Dialogue(string koTitle,string enTitle,string koBody,string enBody,
+        (string ko,string en) next)
+    {
+        Page(koTitle,enTitle,koBody,enBody,next);
+        playback.Begin(koTitle, speech.text, koBody);
+        speech.text = "";
+    }
     public void Page(string koTitle,string enTitle,string koBody,string enBody,
         params (string ko,string en)[] buttons)
     {
+        playback.Stop();
         overlay.SetActive(true);
         Write(title,koTitle,enTitle); Write(speech,koBody,enBody);
         for(int i=0;i<options.Length;i++)
@@ -164,6 +190,7 @@ public sealed class ShiftCanvas
     }
     public void Destroy()
     {
+        playback.Dispose();
         if(root) UnityEngine.Object.Destroy(root.gameObject);
         if(korean && korean!=bundled) UnityEngine.Object.Destroy(korean);
     }
