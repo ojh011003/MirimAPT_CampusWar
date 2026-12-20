@@ -217,10 +217,15 @@ namespace Mirim.World
             LocateLift();
             if (keys.eKey.wasPressedThisFrame)
             {
-                if (bin) bin.Toggle();
+                if (greeting) { shift.Greet(eye); return; }
+                if (bin)
+                {
+                    bin.Toggle();
+                    if (shift.State.Stage == ShiftStage.CheckResidentDoor) GameSignals.Send(ActionId.CheckDoor);
+                }
                 else if (station.HasValue) GameSignals.Send(station.Value);
                 else if (seatPrompt) { feeds.Sit(eye); return; }
-                else if (greeting) { shift.Greet(eye); return; }
+
                 else if (focus) focus.Toggle();
                 else if (lift >= 0) { selecting = true; return; }
             }
@@ -245,9 +250,10 @@ namespace Mirim.World
             string text = null;
             if (!locked) text = "Click to resume";
             else if (selecting) text = $"Lift   {lift+101}    /    {floor+1}F     [1 - 6]   Select floor     Esc   Cancel";
+            else if (greeting) text = "[E] Talk";
             else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
             else if (seatPrompt && feeds) { feeds.Draw(false); return; }
-            else if (greeting) text = "[E] Talk to grandmother";
+
             else if (station.HasValue)
                 text = station.Value switch
                 {

@@ -8,6 +8,7 @@ public static class ValidateNightShift
     public static void Run()
     {
         var shift = new NightShiftState();
+        Require(shift.Apply(ActionId.KeySeen)==ShiftReply.OutOfOrder && !shift.HasSeenKey,"key outside car-key case");
         Require(shift.Apply(ActionId.Deliver) == ShiftReply.OutOfOrder, "delivery before pickup");
         Require(shift.Apply(ActionId.Shop) == ShiftReply.InsufficientCoins, "empty balance");
         Require(shift.Stage == ShiftStage.AwaitIntercom && shift.Coins == 0 && shift.Charms == 0, "rejection is atomic");
@@ -15,6 +16,8 @@ public static class ValidateNightShift
         Require(shift.Apply(ActionId.CheckDoor) == ShiftReply.Accepted, "resident completion");
         Require(shift.Apply(ActionId.CheckDoor) == ShiftReply.OutOfOrder, "duplicate resident");
         Require(shift.Coins == 100 && shift.Completed == 2 && shift.CurrentMission == Mission.CarKey, "resident reward");
+        Require(shift.Apply(ActionId.KeySeen)==ShiftReply.Accepted && shift.HasSeenKey,"key recorded");
+        Require(shift.Apply(ActionId.KeySeen)==ShiftReply.OutOfOrder && shift.Stage==ShiftStage.FindCarKey && shift.Coins==100,"key is optional evidence, once");
         Require(shift.Apply(ActionId.UseCharm) == ShiftReply.Accepted && shift.Stage == ShiftStage.Result, "exorcism");
         Require(shift.Apply(ActionId.UseCharm) == ShiftReply.OutOfOrder && !shift.EndCarKey(false), "terminal state");
         Require(shift.Exorcisms == 1 && shift.Charms == 0 && shift.Alive && shift.Mistakes == 0, "result totals");

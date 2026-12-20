@@ -11,7 +11,25 @@ public sealed class ShiftCanvas
     readonly Font bundled;
     Font korean;
     readonly Text objective, totals, feedback, clock, title, speech;
+    readonly Text coinReward;
+    readonly Text escortReply;
+    float replyUntil;
+    static readonly (string ko,string en)[] escortReplies =
+    {
+        ("네, 네. 갑니다...", "Yes, yes. I'm coming..."),
+        ("아 네, 갑니다.", "Oh, yes. I'm coming."),
+        ("예에... 갑니다...", "Yeees... I'm coming..."),
+        ("갑니다, 가요...", "Coming, coming...")
+    };
+    readonly (string ko,string en)[] apologies =
+    {
+        ("죄, 죄송합니다...", "S-sorry..."),
+        ("아, 아닙니다...", "Oh, never mind..."),
+        ("...아무것도 아닙니다.", "...It's nothing.")
+    };
+    float rewardStarted;
     readonly GameObject overlay;
+    readonly RectTransform card;
     readonly Button[] options = new Button[3];
     readonly Text[] captions = new Text[3];
     readonly Button background;
@@ -19,8 +37,9 @@ public sealed class ShiftCanvas
     readonly Color paper = new Color(.91f,.94f,.87f);
     readonly Color accent = new Color(.76f,.86f,.57f);
     readonly Color ink = new Color(.07f,.11f,.10f,.97f);
-    public void ShowHud(bool visible) { if(root) root.gameObject.SetActive(visible); }
     public bool Modal => overlay.activeSelf;
+
+    public void ShowHud(bool visible) { if(root) root.gameObject.SetActive(visible); }
 
     public ShiftCanvas(Transform parent, Action<int> select, Action next, Action openChoice)
     {
@@ -48,6 +67,13 @@ public sealed class ShiftCanvas
 
         var hud = Panel(root,"HUD",ink);
         Place(hud,0,1,16,-16,490,108,0,1);
+        var rows = hud.gameObject.AddComponent<VerticalLayoutGroup>();
+        rows.padding = new RectOffset(14,14,9,9);
+        rows.spacing = 4;
+        rows.childControlWidth = rows.childControlHeight = true;
+        rows.childForceExpandWidth = true;
+        rows.childForceExpandHeight = false;
+        hud.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         objective = Label(hud,"Objective",21,paper,14,-9,462,35);
         totals = Label(hud,"Totals",16,accent,14,-46,462,26);
         feedback = Label(hud,"Notice",15,paper,14,-73,462,28);
@@ -55,10 +81,16 @@ public sealed class ShiftCanvas
         Place(clock.rectTransform,1,1,-20,-18,170,50,1,1);
         clock.alignment = TextAnchor.MiddleRight;
         fieldChoice = MakeButton(hud,"Field choice",out var fieldText);
-        Place((RectTransform)fieldChoice.transform,1,0,-8,6,140,32,1,0);
+        fieldChoice.gameObject.AddComponent<LayoutElement>().preferredHeight = 32;
         Write(fieldText,"민원 선택","Case options");
         fieldChoice.onClick.AddListener(()=>openChoice());
         fieldChoice.gameObject.SetActive(false);
+
+        escortReply = Label(root,"Escort reply",24,Color.white,0,0,620,48);
+        Place(escortReply.rectTransform,.5f,0,0,84,620,48,.5f,0);
+        escortReply.alignment = TextAnchor.MiddleCenter;
+        escortReply.gameObject.AddComponent<Outline>().effectColor = new Color(0,0,0,.85f);
+        escortReply.gameObject.SetActive(false);
 
         var shade = Panel(root,"Modal",new Color(.015f,.027f,.026f,.73f));
         Stretch(shade);
@@ -67,7 +99,7 @@ public sealed class ShiftCanvas
         background.transition = Selectable.Transition.None;
         background.navigation = new Navigation { mode = Navigation.Mode.None };
         background.onClick.AddListener(()=>next());
-        var card = Panel(shade,"Panel",ink);
+        card = Panel(shade,"Panel",ink);
         Place(card,.5f,.5f,0,-20,640,252,.5f,.5f);
         card.GetComponent<Image>().raycastTarget = false;
         title = Label(card,"Title",21,accent,28,-18,584,34);
@@ -80,6 +112,10 @@ public sealed class ShiftCanvas
             options[i].onClick.AddListener(()=>select(index));
         }
         overlay.SetActive(false);
+        coinReward = Label(hud,"Coin reward",19,new Color(1f,.85f,.24f),0,0,100,28);
+        coinReward.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        Place(coinReward.rectTransform,0,0,14,-4,100,28,0,1);
+        coinReward.gameObject.SetActive(false);
     }
 
     static RectTransform Rect(Transform parent,string name)
@@ -144,10 +180,56 @@ public sealed class ShiftCanvas
     {
         Write(objective,goal,english); Write(totals,stats,englishStats);
     }
-    public void Notice(string ko,string en) => Write(feedback,ko,en);
+    public void Notice(string ko,string en,bool highlight=false)
+    {
+        feedback.fontSize=highlight?18:15;
+        feedback.color=highlight?new Color(1f,1f,.94f):paper;
+        Write(feedback,ko,en);
+    }
+
+    public void ShowCoinReward(int amount)
+    {
+        coinReward.text="+"+amount;
+        rewardStarted=Time.unscaledTime;
+        coinReward.gameObject.SetActive(true);
+        UpdateCoinReward();
+    }
+
+    public void ShowEscortReply() => ShowReply(escortReplies);
+    public void ShowApology() => ShowReply(apologies);
+
+    void ShowReply((string ko,string en)[] replies)
+    {
+        var reply=replies[UnityEngine.Random.Range(0,replies.Length)];
+        Write(escortReply,reply.ko,reply.en);
+        replyUntil=Time.unscaledTime+3f;
+        escortReply.gameObject.SetActive(true);
+    }
+
+    public void UpdateTimedFeedback()
+    {
+        if(escortReply.gameObject.activeSelf && Time.unscaledTime>=replyUntil)
+            escortReply.gameObject.SetActive(false);
+        UpdateCoinReward();
+    }
+
+    void UpdateCoinReward()
+    {
+        if(!coinReward.gameObject.activeSelf) return;
+        float age=Time.unscaledTime-rewardStarted;
+        var color=coinReward.color;
+        color.a=1f-Mathf.InverseLerp(.4f,1.8f,age);
+        coinReward.color=color;
+        if(age>=1.8f) coinReward.gameObject.SetActive(false);
+    }
     public void Timer(string value) => clock.text=value;
     public void FieldChoice(bool visible) => fieldChoice.gameObject.SetActive(visible);
     public void SetOptionAvailable(int index, bool available) => options[index].interactable=available;
+    public void PositionPage(bool dialogue)
+    {
+        if(dialogue) Place(card,.5f,0,0,38,640,252,.5f,0);
+        else Place(card,.5f,.5f,0,-20,640,252,.5f,.5f);
+    }
     public void Close() => overlay.SetActive(false);
     public void Page(string koTitle,string enTitle,string koBody,string enBody,
         params (string ko,string en)[] buttons)

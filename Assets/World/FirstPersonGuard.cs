@@ -174,7 +174,7 @@ namespace MirimAPT.World
                 };
             var rect = new Rect(x - 115, y + 12, 230, 32);
             GUI.DrawTexture(rect, Texture2D.blackTexture);
-            GUI.Label(rect, greeting ? (korean ? "[E] 할머니와 대화" : "[E] Talk to grandmother") : target.Prompt(korean), promptStyle);
+            GUI.Label(rect, greeting ? (korean ? "[E] 대화" : "[E] Talk") : target.Prompt(korean), promptStyle);
         }
     }
 }
