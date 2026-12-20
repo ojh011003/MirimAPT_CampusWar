@@ -1,4 +1,4 @@
-﻿using MirimAPT.World;
+using MirimAPT.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -208,10 +208,11 @@ public sealed class ShiftClues : MonoBehaviour
         Destroy(latch);
     }
     void Lock(bool value) { locked=value; gaze=0; FocusKey(false); }
+    public void PlayLatch() => effects.PlayOneShot(latch,.45f);
     void CueChanged(Cue cue,Mission mission)
     {
         if(mission!=Mission.CarKey || !key) return;
-        if(cue==Cue.Spawn && !searching && !seen) { searching=true; key.gameObject.SetActive(true); }
+        if(cue==Cue.Follow && !searching && !seen) { searching=true; key.gameObject.SetActive(true); }
         if(cue==Cue.OpenDoor) effects.PlayOneShot(latch,.45f);
         if(cue==Cue.OpenDoor) { searching=false; gaze=0; }
         if(cue==Cue.Stop || cue==Cue.Exorcised || cue==Cue.Death)
@@ -264,7 +265,17 @@ public sealed class ShiftClues : MonoBehaviour
             normalBody.Raycast(ray,out _,hit.distance) || ghostBody.Raycast(ray,out _,hit.distance))
         { FocusKey(false); gaze=0; return; }
         FocusKey(true);
-        if(seen || (gaze+=Time.deltaTime)<1) return;
+        gaze+=Time.deltaTime;
+    }
+
+    public bool CanInspectKey => searching && !locked && !seen && keyFocused && gaze>=1;
+
+    public void InspectKey()
+    {
+        if(!CanInspectKey) return;
+        var ray=new Ray(eye.position,eye.forward);
+        if(!Physics.Raycast(ray,out var hit,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || hit.collider!=key ||
+            normalBody.Raycast(ray,out _,hit.distance) || ghostBody.Raycast(ray,out _,hit.distance)) return;
         seen=true;
         effects.PlayOneShot(chime,.35f);
         GameSignals.Send(ActionId.KeySeen);

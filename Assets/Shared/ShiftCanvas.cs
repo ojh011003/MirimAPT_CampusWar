@@ -64,6 +64,8 @@ public sealed class ShiftCanvas
     readonly Text objective, totals, feedback, clock, title, speech;
     readonly Text coinReward;
     readonly Text escortReply;
+    readonly Text ghostCaption;
+    readonly System.Collections.Generic.List<(string ko,string en,float until)> ghostLines = new();
     float replyUntil;
     static readonly (string ko,string en)[] escortReplies =
     {
@@ -146,6 +148,12 @@ public sealed class ShiftCanvas
         escortReply.alignment = TextAnchor.MiddleCenter;
         escortReply.gameObject.AddComponent<Outline>().effectColor = new Color(0,0,0,.85f);
         escortReply.gameObject.SetActive(false);
+
+        ghostCaption=Label(root,"Ghost caption",24,new Color(1f,.2f,.2f),0,0,800,108);
+        Place(ghostCaption.rectTransform,.5f,1,0,-118,800,108,.5f,1);
+        ghostCaption.alignment=TextAnchor.UpperCenter;
+        ghostCaption.gameObject.AddComponent<Outline>().effectColor=new Color(0,0,0,.9f);
+        ghostCaption.gameObject.SetActive(false);
 
         var shade = Panel(root,"Modal",new Color(.015f,.027f,.026f,.73f));
         Stretch(shade);
@@ -269,13 +277,33 @@ public sealed class ShiftCanvas
     void ShowReply((string ko,string en)[] replies)
     {
         var reply=replies[UnityEngine.Random.Range(0,replies.Length)];
-        Write(escortReply,reply.ko,reply.en);
+        GuardCaption(reply.ko,reply.en);
+    }
+
+    public void GuardCaption(string ko,string en)
+    {
+        escortReply.transform.SetAsLastSibling();
+        Write(escortReply,ko,en);
         replyUntil=Time.unscaledTime+3f;
         escortReply.gameObject.SetActive(true);
     }
 
+    public void AddGhostCaption(string ko,string en)
+    {
+        ghostLines.Add((ko,en,Time.unscaledTime+2.5f));
+        DrawGhostCaptions();
+    }
+
+    void DrawGhostCaptions()
+    {
+        ghostCaption.gameObject.SetActive(ghostLines.Count>0);
+        Write(ghostCaption,string.Join("\n",ghostLines.ConvertAll(l=>l.ko)),
+            string.Join("\n",ghostLines.ConvertAll(l=>l.en)));
+    }
+
     public void UpdateTimedFeedback()
     {
+        if(ghostLines.Count>0 && ghostLines.RemoveAll(l=>l.until<=Time.unscaledTime)>0) DrawGhostCaptions();
         if(escortReply.gameObject.activeSelf && Time.unscaledTime>=replyUntil)
             escortReply.gameObject.SetActive(false);
         UpdateCoinReward();

@@ -26,7 +26,9 @@ namespace Mirim.World
         ApartmentDoor focus;
         RecyclingBin bin;
         ApartmentDoor parcelLobby;
-        bool greeting;
+        bool greeting, inspectKey;
+        public Vector3 MoveIntent { get; private set; }
+        public bool FlashlightOn => flashlight && flashlight.enabled;
         int lift = -1, floor;
         float pitch, fall, hints;
         bool selecting, released, uiLocked;
@@ -150,6 +152,7 @@ namespace Mirim.World
 
         void Update()
         {
+            MoveIntent=Vector3.zero;
             var grandmother = shift.Grandmother;
             if (parcelLobby && !parcelLobby.IsOpen && grandmother &&
                 Vector3.Distance(grandmother.transform.position + Vector3.up, parcelLobby.transform.position) < 2.2f)
@@ -211,6 +214,7 @@ namespace Mirim.World
             fall -= 18f * Time.deltaTime;
             float speed = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? 4.4f : 2.8f;
             Vector3 beforeMove = transform.position;
+            MoveIntent=transform.TransformDirection(move.normalized);
             var collisions = motor.Move((transform.TransformDirection(move.normalized)*speed + Vector3.up*fall)*Time.deltaTime);
             if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
             if (move.sqrMagnitude > 0) steps.Move(transform.position-beforeMove, transform.position.y,
@@ -222,11 +226,13 @@ namespace Mirim.World
             if (journalTarget && keys.eKey.wasPressedThisFrame) { OpenJournal(); return; }
             bin = hit.collider ? hit.collider.GetComponentInParent<RecyclingBin>() : null;
             greeting = shift.CanGreet(eye);
+            inspectKey=shift.CanInspectKey;
             station = bin ? null : stations.Identify(hit, focus, shift.State.Stage);
             seatPrompt = !station.HasValue && feeds && feeds.isActiveAndEnabled && feeds.CanSit(eye);
             LocateLift();
             if (keys.eKey.wasPressedThisFrame)
             {
+                if (inspectKey) { shift.InspectKey(); return; }
                 if (greeting) { shift.Greet(eye); return; }
                 if (bin)
                 {
@@ -264,7 +270,8 @@ namespace Mirim.World
             else if (journalTarget) text = "[E]  전직자의 일지 읽기";
             else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
             else if (seatPrompt && feeds) { feeds.Draw(false); return; }
-            else if (greeting) text = "[E] 할머니와 대화";
+            else if (inspectKey) text = "[E] 차 키 확인";
+            else if (greeting) text = shift.Revealed ? "[E] 부적 사용" : "[E] 주민과 대화";
             else if (station.HasValue)
                 text = station.Value switch
                 {

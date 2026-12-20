@@ -16,6 +16,44 @@ public sealed class ShiftEscort : MonoBehaviour
     bool enteredRoom, revealPending;
     Bounds roomInterior;
     ShiftClues clues;
+    Mirim.World.Patrol patrol;
+    Light roomLight;
+    Quaternion closedRotation;
+    public bool ReadyInside => PlayerInside && (motion==Motion.Inside || motion==Motion.Entering && roomInterior.Contains(actor.position));
+    public bool OnCarRoute => mission==Mission.CarKey && waypoint>recycling+1;
+    public bool NearGarage => OnCarRoute && actor.position.y<=route[parking].y+.6f;
+    public bool ManWalking => motion==Motion.Guiding && !waiting && speed>.1f;
+    public bool GuardStopped => Vector3.ProjectOnPlane(player.velocity,Vector3.up).sqrMagnitude<.01f;
+    public bool FlashlightOn => patrol && patrol.FlashlightOn;
+    public bool CanInspectKey => clues && clues.CanInspectKey;
+    public void InspectKey() => clues.InspectKey();
+    public bool AimingAtMan(Transform eye) => AimingAt(eye,secondResident.GetComponent<CharacterController>());
+    public bool Retreating(Vector3 origin)
+    {
+        var outward=Vector3.ProjectOnPlane(route[route.Count-1]-inside,Vector3.up).normalized;
+        return Vector3.Dot(transform.position-origin,outward)>.3f ||
+            (patrol && Vector3.Dot(patrol.MoveIntent,outward)>.35f);
+    }
+    public void LookAtGuard() => Face(transform.position,360);
+
+    public void CloseRoom()
+    {
+        if(door) door.rotation=closedRotation;
+        clues.PlayLatch();
+        if(roomLight) StartCoroutine(FlickerRoom());
+    }
+
+    System.Collections.IEnumerator FlickerRoom()
+    {
+        float initial=roomLight.intensity;
+        for(int i=0;i<2;i++)
+        {
+            roomLight.intensity=initial*.08f;
+            yield return new WaitForSecondsRealtime(.12f);
+            roomLight.intensity=initial;
+            yield return new WaitForSecondsRealtime(.2f);
+        }
+    }
     public bool InParking => motion == Motion.Parking;
     public bool PlayerInside => roomInterior.Contains(transform.position);
     Transform actor, mount, door;
@@ -42,12 +80,17 @@ public sealed class ShiftEscort : MonoBehaviour
 
     public bool AimingAtParkingResident(Transform eye) => InParking && AimingAt(eye,body);
 
-    static bool AimingAt(Transform eye, CharacterController target)
+    bool AimingAt(Transform eye, CharacterController target)
     {
-        var ray = new Ray(eye.position,eye.forward);
-        return target.Raycast(ray,out var resident,TalkRange) &&
-            (!Physics.Raycast(ray,out var hit,resident.distance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) ||
-             hit.collider == target);
+        if(!target || !target.enabled || !target.gameObject.activeInHierarchy) return false;
+        var bounds=target.bounds;
+        // Allow aiming at the visible head or shoulders beyond the narrow movement capsule.
+        bounds.Expand(new Vector3(.4f,.45f,.4f));
+        var ray=new Ray(eye.position,eye.forward);
+        if(!bounds.IntersectRay(ray,out float distance) || distance>2.8f) return false;
+        var point=target.bounds.ClosestPoint(ray.GetPoint(distance+.08f));
+        return !Physics.Linecast(eye.position,point,out var hit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+            || hit.collider.transform.IsChildOf(target.transform) || hit.collider==player;
     }
     Animator animator;
     EscortModels models;
@@ -65,6 +108,7 @@ public sealed class ShiftEscort : MonoBehaviour
     void Awake()
     {
         player = GetComponent<CharacterController>();
+        patrol = GetComponent<Mirim.World.Patrol>();
         var layout = GetComponentInParent<DummyDemoLayout>();
         Vector3 start;
         if (layout)
@@ -128,6 +172,15 @@ public sealed class ShiftEscort : MonoBehaviour
             inside = new Vector3(1,-3.8f,-19.95f);
             roomInterior = new Bounds(inside,new Vector3(6,1.5f,5.1f));
             door = GameObject.Find("B1-Garage_Leaf기계실_Blue")?.transform;
+        }
+        if(door) closedRotation=door.rotation;
+        float nearest=float.PositiveInfinity;
+        foreach(var lamp in FindObjectsByType<Light>(FindObjectsSortMode.None))
+        {
+            float gap=(lamp.transform.position-inside).sqrMagnitude;
+            if(lamp.type!=LightType.Point || lamp.gameObject.scene!=gameObject.scene || gap>=nearest) continue;
+            roomLight=lamp;
+            nearest=gap;
         }
         mount = actor.Find("ArtMount");
         dummy = actor.Find("DummyVisual").gameObject;
@@ -243,6 +296,7 @@ public sealed class ShiftEscort : MonoBehaviour
                 motion = Motion.Entering;
                 break;
             case Cue.Reveal:
+                if (motion == Motion.Entering && ReadyInside) motion=Motion.Inside;
                 if (motion == Motion.Entering) { revealPending = true; break; }
                 if (motion != Motion.Inside) break;
                 motion = Motion.Revealed;
