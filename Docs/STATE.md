@@ -24,6 +24,10 @@
 
 ## 최근 완료
 
+- A 1단계 · `codex/a-start`. Unity 6000.7.1f1에서 `Tools > MirimAPT > Build Dummy Demo`로 `Assets/Scenes/DummyDemo.unity` 생성. 경비실 바닥 0m → 반층 회전 계단참 −1.5m → 지하 −3m, 차량 하부 0.32m. 씬 재실행·재로드 후 생성 노드 255개, 미저장 씬과 사용자 루트·중첩 자식 보존, Missing Script 0개, Visual 충돌체·아트 경로·Editor 코드 의존성 없음. 양쪽 경사 충돌면 높이와 1.6m 시점의 키 고리 렌더 확인. 원본 SampleScene 해시 동일. 검사 로그 `Logs/DummyDemoFinal.log`, 렌더 `Logs/DummyDemoCarKey.png`. 실제 조작 왕복과 독립 빌드는 미검증. 다음은 2단계 플레이어·상호작용 연결 후 계단 왕복이다.
+
+- A 0단계 · `codex/a-start` (최종 확인 `88d3c58`). 기존 GameSignals.cs와 두 .meta 보존. Unity 6000.7.1f1에서 SampleScene이 열려 있어 중복 batchmode 실행은 생략했다. 프로젝트의 Logs/Editor.log에서 스크립트 컴파일 성공을 확인했다. 생성된 Assembly-CSharp.dll로 네 이벤트의 값 전달·해제·무구독 호출, SubsystemRegistration 초기화와 재구독 검사를 통과했다. 실제 Play Mode 재진입은 미검증. 다음은 1단계 기본 도형 씬 생성 메뉴 구현과 2회 실행 검사다.
+
 - 2026-12-20 · D05 기준으로 [팀 분업표](../TEAM_PLAN.md)와 [A 프롬프트](A_CLI.md)를 개정했다. 앞선 A의 Blender 작업은 B로 이관했다. 기본 씬·독립 빌드는 계획 단계다. 다음 작업은 A 0단계에서 미추적 Shared 파일 보존과 검증이다.
 
 - 2026-12-20 · 일반 개발용 TEAM_PLAN과 [A 단계별 프롬프트](A_CLI.md)에 Blender MCP 모델 제작과 Unity 교체 절차 반영. 0~10단계와 문서 링크 확인. 현재 CLI 목록에서 Blender MCP 미확인. 실제 연결은 0단계에서 점검한다.
