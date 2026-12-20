@@ -28,6 +28,7 @@ namespace MirimAPT.World
         private void Awake()
         {
             body = GetComponent<CharacterController>();
+            if (!TryGetComponent<PauseMenu>(out _)) gameObject.AddComponent<PauseMenu>();
             if (!TryGetComponent<GuardAppearance>(out _)) gameObject.AddComponent<GuardAppearance>();
             if (!TryGetComponent(out shift)) shift=gameObject.AddComponent<NightShift>();
             eye = GetComponentInChildren<Camera>().transform;
@@ -92,14 +93,13 @@ namespace MirimAPT.World
         {
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
-            if (uiLocked || lockChangedFrame == Time.frameCount) return;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                released = true;
-                target = null;
-                SetCursor(false);
+                PauseMenu.Toggle();
                 return;
             }
+            if (PauseMenu.IsPaused) return;
+            if (uiLocked || lockChangedFrame == Time.frameCount) return;
             if (released)
             {
                 target = null;
@@ -113,7 +113,7 @@ namespace MirimAPT.World
 
             if (mouse != null)
             {
-                Vector2 delta = mouse.delta.ReadValue() * degreesPerPixel;
+                Vector2 delta = mouse.delta.ReadValue() * PlayerPrefs.GetFloat("MouseSensitivity", degreesPerPixel);
                 transform.Rotate(0f, delta.x, 0f);
                 pitch = Mathf.Clamp(pitch - delta.y, -85f, 85f);
                 eye.localRotation = Quaternion.Euler(pitch, 0f, 0f);

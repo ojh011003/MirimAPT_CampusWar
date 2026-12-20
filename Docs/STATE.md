@@ -12,6 +12,26 @@
 
 ## 진행 중
 
+### 임시 대화 음성 · 2026-12-20
+
+- TTS 제작 후순위. [설정 및 재현](SOUND.md). Assets/Dialogue, Assets/World/Resources/DialogueVoices.asset, Assets/Shared/NightShift.cs 및 ShiftCanvas.cs에 적용했다. 기존 13개 원문과 민원 판정 유지. 별도 DialogueSet과 DialoguePresenter는 Unity 파일명에 맞춰 분리했다.
+- Unity 6000.7.1f1 URP MirimV4 Play Mode에서 인터폰 타이핑과 전자음 재생, 가상 E로 4자 → 41자 완성 후 접수 대기 유지, 다음 E로 CollectParcel 전환, 동일 프레임 이중 진행 방지 및 버튼 콜백 확인. Logs/DialogueQA.txt, Logs/DialogueTyping.png. 다섯 음색, 위장 매핑, 공백·기호, 2~3자 간격, 자연 종료와 스킵, 코드 합성 시험 클립의 우선 재생과 미등록 대체 검사 통과. Validate Night Shift PASS.
+- 실제 청취와 Windows 빌드, 모든 민원 완주는 미실시. 다음은 빗소리 속에서 인터폰과 주민 음량을 청취하고 조절한다.
+
+- 작업명 · ESC 일시정지 메뉴 / 진행 중 / Unity 6000.7.1f1
+- 목표와 완료 조건 · 플레이 중 ESC를 누르면 블러 배경의 일시정지 메뉴가 열리고 계속하기 또는 메인 메뉴 이동이 된다.
+- 수정한 파일 · `Assets/Shared/PauseMenu.cs` 및 `.meta`, `Assets/World/FirstPersonGuard.cs`, `Assets/World/Scripts/Patrol.cs`, `Docs/IMPLEMENTATION_CHECKLIST.md`
+- 마지막으로 확인한 결과 · 두 플레이어 컨트롤러에 런타임 일시정지 메뉴 부착. 블러 배경 위에 메인 메뉴와 같은 종이색 글자, 코랄 포인트, 테두리 버튼, 그림자 글자 및 비네트를 적용했다. 시간 정지와 계속하기/메인 메뉴 연결 확인. Unity 에디터 실행·Play Mode 검증은 미실시.
+- 실패·미검증 · 블러 캡처, 기존 대화/감시 화면과 입력 우선순위, 메인 메뉴 전환을 에디터에서 확인하지 않음.
+- 다음 한 가지 · MirimV4 Play Mode에서 ESC 일시정지/재개와 메인 메뉴 복귀를 확인한다.
+
+- 작업명 · 메인 메뉴 및 설정 · 2026-12-20 · 현재 체크아웃
+- 상태 · Unity 6000.7.1f1 URP Play Mode 확인 완료. Windows 독립 실행 검증 대기.
+- Assets/Scenes/MainMenu.unity, Assets/World/MainMenuController.cs. 순찰 HUD 생성 전 NightShift 비활성화, 실제 날씨 카메라 선회, 반투명 버튼과 고딕체, 붉은 강조 적용.
+- Assets/World/Resources/MirimNightTitle.png와 .meta는 이 세션에서 OpenAI 이미지 생성으로 직접 만든 메뉴 전용 붓글씨다. 외부 폰트 파일을 포함하지 않았다.
+- Logs/MenuBefore.png → Logs/NightTitle.png, Logs/MenuSliders.png, Logs/MenuProbe.txt. 3840×2160에서 설정, 감도 드래그, 음량, 뒤로, 시작 후 순찰 HUD 표시, 메뉴 재로드 시 감도 0.28 및 음량 68% 복원 확인. 검사 후 설정 원복. 종료 버튼으로 Play Mode 종료 확인.
+- 다음 한 가지 · Windows 빌드에서 프로세스 종료와 실제 음량 청취 확인. 이번 검증은 에디터에서 수행했다.
+
 작업마다 아래 항목을 한 묶음으로 쓴다. 담당자와 파일이 겹치면 조정하고 다른 사람의 항목은 보존한다. “계속 진행해”라는 요청에는 가장 최근의 관련 항목을 실제 변경 사항과 대조하고 다음 행동부터 진행한다.
 
 - 작업명 · 담당 / 갱신 시각 / 브랜치 또는 기준 버전
@@ -272,3 +292,23 @@ MirimV4 주민 대화 UI · 독촉 응답 4종, 하단 대화창, 내용 높이�
 MirimV4 통합 프로젝트에 주민 시작 위치 반영. 경비실 앞 가로등의 경비실 쪽에 할머니, 지하주차장 보행자 출입구와 분리수거장 사이에 아저씨를 배치했다. Unity 6000.7.1f1에서 원본과 씬 및 ShiftEscort 해시가 같은 새 사본으로 두 시작 좌표와 호출 후 경비실 도착을 확인했다. 헤드리스 검사 중 URP Blitter 초기화 예외가 기록됐으며 화면은 미검증. 로그는 개발 작업 폴더의 Logs/V4PlacementFresh.log. 다음 확인은 실제 화면에서 경비실 출입 시 두 인물의 가시성이다.
 
 MirimV4 동행 대화 · 2m 이내 조준 후 E로 할머니와 아저씨가 각각 세 대사 중 하나를 말한다. 닫으면 경비원 사과 세 문구 중 하나가 3초 표시된다. 배달 후 귀가 중인 할머니는 일상 대화 뒤 복귀한다. 검사 사본 Play Mode에서 동행·배달 도착 상태를 설정해 양쪽 NPC 대화와 응답, 3초 소멸, 귀가 중 대화 시작·종료를 확인했다(Logs/V4GuideTalk.log, GUIDE_TALK_PASS). Editor Search 인덱싱 예외 1건. 다음 확인은 독립 실행 파일에서의 수동 플레이.
+
+- 프롤로그 수정 · 메인 및 Temp/PlayWindow에 적용. 주민 대화 직후 강제 회전 제거, 주민 퇴장 동안 직접 조작. 책상 앞 2.1m·손전등 방향 13도 이내·시야가 트였을 때 E로 습득. 지하 진입 시 주변광과 반사광을 줄이고 종료 시 복원. 차 옆에 ResidentAlt 몸과 InkFace를 연결하고 전신 돌진. [퇴장](../ArtSource/Opening01/Departure.png) · [소등](../ArtSource/Opening01/Dark.png) · [손전등](../ArtSource/Opening01/Car.png) · [응시](../ArtSource/Opening01/Stare.png). OpeningQA Play에서 강제 회전 없음, 뒤쪽 E 거부와 조준 E 성공, 경로 8구간, 응시·돌진·복귀·재시작·취소 확인. 단축 테스트이며 실시간 체감은 미확인. PlayWindow 컴파일 성공, 마지막 확인 시 경비실에서 이벤트 실행 중.
+
+### 프롤로그 · 기계실 옆 배전함 2단계
+- Assets/World/Opening과 Temp/PlayWindow 반영. 기존 차 옆 3초 응시 이벤트 대체. 전용 차량 생성 제거, 원래 주차 차량 유지. 배전함 (4.1, -2.34, -16.91), 주민 (4.14, -3.79, -12.1). 손전등으로 주민 확인 → E 2초 점검 → 기존 노크 → 돌아서 주민 재확인 → E 1.65초 전원 복구 → 직접 돌아보면 고개 회전, 전신 돌진, 기절·복귀. 괴물 음성 없음.
+- [첫 노크 뒤](../ArtSource/Opening01/AfterKnock.png) · [배전함](../ArtSource/Opening01/OpenBox.png) · [복전](../ArtSource/Opening01/Changed.png) · [응시](../ArtSource/Opening01/Stare.png) · [돌진](../ArtSource/Opening01/Rush.png). OpeningQA 6000.7.0f1 Play 10구간과 상태 전환, 복귀·재시작·취소 확인. 시간·누적 작업 단축 시험. Unity SearchDatabase 초기화 예외는 기존과 동일. PlayWindow 컴파일 성공. 다음은 실시간 노크 방향 및 복전 후 회전 타이밍 체감 확인.
+- 돌진만 0.74초에서 0.50초로 단축. 도착 후 0.07초 유지, 고개 회전 동일. 메인과 PlayWindow 반영. OpeningQA 단축 검사에서 0.49초 돌진, 0.59초 암전, 복귀·재시작·취소 통과. 실시간 체감 확인은 남음.
+- 직전 돌진 단축을 대체. 고개 회전 0.23초 유지, 눈 맞춤 0.25초 → 0.06초, 돌진은 원래 0.74초 복원. 메인·PlayWindow 적용. OpeningQA에서 0.237초 응시, 0.30초 돌진 전환, 돌진 0.72초 유지와 암전·복귀·재시작·취소 확인.
+
+### 1번 프롤로그 · 괴물과 배전함 효과음
+- [제작 설정 및 청취](SOUND.md). Opening.cs, OpeningScene.cs, OpeningAudio.cs와 Resources/OpeningAudio에 적용. 이전 점검 후 노크와 돌진음 대체. 복전 때 배전함 문은 열림 유지. 메인과 PlayWindow 모두 반영하되 미리보기의 기존 greeting 없는 분기 보존.
+- Temp/OpeningQA Unity 6000.7.0f1 URP 단축 Play 검사 OpeningAudioTest.Run 종료 0. 가상 1·E 입력, 작업 중단 후 0.513초 위치 재개, 6종 재생, 복귀·반복·취소 통과. 기존 UnityEditor.Search.SearchDatabase 예외 별도 발생. PlayWindow 재시작 후 Visit, 6종 및 충격 클립, 콘솔 오류 0 확인. 6000.7.1f1 미설치로 지정 버전 빌드 미실행. 다음은 실시간 플레이에서 뒤쪽 울음 방향과 발소리 균형 확인.
+
+### 1번 효과음 V2 및 순찰자 보행
+- [기록과 재생성](SOUND.md). 메인과 PlayWindow의 OpeningAudio에 V2 열기·점검·수리·복전 적용, 최초 돌진 발소리 사용, RushVoice 제거. 뒤쪽 울음·충격 유지. Patrol.cs, PatrolSteps.cs와 Resources/PatrolSteps에 V7 8종과 지하 반사 8종 적용. 각 프로젝트 기존 이동 속도와 분기 유지.
+- OpeningQA 6000.7.0f1 URP 단축 검사 종료 0. 가상 1·E로 점검 중단 후 재개, 수리 분리, 복전·돌진·복귀·재시작·취소 통과. 보행 함수에 거리와 접지 상태를 넣어 정지·공중·좌우·지하·달리기·지상 복귀 채널 확인. 기존 SearchDatabase 초기화 예외 별도. PlayWindow 컴파일 오류 0, Play에서 16클립과 3채널 확인. 지정 6000.7.1f1 미설치로 빌드 미실행. 다음은 실제 입력으로 계단 하행 중 울림 및 주민 단서 음량 청취.
+
+### 오디오 보완 · 보행 1/3, 철문
+- 메인 PatrolSteps.cs에 양발·지하 잔향만 기존의 1/3. ApartmentDoor.cs 및 Resources/UnitDoor 4클립. OpeningQA 단축 Play 검사 종료 0. 3채널 게인과 보행·정지·지하, 문 개방·막힘·반전·닫힘, 프롤로그 통과. 기존 SearchDatabase 초기화 예외 발생.
+- 열린 PlayWindow에서 플레이 유지하며 3채널 0.333과 문 4클립 로드 확인. 현재 플레이 종료 시 이전 해시와 일치하는 미리보기 PatrolSteps.cs 및 ApartmentDoor.cs에만 메인 수정본을 복사하는 일회성 콜백 등록. 종료 전 도메인 재로드나 파일 변경 시 다음 세션에 두 파일 해시 확인. 현재 세션에서 재시작·빌드하지 않음.

@@ -211,6 +211,7 @@ public sealed class NightShift : MonoBehaviour
     private void Advance()
     {
         if(Time.frameCount==transitionFrame) return;
+        if(IsDialogue && ui.Skip()) { transitionFrame=Time.frameCount; return; }
         if(page==Page.GuideTalk)
         {
             Show(Page.Field);
@@ -305,6 +306,7 @@ public sealed class NightShift : MonoBehaviour
         ui.UpdateTimedFeedback();
         if(page==Page.Field && State.Stage==ShiftStage.CollectParcel && !requestedParcel && escort.Grandmother.AtReception)
             ShowParcelRequest();
+        ui.Tick(Time.unscaledDeltaTime);
         if(page==Page.Daily && !escort.Grandmother.Talking) Show(Page.Field);
         if(parkingPrompt!=escort.InParking) { parkingPrompt=escort.InParking; RefreshHud(); }
         if(awaitingResident && page==Page.Field && escort.AtSecondResident)
@@ -384,7 +386,7 @@ public sealed class NightShift : MonoBehaviour
                 break;
             case Page.WaitCall:
                 bool grandmother=State.CurrentMission==Mission.Parcel;
-                ui.Page(grandmother?"할머니":"아저씨",grandmother?"Grandmother":"Man",
+                ui.Dialogue(grandmother?"할머니":"아저씨",grandmother?"Grandmother":"Man",
                     grandmother?"경비 양반, 왜 안 와?":"안 오세요?",
                     grandmother?"Officer, why aren't you coming?":"Are you coming?",("닫기 · E","Close / E"));
                 break;
@@ -398,16 +400,16 @@ public sealed class NightShift : MonoBehaviour
                     "나는 조금 걷다가 들어가려고." => "I'll walk a little before heading in.",
                     _ => dailyLine
                 };
-                ui.Page("할머니","Grandmother",dailyLine,translation,("닫기 · E","Close / E"));
+                ui.Dialogue("할머니","Grandmother",dailyLine,translation,("닫기 · E","Close / E"));
                 break;
             case Page.Intercom:
                 if(State.Stage==ShiftStage.AwaitResidentIntercom)
                 {
-                    ui.Page("아저씨 · 인터폰","Man / Intercom","경비실이죠? 지금 경비실 앞으로 갈게요. 같이 좀 가 주세요.",
+                    ui.Dialogue("아저씨 · 인터폰","Man / Intercom","경비실이죠? 지금 경비실 앞으로 갈게요. 같이 좀 가 주세요.",
                         "Guard office? I'll meet you out front. Could you come with me?",next);
                     break;
                 }
-                ui.Page("할머니 · 택배 민원","Grandmother / Parcel","경비 양반, 나야. 전달을 부탁할 택배가 하나 있어. 지금 경비실로 갈게.","Officer, it's me. I have a parcel for you to deliver. I'll meet you at the guard office.",next);
+                ui.Dialogue("할머니 · 택배 민원","Grandmother / Parcel","경비 양반, 나야. 전달을 부탁할 택배가 하나 있어. 지금 경비실로 갈게.","Officer, it's me. I have a parcel for you to deliver. I'll meet you at the guard office.",next);
                 break;
             case Page.Shop:
                 bool afford=State.Coins>=NightShiftState.CharmPrice;
@@ -415,11 +417,11 @@ public sealed class NightShift : MonoBehaviour
                     $"One charm: 100 coins\nBalance: {State.Coins}"+(afford?"":" (insufficient)"),("1   구매","1   Buy"),("2   닫기","2   Close"));
                 break;
             case Page.Resident:
-                ui.Page("아저씨 · 분리수거장","Man / Recycling",line==0?"문이요? 글쎄요, 어디였더라…":"아, 분리수거장 문이요. 닫혔는지 같이 봐 주세요.",
+                ui.Dialogue("아저씨 · 분리수거장","Man / Recycling",line==0?"문이요? 글쎄요, 어디였더라…":"아, 분리수거장 문이요. 닫혔는지 같이 봐 주세요.",
                     line==0?"The door? Well, let me think...":"Ah, the recycling door. Could you check whether it is shut?",next);
                 break;
             case Page.Ghost:
-                ui.Page("아저씨 · 차 키","Man / Car key",line==0?"지하 2층에 차를 댔는데 키가 없네요.":"아뇨, 지하 1층이요. 처음부터 1층이라고 했잖아요.",
+                ui.Dialogue("아저씨 · 차 키","Man / Car key",line==0?"지하 2층에 차를 댔는데 키가 없네요.":"아뇨, 지하 1층이요. 처음부터 1층이라고 했잖아요.",
                     line==0?"I parked on basement level two. My key is missing.":"No, basement level one. I said level one from the start.",next);
                 break;
             case Page.Choice:

@@ -18,6 +18,31 @@ namespace Mirim.World
         Quaternion rotation;
         BoxCollider leaf;
         readonly Collider[] hits = new Collider[8];
+        const float Travel = .46f;
+        AudioSource hinge;
+        bool moving;
+
+        void PlayDoor(bool atStop)
+        {
+            if (!hinge)
+            {
+                var emitter = new GameObject("Unit door audio");
+                emitter.transform.SetParent(transform, false);
+                emitter.transform.localPosition = leaf.center;
+                hinge = emitter.AddComponent<AudioSource>();
+                hinge.playOnAwake = false;
+                hinge.spatialBlend = 1;
+                hinge.dopplerLevel = 0;
+                hinge.volume = .43f;
+                hinge.rolloffMode = AudioRolloffMode.Linear;
+                hinge.maxDistance = 14;
+            }
+            string action = IsOpen ? "Open" : "Close";
+            hinge.clip = Resources.Load<AudioClip>("UnitDoor/" + action + (atStop ? "Stop" : "Move"));
+            if (!hinge.clip) return;
+            hinge.time = atStop ? 0 : Mathf.Min(Travel - .001f, Travel * (IsOpen ? Progress : 1 - Progress));
+            hinge.Play();
+        }
 
         void Awake()
         {
@@ -35,6 +60,8 @@ namespace Mirim.World
 
         void SetTarget(bool open)
         {
+            if (hinge) hinge.Stop();
+            moving = false;
             IsOpen = open;
             Blocked = false;
             enabled = true;
@@ -71,13 +98,28 @@ namespace Mirim.World
         void Update()
         {
             float target = IsOpen ? 1 : 0;
-            float next = Mathf.MoveTowards(Progress, target, Mathf.Min(.05f, Time.deltaTime) / .46f);
+            float next = Mathf.MoveTowards(Progress, target, Mathf.Min(.05f, Time.deltaTime) / Travel);
             Blocked = Occupied(next) || (partner && partner.Occupied(next));
-            if (Blocked) return;
+            if (Blocked)
+            {
+                if (moving && hinge) hinge.Stop();
+                moving = false;
+                return;
+            }
+            if (kind == Kind.Unit && !moving && next != Progress)
+            {
+                PlayDoor(false);
+                moving = true;
+            }
             Progress = next;
             Pose(Progress, out var pos, out var rot);
             transform.SetPositionAndRotation(pos, rot);
-            if (Progress == target) enabled = false;
+            if (Progress == target)
+            {
+                if (moving) PlayDoor(true);
+                moving = false;
+                enabled = false;
+            }
         }
     }
 }

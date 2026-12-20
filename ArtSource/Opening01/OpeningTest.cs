@@ -14,6 +14,7 @@ public static class OpeningTest
     const string KeyName="InkQA";
     public static void Run(){
         var cast=ScriptableObject.CreateInstance<OpeningCast>();
+        cast.body=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ActorArt/Prefabs/ResidentAlt.prefab");
         cast.face=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ActorArt/InkFace/InkFace.prefab");
         cast.resident=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ActorArt/Prefabs/Resident.prefab");
         if(!Resources.Load<OpeningCast>("OpeningCast"))AssetDatabase.CreateAsset(cast,"Assets/World/Opening/Resources/OpeningCast.asset");
@@ -43,6 +44,16 @@ public static class OpeningTest
         pic.ReadPixels(new Rect(0,0,840,480),0,0);pic.Apply();File.WriteAllBytes(name+".png",pic.EncodeToPNG());
         RenderTexture.active=null;cam.targetTexture=null;RenderTexture.ReleaseTemporary(rt);
     }
+    static void Look(Vector3 point){
+        var r=Quaternion.LookRotation(point-cam.transform.position).eulerAngles;
+        float pitch=Mathf.DeltaAngle(0,r.x);
+        player.transform.rotation=Quaternion.Euler(0,r.y,0);
+        Set("pitch",pitch);cam.transform.localRotation=Quaternion.Euler(pitch,0,0);
+    }
+    static void Expect(string beat){
+        if(Get("beat").ToString()!=beat)throw new System.Exception("Expected "+beat+" got "+Get("beat"));
+    }
+    static readonly Vector3 witness=new(4.14f,-2.35f,-12.1f),panel=new(4.1f,-2.34f,-16.91f);
     static int frame=-1;
     static void Tick(){
         if(!SessionState.GetBool(KeyName,false)||!Application.isPlaying||Time.frameCount<3||frame==Time.frameCount)return;
@@ -64,14 +75,23 @@ public static class OpeningTest
             if(tick>2) Debug.Log("OPENQA "+tick+" "+Get("beat")+" "+Get("elapsed")+" gaze "+Get("gaze")+" "+player.transform.position);
             switch(tick){
                 case 3: Press(Key.None);Set("elapsed",4f);break;
-                case 6: Shot("Visitor"); Set("elapsed",13f);break;
+                case 6: Shot("Visitor"); Set("elapsed",11f);break;
+                case 7:
+                    if(Vector3.Angle(cam.transform.forward,Vector3.forward)>1)throw new System.Exception("Forced turn");
+                    Shot("Departure");Press(Key.E);break;
+                case 8:
+                    if(Get("beat").ToString()!="Pickup")throw new System.Exception("Picked up behind player");
+                    Press(Key.None);
+                    var desk=Quaternion.LookRotation(GameObject.Find("Opening • blackout/Flashlight").transform.position-cam.transform.position).eulerAngles;
+                    player.transform.rotation=Quaternion.Euler(0,desk.y,0);Set("pitch",desk.x);cam.transform.localRotation=Quaternion.Euler(desk.x,0,0);
+                    break;
                 case 9: Shot("Desk");Press(Key.E);break;
                 case 12:
                     if(Get("beat").ToString()=="Pickup"){
                         throw new System.Exception("E did not pick up");
                     }
                     Press(Key.None);
-                    Vector3[] pts={new(-6.5f,0,-21),new(-6.5f,0,-13.8f),new(11.96f,0,-13.8f),new(11.96f,0,-17.1f),new(11.96f,-1.9f,-21.1f),new(13.64f,-1.9f,-21.1f),new(13.64f,-3.8f,-16.7f),new(13.64f,-3.8f,-14.49f),new(10.58f,-3.8f,-14.49f)};
+                    Vector3[] pts={new(-6.5f,0,-21),new(-6.5f,0,-13.8f),new(11.96f,0,-13.8f),new(11.96f,0,-17.1f),new(11.96f,-1.9f,-21.1f),new(13.64f,-1.9f,-21.1f),new(13.64f,-3.8f,-16.7f),new(13.64f,-3.8f,-14.49f),new(10.4f,-3.8f,-14.49f),new(10.4f,-3.8f,-15.75f),new(4.1f,-3.8f,-15.75f)};
                     var cc=player.GetComponent<CharacterController>();cc.enabled=false;
                     for(int i=1;i<pts.Length;i++){
                         for(int j=0;j<40;j++){
@@ -89,19 +109,25 @@ public static class OpeningTest
                         }
                         Debug.Log("ROUTE "+i+" "+player.transform.position+" expected "+pts[i]);
                     }
-                    if(Vector3.Distance(player.transform.position,pts[8])>.2f)throw new System.Exception("Route incomplete");
-                    var dir=GameObject.Find("B1 11/InkFace(Clone)").transform.position+Vector3.up*.079f-cam.transform.position;
-                    var rot=Quaternion.LookRotation(dir).eulerAngles;
-                    player.transform.rotation=Quaternion.Euler(0,rot.y,0);Set("pitch",rot.x);cam.transform.localRotation=Quaternion.Euler(rot.x,0,0);
-                    break;
-                case 16:Shot("Car");Set("gaze",2.9999f);break;
-                case 19:Set("elapsed",1.4f);break;
-                case 22:Shot("Stare");Set("elapsed",3.2f);break;
-                case 24:Set("elapsed",.46f);break;
-                case 25:Shot("Rush");break;
-                case 28:Set("elapsed",3f);break;
+                    if(Vector3.Distance(player.transform.position,pts[10])>.2f)throw new System.Exception("Route incomplete");
+                    Look(witness);break;
+                case 14:((Light)Get("flashlight")).enabled=false;break;
+                case 15:Shot("Dark");((Light)Get("flashlight")).enabled=true;break;
+                case 16:Shot("Human");Set("gaze",.41f);break;
+                case 17:Expect("Repair");Look(panel);break;
+                case 18:Shot("Panel");Set("work",.99999f);Press(Key.E);break;
+                case 19:Expect("Check");Press(Key.None);Shot("OpenBox");Look(witness);break;
+                case 20:Shot("AfterKnock");Set("gaze",.41f);break;
+                case 21:Expect("ResetBreaker");Look(panel);Set("work",.99999f);Press(Key.E);break;
+                case 22:Expect("Reveal");Press(Key.None);Shot("Power");Look(witness);break;
+                case 23:Shot("Changed");Set("gaze",.08f);break;
+                case 24:Expect("Stare");Set("elapsed",.23f);break;
+                case 25:Expect("Stare");Shot("Stare");Set("elapsed",.30f);break;
+                case 26:Expect("Rush");Set("elapsed",.72f);break;
+                case 27:Expect("Rush");Shot("Rush");Set("elapsed",.83f);break;
+                case 28:Expect("Blackout");Set("elapsed",3f);break;
                 case 32:Shot("Wake");Set("elapsed",11f);break;
-                case 35: Debug.Log("OPENQA restored "+(Get("opening")==null));Press(Key.Digit1);break;
+                case 35: if(Get("opening")!=null)throw new System.Exception("Not restored");Debug.Log("OPENQA restored "+(Get("opening")==null));Press(Key.Digit1);break;
                 case 36: Debug.Log("OPENQA repeat "+(Get("opening")!=null));Press(Key.Backspace);break;
                 case 37: Debug.Log("OPENQA canceled "+(Get("opening")==null));SessionState.SetBool(KeyName,false);EditorApplication.Exit(0);break;
             }
