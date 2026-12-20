@@ -24,6 +24,14 @@
 
 ## 최근 완료
 
+- `codex/a-start` 조작 개정 · DummyDemo에서 E 상호작용, F 손전등, Space 지상 점프, R 부적 요청. 기존 커서 잠금·숨김 유지. Unity 6000.7.1f1 Play Mode 복사본에서 택배 수령, 손전등 전환, 점프·착지, 장기 누름 1회 및 UI 입력 차단 확인. 씬 파일 변경 없음. V4는 main에 있다. 실제 커서 표시와 독립 빌드는 미검증.
+
+- A 2단계 · `codex/a-start`. DummyDemo에 CharacterController, 1.6m 카메라, 중앙 조준점과 2.5m E 안내를 연결했다. ActionId 끝에 PickupParcel 추가. Unity 6000.7.1f1 Play Mode에서 계단·기계실 문 앞 왕복, 5종 대상 식별, 거리·벽 차단, E/F 장기 누름 1회, UI 잠금·해제, ESC·클릭 입력 상태 전환을 자동 검사했다(`Logs/StageTwoProbe.log`). 실제 마우스 포인터와 한글 가독성, 독립 빌드는 미검증. 다음은 3단계 단일 상태 관리자를 기존 신호에 연결하는 작업이다.
+
+- A 1단계 · `codex/a-start`. Unity 6000.7.1f1에서 `Tools > MirimAPT > Build Dummy Demo`로 `Assets/Scenes/DummyDemo.unity` 생성. 경비실 바닥 0m → 반층 회전 계단참 −1.5m → 지하 −3m, 차량 하부 0.32m. 씬 재실행·재로드 후 생성 노드 255개, 미저장 씬과 사용자 루트·중첩 자식 보존, Missing Script 0개, Visual 충돌체·아트 경로·Editor 코드 의존성 없음. 양쪽 경사 충돌면 높이와 1.6m 시점의 키 고리 렌더 확인. 원본 SampleScene 해시 동일. 검사 로그 `Logs/DummyDemoFinal.log`, 렌더 `Logs/DummyDemoCarKey.png`. 실제 조작 왕복과 독립 빌드는 미검증. 다음은 2단계 플레이어·상호작용 연결 후 계단 왕복이다.
+
+- A 0단계 · `codex/a-start` (최종 확인 `88d3c58`). 기존 GameSignals.cs와 두 .meta 보존. Unity 6000.7.1f1에서 SampleScene이 열려 있어 중복 batchmode 실행은 생략했다. 프로젝트의 Logs/Editor.log에서 스크립트 컴파일 성공을 확인했다. 생성된 Assembly-CSharp.dll로 네 이벤트의 값 전달·해제·무구독 호출, SubsystemRegistration 초기화와 재구독 검사를 통과했다. 실제 Play Mode 재진입은 미검증. 다음은 1단계 기본 도형 씬 생성 메뉴 구현과 2회 실행 검사다.
+
 - 2026-12-20 · D05 기준으로 [팀 분업표](../TEAM_PLAN.md)와 [A 프롬프트](A_CLI.md)를 개정했다. 앞선 A의 Blender 작업은 B로 이관했다. 기본 씬·독립 빌드는 계획 단계다. 다음 작업은 A 0단계에서 미추적 Shared 파일 보존과 검증이다.
 
 - 2026-12-20 · 일반 개발용 TEAM_PLAN과 [A 단계별 프롬프트](A_CLI.md)에 Blender MCP 모델 제작과 Unity 교체 절차 반영. 0~10단계와 문서 링크 확인. 현재 CLI 목록에서 Blender MCP 미확인. 실제 연결은 0단계에서 점검한다.
@@ -51,6 +59,13 @@ AGENTS.md와 D07에 외부 무료 에셋 사용 보류와 사운드 전량 직�
 ### Unity V4 이관과 F 상호작용 · 2026-12-20
 
 [검증 및 재현](../ArtSource/World/UnityV4/README.md). Assets/Scenes/MirimV4.unity와 Assets/World에 저장. Blender V4의 108세대 및 중앙 현관 3곳을 F로 열고 닫는다. 경비실에서 시작하며 E 승강기, R 복귀를 지원한다. SampleScene과 빌드 목록은 유지했다. Unity 6000.7.0f1 복사본의 편집 모드에서 전 세대 통행 검사 통과, Play 모드 F 개방 및 별도 충돌체로 닫힘 정지·재개 확인. 시작 시 UnityEditor.Search 인덱싱 예외 1건, 이후 조작 검사 중 추가 오류 없음. 다음은 지정 버전 6000.7.1f1에서 본 씬을 열고 빌드 환경의 문 상호작용을 확인하는 것이다.
+
+
+### 101동 야간 외부 1차 · 2026-12-20
+
+[별도 Blender 원본](../ArtSource/World/MasterPlan/Exterior01/Mirim_Exterior01.blend) · [진입 시야](../ArtSource/World/MasterPlan/Exterior01/Approach.png) · [현관](../ArtSource/World/MasterPlan/Exterior01/Entrance.png). V4 기반 외부 시각 비교용. 직접 생성한 수목, 조명 부품, 101동 창틀·배관·게시판, 젖은 포장과 원경을 적용했다. 외부 자료 추가 없음. V4 및 Unity 원본 유지.
+재현은 ArtSource/World/MasterPlan에서 Blender 5.3.0으로 `blender -b V4/Mirim_V4.blend --python-exit-code 1 -P Exterior01/build.py` 실행 후 같은 명령에서 build.py를 check.py로 변경한다. 별도 결과물은 재생성 시 갱신된다. before.py는 V4 참고 구도용이다.
+Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 439개 이름과 위치 대조 통과. 추가 컬렉션 374,482면. 외관 시안 범위라 Unity 이관·충돌·왕복·빌드는 미실행. 다음은 수목 경량화 전후 동일 구도 비교.
 
 ### CH_Resident_Man 얼굴·모발 · 2026-12-20
 
