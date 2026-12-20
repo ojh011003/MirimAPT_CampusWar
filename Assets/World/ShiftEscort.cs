@@ -164,7 +164,7 @@ public sealed class ShiftEscort : MonoBehaviour
         Grandmother.Initialize(Resources.Load<ResidentRoutineSettings>(layout ? "GrandmotherDummy" : "GrandmotherV4"),
             transform,route[0],layout ? layout.transform.rotation : Quaternion.identity);
         clues = gameObject.AddComponent<ShiftClues>();
-        clues.Initialize(layout,Grandmother.transform,secondResident);
+        clues.Initialize(layout,Grandmother.transform,secondResident,models ? models.carKey : null);
     }
 
     void SetVisual(bool revealed)

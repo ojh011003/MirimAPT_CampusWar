@@ -14,6 +14,7 @@ internal sealed class MachineRoomScare : IDisposable
     readonly ShiftCanvas ui;
     readonly Func<Animator> reveal;
     readonly Transform actor, mount, eye;
+    readonly Vector3 stageOffset;
     readonly Vector3 originalEye;
     readonly Quaternion originalRotation;
     readonly Material ink;
@@ -27,6 +28,7 @@ internal sealed class MachineRoomScare : IDisposable
     double started;
     float Age => (float)(Time.timeAsDouble-started);
     int matched;
+    float approach;
     bool paused, burning, hit;
     Animator monster;
     Transform jaw;
@@ -44,6 +46,9 @@ internal sealed class MachineRoomScare : IDisposable
         eye=camera.transform;
         originalEye=eye.position;
         originalRotation=eye.rotation;
+        // The player can overtake the resident and stand directly on the reveal marker.
+        float distance=Vector3.Dot(originalEye-actor.position,actor.forward);
+        stageOffset=-actor.forward*Mathf.Max(0,2.18f-distance);
         ink=new Material(Resources.Load<Material>("RoomInk"));
         fill=new GameObject("Machine room flash").AddComponent<Light>();
         fill.type=LightType.Point;
@@ -73,6 +78,7 @@ internal sealed class MachineRoomScare : IDisposable
     public void React()
     {
         if(phase!=Phase.React || Age>=ReactionTime || state.Charms==0) return;
+        approach=.27f*Age;
         for(int i=0;i<directions.Length;i++) directions[i]=UnityEngine.Random.Range(0,4);
         phase=Phase.Sequence;
         started=Time.timeAsDouble;
@@ -142,7 +148,9 @@ internal sealed class MachineRoomScare : IDisposable
         switch(phase)
         {
             case Phase.Change:
-                var look=actor.position+Vector3.up*1.58f-eye.position;
+                mount.position=actor.position+stageOffset*Mathf.SmoothStep(0,1,t/.32f);
+                var look=actor.position+stageOffset+Vector3.up*1.69f-eye.position;
+                fill.transform.position=mount.position+Vector3.up*1.65f+actor.forward*.85f;
                 eye.rotation=Quaternion.Slerp(originalRotation,Quaternion.LookRotation(look),
                     Mathf.SmoothStep(0,1,t/.27f));
                 fill.intensity=1+4*Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/.72f));
@@ -167,15 +175,15 @@ internal sealed class MachineRoomScare : IDisposable
             case Phase.Sequence:
                 float limit=phase==Phase.React ? ReactionTime : SequenceTime;
                 ui.ChallengeTime(limit-t,limit,matched);
-                float advance=phase==Phase.React ? .27f*t : .27f+.33f*t/limit;
-                mount.position=actor.position+actor.forward*advance;
+                float advance=phase==Phase.React ? .27f*t : Mathf.Lerp(approach,.6f,t/limit);
+                mount.position=actor.position+stageOffset+actor.forward*advance;
                 fill.transform.position=mount.position+Vector3.up*1.75f+actor.forward*1.24f;
                 fill.intensity=1.4f+2.6f*Mathf.Exp(-8*t);
                 break;
             case Phase.Attack:
                 float rush=Mathf.Clamp01(t/.415f);
                 Vector3 mouth=jaw ? jaw.position : mount.position+Vector3.up*1.8f;
-                var destination=eye.position+eye.forward*.49f-(mouth-mount.position);
+                var destination=eye.position+eye.forward*.48f+Vector3.up*.12f-(mouth-mount.position);
                 mount.position=Vector3.Lerp(launch,destination,rush*rush);
                 fill.transform.position=eye.position+eye.right*.14f+eye.up*.13f;
                 fill.intensity=.12f+1.3f*(1-rush);

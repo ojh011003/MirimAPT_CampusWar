@@ -7,6 +7,7 @@ internal sealed class GuardDodge : System.IDisposable
 {
     public const float Contact=1.44f;
     readonly Transform eye, stage, ghost, guard, paper;
+    readonly Transform nearArm;
     readonly Light fill;
     readonly Animator rig;
     readonly Texture2D parchment;
@@ -21,6 +22,10 @@ internal sealed class GuardDodge : System.IDisposable
         this.eye=eye;
         stage=actor;
         ghost=mount;
+        // Cut to a consistent axis inside the room, even after a sideways approach.
+        stage.rotation=actor.parent ? actor.parent.rotation : Quaternion.identity;
+        foreach(var bone in ghost.GetComponentsInChildren<Transform>())
+            if(bone.name=="RightUpperArm") nearArm=bone;
         this.fill=fill;
         guard=eye.GetComponentInParent<GuardAppearance>().transform.Find("Guard ArtMount");
         guardStart=guard.localPosition;
@@ -81,12 +86,15 @@ internal sealed class GuardDodge : System.IDisposable
         float turn=Ease(.68f,1.1f,t);
         float strike=Ease(1.09f,Contact,t)*(1-Ease(1.56f,1.96f,t));
         var root=Vector3.Lerp(new Vector3(-.32f,0,1.99f),new Vector3(1.19f,0,.55f),travel);
-        root.x-=.23f*strike;
+        root.x+=.45f*curl;
+        root.z+=.24f*curl;
+        root.x-=.38f*strike;
         guard.SetPositionAndRotation(stage.TransformPoint(root),
             stage.rotation*Quaternion.AngleAxis(-360*Ease(.13f,.88f,t),Vector3.forward)
             *Quaternion.Euler(0,180+90*turn,0));
         Vector3 f=guard.forward,u=guard.up;
         Aim(Spine,Chest,u+f*1.7f,curl);
+        Aim(Spine,Chest,u+f*.32f,strike);
         Aim(Neck,Head,f,curl);
         Aim(LeftUpperLeg,LeftLowerLeg,f+.35f*u,curl);
         Aim(RightUpperLeg,RightLowerLeg,f+.6f*u,curl);
@@ -100,30 +108,34 @@ internal sealed class GuardDodge : System.IDisposable
         float low=float.MaxValue;
         foreach(var bone in bones) low=Mathf.Min(low,bone.position.y);
         guard.position+=Vector3.up*(stage.position.y-low+.035f+.085f*curl);
-        Vector3 target=seal+stage.right*.095f+stage.forward*.035f;
+        Vector3 target=seal+stage.right*.04f+stage.forward*.045f-Vector3.up*.085f;
         Aim(RightUpperArm,RightLowerArm,target-Bone(RightUpperArm).position-Vector3.up*.14f,strike);
         Aim(RightLowerArm,RightHand,target-Bone(RightLowerArm).position,strike);
         Aim(RightHand,RightMiddleProximal,Vector3.up,strike);
+        guard.position+=Vector3.ProjectOnPlane(target-Bone(RightHand).position,Vector3.up)*strike;
     }
 
     public void Pose(float t)
     {
         float push=Ease(.74f,1.39f,t);
         ghost.localPosition=Vector3.forward*(.56f*Ease(0,.61f,t));
+        if(nearArm)
+            nearArm.rotation=Quaternion.AngleAxis(68*Ease(.58f,1.16f,t),stage.right)*nearArm.rotation;
         var seal=stage.TransformPoint(.19f,1.49f,.75f);
         if(bones!=null) Roll(t,seal);
         var hand=bones!=null ? Bone(RightHand).position+Vector3.up*.085f : stage.TransformPoint(1,1,.8f);
         paper.gameObject.SetActive(t>.93f && t<2.21f);
         paper.position=Vector3.Lerp(hand,seal,Ease(1.32f,Contact,t));
         paper.rotation=stage.rotation*Quaternion.Euler(0,195,-7);
-        var camera=Vector3.Lerp(new Vector3(-.84f,1.42f,2.47f),new Vector3(.92f,1.68f,1.96f),push);
-        var focus=Vector3.Lerp(new Vector3(.42f,.98f,1),new Vector3(.54f,1.44f,.6f),push);
+        var camera=Vector3.Lerp(new Vector3(2.52f,1.54f,2.19f),new Vector3(.92f,1.68f,1.96f),push);
+        float dip=Ease(.09f,.35f,t)*(1-Ease(.6f,.93f,t));
+        var focus=Vector3.Lerp(new Vector3(.32f,1.04f-.55f*dip,1),new Vector3(.48f,1.44f,.6f),push);
         eye.position=stage.TransformPoint(camera);
         eye.LookAt(stage.TransformPoint(focus));
         float flash=t<Contact ? 0 : Mathf.Exp(-7*(t-Contact));
-        fill.transform.position=stage.TransformPoint(.42f,1.68f,1.72f);
+        fill.transform.position=stage.TransformPoint(Vector3.Lerp(new Vector3(1.84f,1.65f,1.89f),new Vector3(.42f,1.68f,1.72f),push));
         fill.color=Color.Lerp(new Color(.68f,.81f,1),new Color(1,.43f,.14f),Ease(1.32f,Contact,t));
-        fill.intensity=1.9f+8*flash;
+        fill.intensity=1.9f+2.5f*dip+8*flash;
     }
 
     public void Dispose()
