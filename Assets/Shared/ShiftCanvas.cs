@@ -287,7 +287,8 @@ public sealed partial class ShiftCanvas
 
     public void AddGhostCaption(string ko,string en)
     {
-        ghostLines.Add((ko,en,Time.unscaledTime+2.5f));
+        ghostCaption.transform.SetAsLastSibling();
+        ghostLines.Add((ko,en,Time.time+2.5f));
         DrawGhostCaptions();
     }
 
@@ -300,7 +301,7 @@ public sealed partial class ShiftCanvas
 
     public void UpdateTimedFeedback()
     {
-        if(ghostLines.Count>0 && ghostLines.RemoveAll(l=>l.until<=Time.unscaledTime)>0) DrawGhostCaptions();
+        if(ghostLines.Count>0 && ghostLines.RemoveAll(l=>l.until<=Time.time)>0) DrawGhostCaptions();
         if(escortReply.gameObject.activeSelf && Time.unscaledTime>=replyUntil)
             escortReply.gameObject.SetActive(false);
         UpdateCoinReward();

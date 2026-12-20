@@ -268,10 +268,10 @@ namespace Mirim.World
             if (!locked) text = "클릭하여 계속";
             else if (selecting) text = $"{lift+101}동  {floor+1}층     [1 – 6]  층 선택     [Esc]  취소";
             else if (journalTarget) text = "[E]  전직자의 일지 읽기";
-            else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
-            else if (seatPrompt && feeds) { feeds.Draw(false); return; }
             else if (inspectKey) text = "[E] 차 키 확인";
             else if (greeting) text = "[E] 주민과 대화";
+            else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
+            else if (seatPrompt && feeds) { feeds.Draw(false); return; }
             else if (station.HasValue)
                 text = station.Value switch
                 {

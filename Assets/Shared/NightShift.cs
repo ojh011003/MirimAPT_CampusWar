@@ -363,7 +363,7 @@ public sealed partial class NightShift : MonoBehaviour
 
     internal void BeginScare(Transform actor, Transform mount, System.Func<Animator> reveal)
     {
-        scare = new MachineRoomScare(State,ui,GetComponentInChildren<Camera>(),actor,mount,reveal);
+        scare = new MachineRoomScare(State,ui,GetComponentInChildren<Camera>(),actor,mount,reveal,ShowCaption);
     }
     private void EndScare()
     {
@@ -375,8 +375,8 @@ public sealed partial class NightShift : MonoBehaviour
         if (!InScare || PauseMenu.IsPaused || !scare.Animate()) return;
         EndScare();
         GameSignals.Play(State.Alive ? Cue.Exorcised : Cue.Death, Mission.CarKey);
-        if(State.Alive) StartCoroutine(EndWithCaptions(CaseLine.Banished,CaseLine.Survived));
-        else StartCoroutine(EndWithCaptions(CaseLine.Dead));
+        if(State.Alive) StartCoroutine(EndWithCaptions(CaseLine.Survived));
+        else Finish();
     }
     private void Restart()
     {

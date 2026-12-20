@@ -26,6 +26,8 @@ internal sealed class MachineRoomScare : IDisposable
     readonly InputAction arrows=new("Exorcism",InputActionType.PassThrough);
     Phase phase;
     double started;
+    bool fleeSpoken;
+    readonly Action<CaseLine> caption;
     float Age => (float)(Time.timeAsDouble-started);
     int matched;
     float approach;
@@ -36,8 +38,9 @@ internal sealed class MachineRoomScare : IDisposable
     GuardDodge dodge;
 
     public MachineRoomScare(NightShiftState state,ShiftCanvas ui,Camera camera,Transform actor,
-        Transform mount,Func<Animator> reveal)
+        Transform mount,Func<Animator> reveal,Action<CaseLine> caption)
     {
+        this.caption=caption;
         this.state=state;
         this.ui=ui;
         this.actor=actor;
@@ -77,8 +80,9 @@ internal sealed class MachineRoomScare : IDisposable
 
     public void React()
     {
-        if(phase!=Phase.React || Age>=ReactionTime || state.Charms==0) return;
-        approach=.27f*Age;
+        if(phase!=Phase.React || Age>=ReactionTime) return;
+        if(state.Charms==0) { caption(CaseLine.Empty); return; }
+        approach=.27f*Mathf.Clamp01(Age/ReactionTime);
         for(int i=0;i<directions.Length;i++) directions[i]=UnityEngine.Random.Range(0,4);
         phase=Phase.Sequence;
         started=Time.timeAsDouble;
@@ -95,6 +99,15 @@ internal sealed class MachineRoomScare : IDisposable
             if(paused) sound.Pause(); else sound.UnPause();
         }
         if(paused) return;
+        if(phase==Phase.React || phase==Phase.Sequence)
+        {
+            // The encounter holds the camera facing the ghost: backing away is a retreat attempt.
+            if(!fleeSpoken && keys!=null && keys.sKey.isPressed)
+            {
+                fleeSpoken=true;
+                caption(CaseLine.Flee);
+            }
+        }
         if(phase==Phase.React)
         {
             if(Age>=ReactionTime) Resolve(false);
@@ -122,12 +135,14 @@ internal sealed class MachineRoomScare : IDisposable
         if(monster) monster.Play("Lunge",0,0);
         if(success && state.Apply(ActionId.UseCharm)==ShiftReply.Accepted)
         {
+            caption(CaseLine.Banished);
             phase=Phase.Dodge;
             dodge=new GuardDodge(eye,actor,mount,fill);
         }
         else
         {
             state.EndCarKey(false);
+            caption(CaseLine.Dead);
             phase=Phase.Attack;
         }
     }
@@ -175,7 +190,7 @@ internal sealed class MachineRoomScare : IDisposable
             case Phase.Sequence:
                 float limit=phase==Phase.React ? ReactionTime : SequenceTime;
                 ui.ChallengeTime(limit-t,limit,matched);
-                float advance=phase==Phase.React ? .27f*t : Mathf.Lerp(approach,.6f,t/limit);
+                float advance=phase==Phase.React ? .27f*Mathf.Clamp01(t/ReactionTime) : Mathf.Lerp(approach,.6f,t/limit);
                 mount.position=actor.position+stageOffset+actor.forward*advance;
                 fill.transform.position=mount.position+Vector3.up*1.75f+actor.forward*1.24f;
                 fill.intensity=1.4f+2.6f*Mathf.Exp(-8*t);
@@ -194,7 +209,7 @@ internal sealed class MachineRoomScare : IDisposable
                         2*Mathf.Sin(t*101),1.2f*Mathf.Sin(t*84),-4);
                 }
                 if(t>=.69f) ui.Blackout();
-                return t>=1.13f;
+                return t>=2.5f;
             case Phase.Dodge:
                 dodge.Pose(t);
                 if(t>=GuardDodge.Contact) Impact();
