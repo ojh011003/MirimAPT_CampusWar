@@ -32,7 +32,7 @@ namespace Mirim.World
             opening=new OpeningScene(cast,eye);
             savedLight=flashlight.enabled;
             flashlight.enabled=false;
-            station=null; bin=null; seatPrompt=false;
+            station=null; bin=null; seatPrompt=greeting=false;
             shift.SetOpening(true);
             Place(Booth,Quaternion.identity);
             waypoint=0; gaze=knock=0;
@@ -88,8 +88,8 @@ namespace Mirim.World
             if(beat==Beat.Walk || beat==Beat.Search)
             {
                 if(keys.fKey.wasPressedThisFrame) flashlight.enabled=!flashlight.enabled;
-                bool underground=p.y < -3.25f && (p.z > -16 || p.x < 10.9f || p.x>14.7f);
-                if(underground && beat==Beat.Walk && (p.z> -14.7f || p.x<10.9f || p.x>14.7f)) { Next(Beat.Search);knock=4; }
+                bool underground=p.y < -3.25f && (p.z> -14.7f || p.x<10.9f || p.x>14.7f);
+                if(underground && beat==Beat.Walk) { Next(Beat.Search);knock=4; }
                 if(beat==Beat.Search && p.y> -2.7f) { waypoint=0;Next(Beat.Walk); }
                 if(beat==Beat.Walk)
                 {
@@ -140,7 +140,7 @@ namespace Mirim.World
                 var end=eye.position+eye.forward*.265f-eye.up*.076f;
                 o.face.position=Vector3.Lerp(launch,end,t*t);
                 o.fill.transform.position=eye.position;
-                o.fill.intensity=t*1.45f;
+                o.fill.intensity=t*.29f;
                 if(elapsed>.51f) {o.Sound(2,eye.position);Next(Beat.Blackout);}
                 return true;
             }

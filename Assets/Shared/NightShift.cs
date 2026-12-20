@@ -34,11 +34,19 @@ public sealed class NightShift : MonoBehaviour
         if (dailyLine!=null) Show(Page.Daily);
     }
 
-    private bool inOpening;
+    private bool inOpening, resumeEscort, resumeRoutine;
     public bool CanOpen => page == Page.Field && deadline < 0 && !restarting && transitionFrame != Time.frameCount;
     public void SetOpening(bool value)
     {
+        if (value == inOpening) return;
         inOpening = value;
+        if (value)
+        {
+            resumeEscort = escort && escort.enabled;
+            resumeRoutine = Grandmother && Grandmother.enabled;
+        }
+        if (resumeEscort && escort) escort.enabled = !value;
+        if (resumeRoutine && Grandmother) Grandmother.enabled = !value;
         ui?.ShowHud(!value);
     }
 

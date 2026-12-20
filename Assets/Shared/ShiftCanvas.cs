@@ -19,7 +19,7 @@ public sealed class ShiftCanvas
     readonly Color paper = new Color(.91f,.94f,.87f);
     readonly Color accent = new Color(.76f,.86f,.57f);
     readonly Color ink = new Color(.07f,.11f,.10f,.97f);
-    public void ShowHud(bool visible) => root.gameObject.SetActive(visible);
+    public void ShowHud(bool visible) { if(root) root.gameObject.SetActive(visible); }
     public bool Modal => overlay.activeSelf;
 
     public ShiftCanvas(Transform parent, Action<int> select, Action next, Action openChoice)

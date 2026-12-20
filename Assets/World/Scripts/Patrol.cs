@@ -210,6 +210,7 @@ namespace Mirim.World
             if (opening != null) return;
             focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
             bin = hit.collider ? hit.collider.GetComponentInParent<RecyclingBin>() : null;
+            greeting = shift.CanGreet(eye);
             station = bin ? null : stations.Identify(hit, focus, shift.State.Stage);
             seatPrompt = !station.HasValue && feeds && feeds.isActiveAndEnabled && feeds.CanSit(eye);
             LocateLift();

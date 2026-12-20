@@ -49,11 +49,11 @@ namespace Mirim.World
             visitor=Instantiate(cast.resident,root.transform);
             animator=visitor.GetComponentInChildren<Animator>();
             Visit(0);
-            torch=Group(root.transform,"Flashlight",new(-6.47f,.897f,-22.28f));
+            torch=Group(root.transform,"Flashlight",new(-6.05f,.847f,-22.34f));
             Part(torch,"Grip",Vector3.zero,new(.055f,.096f,.055f),Ink,false,PrimitiveType.Cylinder).localEulerAngles=new(90,0,0);
             Part(torch,"Bezel",new(0,0,.1f),new(.083f,.036f,.083f),Amber,false,PrimitiveType.Cylinder).localEulerAngles=new(90,0,0);
             Part(torch,"Lens",new(0,0,.14f),new(.066f,.006f,.066f),Color.white,false,PrimitiveType.Cylinder).localEulerAngles=new(90,0,0);
-            book=Group(root.transform,"Log",new(-6.45f,.86f,-22.31f)).gameObject;
+            book=Group(root.transform,"Log",new(-6.08f,.833f,-22.33f)).gameObject;
             Part(book.transform,"Binding",Vector3.zero,new(.33f,.035f,.23f),Ink);
             foreach(int s in new[]{-1,1}) {
                 Part(book.transform,"Page",new(.08f*s,.021f,0),new(.151f,.012f,.22f),new(.81f,.73f,.57f));
@@ -75,15 +75,15 @@ namespace Mirim.World
                 foreach(int a in new[]{-1,1})
                 {
                     Part(car,"Lamp",new(.64f*s,.81f,2.14f*a),new(.45f,.17f,.035f),a<0?Color.white:Color.red);
-                    Part(car,"Pillar",new(.82f*s,1.27f,1.31f*a),new(.075f,.72f,.085f),Paint).localEulerAngles=new(-16*a,0,0);
+                    Part(car,"Pillar",new(.84f*s,1.27f,1.05f*a),new(.075f,.72f,.085f),Paint).localEulerAngles=new(-16*a,0,0);
                     Part(car,"Tire",new(.864f*s,.345f,1.38f*a),new(.69f,.12f,.69f),Ink,false,PrimitiveType.Cylinder).localEulerAngles=new(0,0,90);
                     Part(car,"Hub",new(.99f*s,.345f,1.38f*a),new(.41f,.012f,.41f),Steel,false,PrimitiveType.Cylinder).localEulerAngles=new(0,0,90);
                 }
             }
-            Part(car,"Coat",new(.42f,1.085f,-.31f),new(.49f,.48f,.29f),new(.13f,.11f,.14f),false,PrimitiveType.Sphere);
-            Part(car,"Collar",new(.42f,1.26f,-.31f),new(.115f,.18f,.11f),Steel);
+            Part(car,"Coat",new(.32f,1.085f,-.37f),new(.49f,.48f,.29f),new(.13f,.11f,.14f),false,PrimitiveType.Sphere);
+            Part(car,"Collar",new(.32f,1.26f,-.37f),new(.115f,.18f,.11f),Steel);
             face=Instantiate(cast.face,car).transform;
-            face.localPosition=new(.42f,1.29f,-.31f);
+            face.localPosition=new(.32f,1.29f,-.37f);
             face.localRotation=Quaternion.Euler(6,-135,0);
             fill=Group(garage.transform,"Impact",face.position).gameObject.AddComponent<Light>();
             fill.range=.7f;fill.intensity=0;fill.color=new(.72f,.81f,1);
@@ -112,14 +112,14 @@ namespace Mirim.World
         public void OpenBox(){opened=true;lid.localRotation=Quaternion.Euler(0,105,0);}
         public void Restore()
         {
-            garage.SetActive(false);
+            if(garage)garage.SetActive(false);
             foreach(var l in lights)if(l)l.enabled=true;
             foreach(var r in tubes)if(r)r.enabled=true;
             lights.Clear();tubes.Clear();
         }
         public void Dispose()
         {
-            Restore();root.SetActive(false);Destroy(root);
+            Restore();if(root){root.SetActive(false);Destroy(root);}
             foreach(var clip in sounds)Destroy(clip);
         }
         public void Sound(int i,Vector3 p)
