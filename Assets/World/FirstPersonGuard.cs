@@ -28,6 +28,7 @@ namespace MirimAPT.World
         private void Awake()
         {
             body = GetComponent<CharacterController>();
+            if (!TryGetComponent<GuardAppearance>(out _)) gameObject.AddComponent<GuardAppearance>();
             if (!TryGetComponent(out shift)) shift=gameObject.AddComponent<NightShift>();
             eye = GetComponentInChildren<Camera>().transform;
             flashlight = new GameObject("Guard flashlight").AddComponent<Light>();

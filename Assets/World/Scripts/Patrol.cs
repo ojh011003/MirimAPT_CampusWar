@@ -46,6 +46,7 @@ namespace Mirim.World
                 }
             }
             motor = GetComponent<CharacterController>();
+            if (!TryGetComponent<GuardAppearance>(out _)) gameObject.AddComponent<GuardAppearance>();
             eye = GetComponentInChildren<Camera>().transform;
             if (!eye.TryGetComponent<PatrolAmbience>(out _))
                 eye.gameObject.AddComponent<PatrolAmbience>();
