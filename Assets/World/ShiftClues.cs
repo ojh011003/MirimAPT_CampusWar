@@ -10,8 +10,8 @@ public sealed class ShiftClues : MonoBehaviour
     Transform resident, eye, objects;
     ShiftEscort escort;
     Collider key;
-    Mesh keyMesh;
-    Material keyMaterial;
+    MeshRenderer keyRenderer;
+    MaterialPropertyBlock keyHighlight;
     bool keyFocused;
     CharacterController normalBody,ghostBody;
     Bounds dimArea, matArea;
@@ -26,7 +26,7 @@ public sealed class ShiftClues : MonoBehaviour
     float distance, gaze;
     bool lastDim, lastMat, zoneKnown, locked, searching, seen;
 
-    public void Initialize(DummyDemoLayout layout, Transform normal, Transform ghost)
+    public void Initialize(DummyDemoLayout layout, Transform normal, Transform ghost, GameObject keyPrefab)
     {
         resident = normal;
         escort = GetComponent<ShiftEscort>();
@@ -43,20 +43,20 @@ public sealed class ShiftClues : MonoBehaviour
             dimArea = root.Find("Corridor/DimZone").GetComponent<BoxCollider>().bounds;
             matArea = root.Find("Corridor/RubberMat").GetComponent<BoxCollider>().bounds;
             var oldKey = root.Find("Parking/CarKey");
-            keyPosition = oldKey.position;
+            keyPosition = oldKey.position - Vector3.up*.035f;
             oldKey.gameObject.SetActive(false);
         }
         else
         {
             // Near the exposed sill of the sedan at (6.70, -3.80, -12.40).
-            keyPosition = new Vector3(7.60f,-3.75f,-12.40f);
+            keyPosition = new Vector3(7.60f,-3.80f,-12.40f);
             matArea = new Bounds(new Vector3(-6.5f,.75f,-15.8f),new Vector3(2.2f,2,1.8f));
             dimArea = new Bounds(new Vector3(-6.5f,.75f,-14.2f),new Vector3(2.6f,2,2.8f));
             var rubber = Cube("Rubber mat",new Vector3(-6.5f,.015f,-15.8f),new Vector3(2.2f,.024f,1.8f),new Color(.14f,.15f,.16f));
             rubber.GetComponent<Collider>().enabled = false;
         }
-        key = CreateKey(keyPosition);
-        key.gameObject.SetActive(false);
+        if (keyPrefab) CreateKey(keyPrefab,keyPosition);
+        else Debug.LogError("Missing car key in ShiftEscortModels",this);
         cast = resident.GetComponentsInChildren<Renderer>(true);
         originalCasting = new ShadowCastingMode[cast.Length];
         for (int i=0;i<cast.Length;i++) originalCasting[i] = cast[i].shadowCastingMode;
@@ -75,49 +75,33 @@ public sealed class ShiftClues : MonoBehaviour
         latch=Synthesize("Door latch",.21f,190,.5f);
     }
 
-    Collider CreateKey(Vector3 position)
+    void CreateKey(GameObject prefab, Vector3 floor)
     {
-        var gem = new GameObject("Car key",typeof(MeshFilter),typeof(MeshRenderer),typeof(MeshCollider));
-        gem.transform.SetParent(objects,false);
-        gem.transform.position=position;
-        // Each face has its own vertices so its edge distances interpolate independently.
-        var rim=new[] {Vector3.forward*.09f,Vector3.right*.09f,Vector3.back*.09f,Vector3.left*.09f};
-        var vertices=new Vector3[24];
-        var edges=new Color[24];
-        var triangles=new int[24];
-        for(int side=0;side<4;side++)
-        {
-            int first=side*6;
-            var a=rim[side];
-            var b=rim[(side+1)%4];
-            vertices[first]=Vector3.up*.075f;
-            vertices[first+1]=a;
-            vertices[first+2]=b;
-            vertices[first+3]=Vector3.down*.032f;
-            vertices[first+4]=b;
-            vertices[first+5]=a;
-        }
-        for(int i=0;i<vertices.Length;i++)
-        {
-            triangles[i]=i;
-            edges[i]=(i%3) switch {0=>Color.red,1=>Color.green,_=>Color.blue};
-        }
-        keyMesh=new Mesh {name="Diamond key",vertices=vertices,triangles=triangles,colors=edges};
-        keyMesh.RecalculateNormals();
-        gem.GetComponent<MeshFilter>().sharedMesh=keyMesh;
-        keyMaterial=new Material(Resources.Load<Shader>("CarKeyGlow"));
-        gem.GetComponent<MeshRenderer>().sharedMaterial=keyMaterial;
-        var collider=gem.GetComponent<MeshCollider>();
-        collider.sharedMesh=keyMesh;
-        collider.convex=true;
-        return collider;
+        var anchor = new GameObject("Car key").transform;
+        anchor.SetParent(objects,false);
+        anchor.position = floor;
+        // Preserve the FBX rotation and align the off-centre remote pivot to the floor.
+        var model = Instantiate(prefab,anchor,false);
+        keyRenderer = model.GetComponentInChildren<MeshRenderer>();
+        var bounds = keyRenderer.bounds;
+        model.transform.position += floor - new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
+        anchor.rotation = Quaternion.Euler(0,65,0);
+
+        // Keep the thin blade and the gap in the ring easy to aim at.
+        var target = anchor.gameObject.AddComponent<BoxCollider>();
+        target.size = new Vector3(bounds.size.x,.045f,.10f);
+        target.center = Vector3.up*(target.size.y*.5f);
+        key = target;
+        keyHighlight = new MaterialPropertyBlock();
+        keyHighlight.SetColor("_EmissionColor",new Color(1.65f,1.25f,.58f));
+        anchor.gameObject.SetActive(false);
     }
 
     void FocusKey(bool focused)
     {
         if(keyFocused==focused) return;
         keyFocused=focused;
-        keyMaterial.SetFloat("_Focused",focused?1f:0f);
+        if(keyRenderer) keyRenderer.SetPropertyBlock(focused ? keyHighlight : null);
     }
 
     GameObject Cube(string label,Vector3 position,Vector3 size,Color color)
@@ -198,8 +182,6 @@ public sealed class ShiftClues : MonoBehaviour
     void OnDestroy()
     {
         if(objects) Destroy(objects.gameObject);
-        Destroy(keyMesh);
-        Destroy(keyMaterial);
         if(feet) Destroy(feet);
         Destroy(shadowSprite);
         Destroy(shadowTexture);

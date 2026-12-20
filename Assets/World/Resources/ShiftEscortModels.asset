@@ -16,3 +16,4 @@ MonoBehaviour:
   disguised: {fileID: 5827813570421633331, guid: 42e79d68550974b42b42b8e74f48179c, type: 3}
   revealed: {fileID: 5364915801638560313, guid: 007601d3b04667a4593dd38adc86ba6c, type: 3}
   guard: {fileID: 5668821602910401987, guid: 73aa100f377ec6e4ea108131c9bb2f2d, type: 3}
+  carKey: {fileID: 3114989101028919010, guid: 7c4fb18ae5928fe4d9c187c3e787eee1, type: 3}

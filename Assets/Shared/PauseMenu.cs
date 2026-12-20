@@ -10,7 +10,7 @@ public sealed class PauseMenu : MonoBehaviour
     bool paused;
     Font koreanFont;
     GUIStyle lettering;
-    Texture2D shade;
+    Texture2D shade, titleArt;
     float scale;
 
     public static bool IsPaused => active && active.paused;
@@ -56,7 +56,17 @@ public sealed class PauseMenu : MonoBehaviour
         scale = Mathf.Min(Screen.height / 900f, Screen.width / 820f);
         if (blurredFrame) GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), blurredFrame, ScaleMode.StretchToFill, false);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), shade);
-        Text(Area(-400, 190, 800, 100), "일시정지", 58, Paper);
+        if (titleArt)
+        {
+            var logo = Area(-343, 75, 686, 232);
+            GUI.color = new Color(0, 0, 0, .85f);
+            GUI.DrawTexture(logo, titleArt, ScaleMode.ScaleToFit);
+            GUI.color = Color.white;
+            logo.y -= 4 * scale;
+            GUI.DrawTexture(logo, titleArt, ScaleMode.ScaleToFit);
+        }
+        else Text(Area(-400, 155, 800, 100), "미림아파트 야간일지", 66, Paper);
+        Text(Area(-300, 300, 600, 58), "일시정지", 30, Paper);
         if (MenuButton(390, "계속하기")) SetPaused(false);
         if (TryGetComponent<NightShift>(out var shift) && shift.CanEndFromPause && MenuButton(568, "업무 중단"))
         {
@@ -76,6 +86,7 @@ public sealed class PauseMenu : MonoBehaviour
 
     void InitStyles()
     {
+        titleArt = Resources.Load<Texture2D>("MirimNightTitle");
         koreanFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 64);
         lettering = new GUIStyle { font = koreanFont, alignment = TextAnchor.MiddleCenter };
         shade = new Texture2D(128, 72, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };

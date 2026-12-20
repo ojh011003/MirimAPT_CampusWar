@@ -217,7 +217,7 @@ public sealed class ShiftEscort : MonoBehaviour
         Grandmother.Initialize(Resources.Load<ResidentRoutineSettings>(layout ? "GrandmotherDummy" : "GrandmotherV4"),
             transform,route[0],layout ? layout.transform.rotation : Quaternion.identity);
         clues = gameObject.AddComponent<ShiftClues>();
-        clues.Initialize(layout,Grandmother.transform,secondResident);
+        clues.Initialize(layout,Grandmother.transform,secondResident,models ? models.carKey : null);
     }
 
     void SetVisual(bool revealed)
@@ -300,9 +300,8 @@ public sealed class ShiftEscort : MonoBehaviour
                 if (motion == Motion.Entering) { revealPending = true; break; }
                 if (motion != Motion.Inside) break;
                 motion = Motion.Revealed;
-                SetVisual(true);
-                clues.HideGhostShadows(actor);
-                GameSignals.Send(ActionId.Revealed);
+                Face(transform.position,360);
+                GetComponent<NightShift>().BeginScare(actor,mount,RevealMonster);
                 break;
             case Cue.Exorcised:
             case Cue.Dismiss:
@@ -314,6 +313,13 @@ public sealed class ShiftEscort : MonoBehaviour
                 actor.gameObject.SetActive(false);
                 break;
         }
+    }
+
+    Animator RevealMonster()
+    {
+        SetVisual(true);
+        clues.HideGhostShadows(actor);
+        return animator;
     }
 
     bool NearPlayer(float radius)
@@ -333,11 +339,12 @@ public sealed class ShiftEscort : MonoBehaviour
             enteredRoom = true;
             GameSignals.Send(ActionId.EnterMachineRoom);
         }
-        if (motion == Motion.Inside && revealPending)
+        if (motion == Motion.Inside && revealPending && PlayerInside && !locked)
         {
             revealPending = false;
             OnCue(Cue.Reveal,Mission.CarKey);
         }
+        if (motion == Motion.Revealed) return;
         bool escorting = motion == Motion.Guiding || motion == Motion.Entering;
         bool moving = escorting || motion == Motion.ApproachingOffice;
         if (escorting && !locked)

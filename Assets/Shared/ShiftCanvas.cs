@@ -5,7 +5,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // Runtime uGUI built from the bundled font, plain Images and Text.
-public sealed class ShiftCanvas
+public sealed partial class ShiftCanvas
 {
     readonly Transform root;
     readonly Font bundled;
@@ -61,7 +61,7 @@ public sealed class ShiftCanvas
         raw.texture=image;raw.raycastTarget=false;
         t.localEulerAngles=new Vector3(0,0,angle);
     }
-    readonly Text objective, totals, feedback, clock, title, speech;
+    readonly Text objective, totals, feedback, title, speech;
     readonly Text coinReward;
     readonly Text escortReply;
     readonly Text ghostCaption;
@@ -134,9 +134,6 @@ public sealed class ShiftCanvas
         objective=Label(hud,"Objective",21,paper,29,-58,384,35);
         totals=Label(hud,"Totals",15,paper,30,-93,390,24);
         feedback=Label(hud,"Notice",15,accent,30,-117,410,22);
-        clock = Label(root,"Response time",30,accent,0,0,170,50);
-        Place(clock.rectTransform,1,1,-20,-18,170,50,1,1);
-        clock.alignment = TextAnchor.MiddleRight;
         fieldChoice = MakeButton(hud,"Field choice",out var fieldText);
         Place((RectTransform)fieldChoice.transform,0,0,30,-32,140,32,0,0);
         Write(fieldText,"민원 선택","Case options");
@@ -318,7 +315,6 @@ public sealed class ShiftCanvas
         coinReward.color=color;
         if(age>=1.8f) coinReward.gameObject.SetActive(false);
     }
-    public void Timer(string value) => clock.text=value;
     public void FieldChoice(bool visible) => fieldChoice.gameObject.SetActive(visible);
     public void SetOptionAvailable(int index, bool available) => options[index].interactable=available;
     public void PositionPage(bool dialogue)

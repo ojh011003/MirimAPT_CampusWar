@@ -166,7 +166,7 @@ namespace Mirim.World
                 else PauseMenu.Toggle();
                 return;
             }
-            if (PauseMenu.IsPaused) return;
+            if (PauseMenu.IsPaused || shift.InScare) return;
             if (keys == null || uiLocked || lockChangedFrame == Time.frameCount) return;
             if (feeds && feeds.Watching)
             {
@@ -253,7 +253,7 @@ namespace Mirim.World
         {
             float x = Screen.width*.5f, y = Screen.height*.5f;
             if (readingJournal) { DrawJournal(); return; }
-            if (uiLocked) return;
+            if (uiLocked || shift.InScare) return;
             if (opening != null) { DrawOpening(); return; }
             if (feeds && feeds.Watching) { feeds.Draw(true); return; }
             bool locked = !released;
@@ -271,7 +271,7 @@ namespace Mirim.World
             else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
             else if (seatPrompt && feeds) { feeds.Draw(false); return; }
             else if (inspectKey) text = "[E] 차 키 확인";
-            else if (greeting) text = shift.Revealed ? "[E] 부적 사용" : "[E] 주민과 대화";
+            else if (greeting) text = "[E] 주민과 대화";
             else if (station.HasValue)
                 text = station.Value switch
                 {

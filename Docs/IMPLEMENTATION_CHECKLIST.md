@@ -31,13 +31,13 @@
 | 항목 | 상태 | 담당 | 실제 검증 및 미완료 사유 / 추가 작업 |
 |---|---|---|---|
 | 아파트 외부 | [~] | B | V4 메시·Exterior01 자산 및 STATE의 렌더 기록 존재. 현 빌드 시작 씬과 통합되지 않음; 현재 실행 설정에서 검증 필요. |
-| 경비실 | [?] | A/B | V4 및 Patrol 자산·배치 기록 존재. 활성 시작 씬에 없음. |
+| 경비실 | [x] | A/B | Assets/Scenes/MirimV4.unity, Assets/World/GuardFinish01. MainMenuPreview URP Play에서 경비실 외관·내부 31개 렌더러, 추가 충돌체 0, CCTV 6개 출력과 의자 CanSit 확인. ArtSource/GuardFinish01/After1.png. Desk02 소품 교체 후 ArtSource/Desk02/Validate.cs로 Shop·Intercom 판정 확인. 부적 구매와 실제 키 조작은 별도 검증. |
 | 아파트 복도 | [?] | A/B | V4/Interior 자산 존재. 실제 플레이 이동 경로로 미검증. |
 | 놀이터 | [?] | B | 외부 시설·충돌 기록 일부 있음. 활성 씬에서 시야·충돌 미검증. |
 | 지하 주차장 | [?] | A/B | V4와 Garage 모델 및 차 키 민원 코드 존재. 시작부터 정상 도착·복귀 검증 필요. |
 | 기계실 | [?] | A/B | 공간·문·상태 코드/에셋 존재. 현재 빌드 씬에서 진입·연출 미검증. |
-| 차량 및 차 키 배치 | [?] | A/B | 차량 프리팹과 V4 맵 기록 존재. 키 가시성·탐색 플레이 미검증. |
-| 택배 상자 배치 | [?] | A/B | `V4ShiftStations`가 Parcel 콜라이더 생성. 빌드 씬에서 배치·상호작용 미검증. |
+| 차량 및 차 키 배치 | [?] | A/B | 차량 프리팹과 V4 맵 기록 존재. 키 가시성·탐색 플레이 미검증. Assets/World/CarKey01/MirimCarKey.prefab 독립 제작, 미리보기에서 재질 10개 확인. 요청대로 씬 미배치. |
+| 택배 상자 배치 | [x] | A/B | Assets/World/Desk02/Resources/DeskParcel.prefab, Assets/World/Scripts/V4ShiftStations.cs. MainMenuPreview MirimV4 Play에서 책상 상자 렌더 및 조준 시 PickupParcel 판정 확인. 배달 민원 완주와 빌드는 미검증. |
 | 조명 및 야간 환경 | [?] | A/B | `PatrolWeather`, `Monsoon`, 조명 자산 존재. STATE는 통합 플레이 검증 중단을 기록. 현재 시작 씬 렌더 미검증. |
 | NPC 스폰 위치 | [?] | A | `ShiftEscort`, 리소스 설정 존재. 런타임 씬 배치 미검증. |
 | NPC 이동 경로 | [?] | A | waypoint 이동 코드와 STATE의 사본 Play Mode 기록 있음. 현재 활성 시작 씬에서 미검증. |
@@ -241,12 +241,12 @@
 | 분류 | 항목 수 |
 |---|---:|
 | 필수 기능 전체 | 123 |
-| 완료 `[x]` | 9 |
+| 완료 `[x]` | 11 |
 | 부분 완료 `[~]` | 7 |
 | 미구현 `[ ]` | 11 |
-| 검증 필요 `[?]` | 96 |
+| 검증 필요 `[?]` | 94 |
 | 후순위 `[-]` | 9 |
-| 필수 기능 구현률 | 7.32% (9 ÷ 123) |
+| 필수 기능 구현률 | 8.94% (11 ÷ 123) |
 
 ### 우선순위 TOP 5
 

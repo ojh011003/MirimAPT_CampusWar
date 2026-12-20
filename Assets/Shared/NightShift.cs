@@ -13,13 +13,13 @@ public sealed partial class NightShift : MonoBehaviour
     private Page page;
     private int line;
     private int transitionFrame = -1;
-    private double deadline = -1;
+    private MachineRoomScare scare;
+    public bool InScare => scare != null;
     private float noticeUntil;
     private bool restarting;
     private bool continued;
     private ShiftEscort escort;
     public ResidentRoutine Grandmother => escort ? escort.Grandmother : null;
-    public bool Revealed => deadline>=0;
     public bool CanInspectKey => page==Page.Field && caseWalking && !continued && escort && escort.CanInspectKey;
     public void InspectKey() { if(CanInspectKey) escort.InspectKey(); }
     bool InCase => State.Stage==ShiftStage.FindCarKey;
@@ -73,7 +73,7 @@ public sealed partial class NightShift : MonoBehaviour
     };
     private bool IsDialogue => page==Page.Intercom || page==Page.Daily || page==Page.Resident || page==Page.Script || page==Page.WaitCall || page==Page.ParcelRequest || page==Page.ParcelThanks || page==Page.GuideTalk;
 
-    public bool CanGreet(Transform eye) => page==Page.Field && !inOpening && State.Stage!=ShiftStage.Result && escort &&
+    public bool CanGreet(Transform eye) => page==Page.Field && !inOpening && !InScare && State.Stage!=ShiftStage.Result && escort &&
         (InCase ? escort.AimingAtMan(eye) : (CanCallMan(eye) || (ExpectingVisitor && escort.AimingAtReception(eye)) || escort.AimingAtGuide(eye) || escort.AimingAtGrandmother(eye)));
 
     public void Greet(Transform eye)
@@ -95,8 +95,7 @@ public sealed partial class NightShift : MonoBehaviour
         }
         if(InCase)
         {
-            if(Revealed) Handle(ActionId.UseCharm);
-            else if(!caseWalking) BeginRequest();
+            if(!caseWalking) BeginRequest();
             else TalkOnRoute();
             return;
         }
@@ -106,7 +105,7 @@ public sealed partial class NightShift : MonoBehaviour
     }
 
     private bool inOpening, resumeEscort, resumeRoutine;
-    public bool CanOpen => page == Page.Field && deadline < 0 && !restarting && transitionFrame != Time.frameCount;
+    public bool CanOpen => page == Page.Field && !InScare && !restarting && transitionFrame != Time.frameCount;
     public void SetOpening(bool value)
     {
         if (value == inOpening) return;
@@ -148,6 +147,7 @@ public sealed partial class NightShift : MonoBehaviour
     {
         GameSignals.OnAction-=Handle;
         if (active!=this) return;
+        EndScare();
         if (bell) bell.Stop();
         if (page!=Page.Field) GameSignals.LockInput(false);
         if(ui!=null) ui.Close();
@@ -173,7 +173,12 @@ public sealed partial class NightShift : MonoBehaviour
     {
         if(action==ActionId.AtMachineDoor) return;
         if(inOpening || ui==null || page!=Page.Field || State.Stage==ShiftStage.Result) return;
-        if(Expired()) return;
+        if(InScare)
+        {
+            if(action==ActionId.Revealed) ShowCaption(CaseLine.Reveal);
+            if(action==ActionId.UseCharm && !PauseMenu.IsPaused) scare.React();
+            return;
+        }
         if(action==ActionId.KeySeen)
         {
             if(State.Apply(action)==ShiftReply.Accepted) ShowCaption(CaseLine.Key);
@@ -195,16 +200,8 @@ public sealed partial class NightShift : MonoBehaviour
             ShowParcelRequest();
             return;
         }
-        if(action==ActionId.EnterMachineRoom && continued && escort.PlayerInside && State.Stage==ShiftStage.FindCarKey && deadline<0)
+        if(action==ActionId.EnterMachineRoom && continued && escort.PlayerInside && State.Stage==ShiftStage.FindCarKey)
         {
-            RefreshHud();
-            return;
-        }
-        if(action==ActionId.Revealed && State.Stage==ShiftStage.FindCarKey && deadline<0)
-        {
-            deadline=Time.unscaledTimeAsDouble+8;
-            retreatOrigin=transform.position;
-            ShowCaption(CaseLine.Reveal);
             RefreshHud();
             return;
         }
@@ -255,10 +252,7 @@ public sealed partial class NightShift : MonoBehaviour
         }
         else if(State.Stage==ShiftStage.Result)
         {
-            bool revealed=Revealed;
-            ClearTimer();
-            if(revealed) StartCoroutine(EndWithCaptions(CaseLine.Banished,CaseLine.Survived));
-            else StartCoroutine(EndWithCaptions(CaseLine.Early));
+            StartCoroutine(EndWithCaptions(CaseLine.Early));
         }
         else Show(Page.Field);
     }
@@ -276,7 +270,7 @@ public sealed partial class NightShift : MonoBehaviour
     }
     private void OpenChoice()
     {
-        if(page==Page.Field && !continued && escort.PlayerAtDoor && State.Stage==ShiftStage.FindCarKey && deadline<0)
+        if(page==Page.Field && !continued && escort.PlayerAtDoor && State.Stage==ShiftStage.FindCarKey && !InScare)
             Speak(OpenDoorChoice,CaseLine.Door);
     }
     private void Advance()
@@ -353,25 +347,36 @@ public sealed partial class NightShift : MonoBehaviour
         }
     }
 
-    public bool CanEndFromPause => page == Page.Field && !inOpening && !Revealed && State.Stage == ShiftStage.FindCarKey;
+    public bool CanEndFromPause => page == Page.Field && !inOpening && !InScare && State.Stage == ShiftStage.FindCarKey;
     public void EndShift()
     {
-        if (inOpening || Revealed || !State.EndCarKey(true)) return;
+        if (inOpening || InScare || !State.EndCarKey(true)) return;
         GameSignals.Play(Cue.Stop, Mission.CarKey);
         StartCoroutine(EndWithCaptions(CaseLine.Stop));
     }
 
     private void Finish()
     {
-        deadline=-1;
-        ui.Timer("");
+        EndScare();
         Show(Page.Result);
     }
-    private bool Expired()
+
+    internal void BeginScare(Transform actor, Transform mount, System.Func<Animator> reveal)
     {
-        if(deadline<0 || Time.unscaledTimeAsDouble<deadline) return false;
-        if(State.EndCarKey(false)) { ClearTimer(); GameSignals.Play(Cue.Death,Mission.CarKey); StartCoroutine(EndWithCaptions(CaseLine.Dead)); }
-        return true;
+        scare = new MachineRoomScare(State,ui,GetComponentInChildren<Camera>(),actor,mount,reveal);
+    }
+    private void EndScare()
+    {
+        scare?.Dispose();
+        scare=null;
+    }
+    private void LateUpdate()
+    {
+        if (!InScare || PauseMenu.IsPaused || !scare.Animate()) return;
+        EndScare();
+        GameSignals.Play(State.Alive ? Cue.Exorcised : Cue.Death, Mission.CarKey);
+        if(State.Alive) StartCoroutine(EndWithCaptions(CaseLine.Banished,CaseLine.Survived));
+        else StartCoroutine(EndWithCaptions(CaseLine.Dead));
     }
     private void Restart()
     {
@@ -390,9 +395,14 @@ public sealed partial class NightShift : MonoBehaviour
 
     private void Update()
     {
-        if(inOpening || ui==null || Expired()) return;
-        if (ExpectingVisitor && escort.AtReception && bell && !bell.isPlaying) bell.Play();
+        if(inOpening || ui==null) return;
         ui.UpdateTimedFeedback();
+        if(InScare)
+        {
+            scare.ReadInput(Keyboard.current);
+            return;
+        }
+        if (ExpectingVisitor && escort.AtReception && bell && !bell.isPlaying) bell.Play();
         UpdateCase();
         if(page==Page.Field && State.Stage==ShiftStage.CollectParcel && !requestedParcel && escort.Grandmother.AtReception)
             ShowParcelRequest();
@@ -410,10 +420,8 @@ public sealed partial class NightShift : MonoBehaviour
             heardWaiting=true;
             Show(Page.WaitCall);
         }
-        if(deadline>=0)
-            ui.Timer(Mathf.Max(0,(float)(deadline-Time.unscaledTimeAsDouble)).ToString("0.0")+" s");
         if(noticeUntil>0 && Time.unscaledTime>=noticeUntil) { ui.Notice("",""); noticeUntil=0; }
-        ui.FieldChoice(page==Page.Field && !continued && escort.PlayerAtDoor && deadline<0 && Cursor.visible);
+        ui.FieldChoice(page==Page.Field && !continued && escort.PlayerAtDoor && Cursor.visible);
         if(page==Page.Field || Time.frameCount==transitionFrame) return;
         var keys=Keyboard.current;
         if(keys==null) return;
@@ -445,7 +453,6 @@ public sealed partial class NightShift : MonoBehaviour
             ShiftStage.AwaitResidentIntercom => ("인터폰으로 아저씨의 전화를 받거나 [0]으로 호출하세요.","Answer the man's intercom call or press [0] to call him."),
             ShiftStage.CheckResidentDoor when awaitingResident => ("경비실 앞으로 오는 아저씨를 만나세요.","Meet the man outside the guard office."),
             ShiftStage.CheckResidentDoor => ("아저씨와 함께 분리수거장 문을 확인하세요.","Check the recycling door with the man."),
-            ShiftStage.FindCarKey when Revealed => ("부적 사용 [R] 또는 귀신을 보고 [E]","Banish with [R] or face the ghost and press [E]."),
             ShiftStage.FindCarKey when !caseWalking => ("아저씨를 보고 [E] 차 키 민원 접수","Face the man and press [E] to hear his request."),
             ShiftStage.FindCarKey when continued => ("기계실 안에서 아저씨에게 말을 거세요. [E]","Talk to the man inside the machine room. [E]"),
             ShiftStage.FindCarKey when !headingToDoor && !parkingPrompt => ("아저씨를 따라 주차장으로 가세요.","Follow the man to his car."),
@@ -525,8 +532,8 @@ public sealed partial class NightShift : MonoBehaviour
             case Page.Result:
                 var (ko,en)=Stats();
                 ui.Page("야간 근무 결과","Night shift report",
-                    (State.Exorcisms>0?"퇴마 성공":State.Alive?"업무 중단":"대응 시간 초과")+"\n"+ko,
-                    (State.Exorcisms>0?"Ghost banished":State.Alive?"Shift ended":"Time expired")+"\n"+en,
+                    (State.Exorcisms>0?"퇴마 성공":State.Alive?"업무 중단":"퇴마 실패")+"\n"+ko,
+                    (State.Exorcisms>0?"Ghost banished":State.Alive?"Shift ended":"Exorcism failed")+"\n"+en,
                     ("다시 시작","Restart"));
                 break;
         }

@@ -7,10 +7,8 @@ public sealed partial class NightShift
     Action afterScript;
     bool caseWalking, headingToDoor;
     bool hallSpoken, basementSpoken, carSpoken, shadowObserved, silenceObserved;
-    bool halfSpoken, fleeSpoken, attemptedRetreat;
     float waitingTime;
     int waitCall, doorPrompt;
-    Vector3 retreatOrigin;
     string choiceKo, choiceEn;
 
     void ShowCaption(CaseLine id)
@@ -89,30 +87,9 @@ public sealed partial class NightShift
         GameSignals.Play(Cue.Reveal,Mission.CarKey);
     }
 
-    void ClearTimer()
-    {
-        deadline=-1;
-        ui.Timer("");
-    }
-
     void UpdateCase()
     {
         if(State.Stage!=ShiftStage.FindCarKey || page!=Page.Field || !caseWalking) return;
-        if(deadline>=0)
-        {
-            attemptedRetreat |= escort.Retreating(retreatOrigin);
-            if(!halfSpoken && deadline-Time.unscaledTimeAsDouble<=4)
-            {
-                halfSpoken=true;
-                ShowCaption(CaseLine.Half);
-            }
-            if(!fleeSpoken && attemptedRetreat)
-            {
-                fleeSpoken=true;
-                ShowCaption(CaseLine.Flee);
-            }
-            return;
-        }
         if(continued) return;
         if(escort.WaitingForPlayer || (escort.ManWalking && escort.GuardStopped)) waitingTime+=Time.deltaTime;
         else waitingTime=0;
