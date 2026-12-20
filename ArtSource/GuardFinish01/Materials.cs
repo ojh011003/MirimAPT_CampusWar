@@ -1,0 +1,10 @@
+using UnityEngine;using UnityEditor;using System.Linq;using Mirim.World;var path="Assets/World/GuardFinish01/";
+Texture2D Map(string name){var f=path+name+".png";var imp=(TextureImporter)AssetImporter.GetAtPath(f);if(name.EndsWith("N"))imp.textureType=TextureImporterType.NormalMap;if(name.EndsWith("M"))imp.sRGBTexture=false;imp.anisoLevel=6;imp.SaveAndReimport();return AssetDatabase.LoadAssetAtPath<Texture2D>(f);}
+void Finish(string key,string src,string hex,float gloss=1,float bump=.77f){
+ var f=path+key+".mat";var mat=AssetDatabase.LoadAssetAtPath<Material>(f);if(!mat){mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(mat,f);}
+ ColorUtility.TryParseHtmlString("#"+hex,out var c);mat.SetColor("_BaseColor",c);
+ if(src=="Enamel"){var source=AssetDatabase.LoadAssetAtPath<Material>("Assets/World/Opening/Resources/Breaker02/Paint.mat");foreach(var s in new[]{"_BaseMap","_BumpMap","_MetallicGlossMap"})mat.SetTexture(s,source.GetTexture(s));}
+ else{mat.SetTexture("_BaseMap",Map(src));if(src!="Notice"){mat.SetTexture("_BumpMap",Map(src+"N"));mat.SetTexture("_MetallicGlossMap",Map(src+"M"));}}
+ if(src!="Notice"){mat.EnableKeyword("_NORMALMAP");mat.EnableKeyword("_METALLICSPECGLOSSMAP");}
+ mat.SetFloat("_Smoothness",gloss);mat.SetFloat("_BumpScale",bump);EditorUtility.SetDirty(mat);}
+Finish("Desk","Desk","FFFFFF");Finish("Walnut","Walnut","F4D8C8");Finish("Drawers","Walnut","FFECE3");Finish("Skirting","Walnut","977E6B");Finish("Tile","Tile","FFF8EA");Finish("Plaster","Plaster","F4F1E7");Finish("Roof","Plaster","A29E96");Finish("Vinyl","Vinyl","D4D0C4");Finish("Seat","Vinyl","80F0DE");Finish("Kraft","Kraft","FFEDD9");Finish("Board","Walnut","D7AD94");Finish("Jade","Enamel","6EAC9F",.83f,.37f);Finish("Frame","Enamel","535D5E",.9f,.4f);Finish("Rail","Enamel","B2BDB6",1,.29f);Finish("Notice","Notice","FFF7E3",.14f);AssetDatabase.SaveAssets();return "ok";

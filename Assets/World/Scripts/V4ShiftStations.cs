@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 namespace Mirim.World
 {
     // The guard desk, apartment door and recycling enclosure are part of the V4 mesh.
-    // The phone and charms are modeled in Station.fbx.
+    // The desk equipment is authored separately from the interaction volumes.
     // Runtime props and equipment collision volumes are owned by the loaded shift.
     internal sealed class V4ShiftStations
     {
@@ -48,6 +48,16 @@ namespace Mirim.World
 
         private Collider DeskProp(string name, Vector3 position, Vector3 size, Color color)
         {
+            var model = Resources.Load<GameObject>("DeskParcel");
+            if (model)
+            {
+                var package = Object.Instantiate(model, props.transform, false);
+                package.name = name;
+                package.transform.position = position;
+                var bounds = package.AddComponent<BoxCollider>();
+                bounds.size = size;
+                return bounds;
+            }
             var prop = GameObject.CreatePrimitive(PrimitiveType.Cube);
             prop.name = name;
             prop.transform.SetParent(props.transform, false);

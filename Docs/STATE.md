@@ -331,3 +331,14 @@ MirimV4 동행 대화 · 2m 이내 조준 후 E로 할머니와 아저씨가 각
 ### 지하 배전함 02
 - [제작·출처](../ArtSource/Breaker02/README.md). 사용자가 허용한 GitHub ambientCG PaintedMetal013 CC0 표면과 Blender 자체 모델. OpeningScene.cs의 기존 박스를 Resources/Breaker02/Cabinet 프리팹으로 교체. 원본·PlayWindow의 프리팹 포함 25개 및 meta, 코드 대조. Opening.cs와 다른 세션 작업은 변경하지 않음.
 - PlayWindow 6000.7.0f1 URP MirimV4에서 Repair 직접 호출, 닫힘 0도 0개, 열림 112도 5개, 마지막 112도 6개. [외관](../ArtSource/Breaker02/Closed.png) · [내부](../ArtSource/Breaker02/Open.png). 손전등을 켜고 수리 단계에서 AtPanel true 확인, 콘솔 오류 0. 지정 6000.7.1f1 빌드와 실제 E 키 전체 진행 미검증. 다음은 메인에서 프롤로그 첫 수리부터 복전까지 실제 키로 확인.
+
+### 경비실 마감 01
+- MirimV4 및 Assets/World/GuardFinish01 원본·PlayWindow·MainMenuPreview에 반영. Blender -b --factory-startup -P ArtSource/GuardFinish01/build.py로 원목·타일·회벽·비닐·종이 재질 합성. Notice.ps1 한글 공지 자체 작성, 맑은 고딕 래스터. 창틀은 기존 Breaker02의 ambientCG PaintedMetal013 CC0 재사용. 생성 PNG를 재질 폴더에 넣고 초기 적용 전 씬에서 Materials.cs, Apply.cs를 Unity CLI script eval로 실행. Capture.cs는 Play 검사용.
+- 6000.7.0f1 URP PlayWindow 저장·재로드, MainMenuPreview 실제 Play에서 기존 메시 19개와 마감 12개 확인. 추가 충돌체 0, CCTV RenderTexture 6개 생성과 화면 출력, 정면 CanSit true, 콘솔 오류 0. [실내](../ArtSource/GuardFinish01/After1.png) · [상판](../ArtSource/GuardFinish01/After2.png). 실제 E 착석·부적 구매 및 6000.7.1f1 빌드는 미검증. 다음은 메뉴부터 착석·퇴장 입력 확인.
+
+### 경비실 책상 소품 Desk02
+- Assets/Scenes/MirimV4.unity, Assets/World/Desk02, Assets/World/Scripts/V4ShiftStations.cs 메인·MainMenuPreview 적용. 전화기·잔·무전기·부적·키보드·마우스·일지·달력·열쇠 번호표 및 102동 102호 소포. ArtSource/Desk02에서 blender -b --factory-startup -P model.py 후 Print.ps1 실행, Print.png를 Desk02에 복사. Import.cs는 UnityEngine, UnityEditor, System.Linq using을 앞에 추가해 Unity CLI script eval로 실행. Apply.cs는 기존 Desk02 적용 전 씬에서만 사용. 원본 모델·자체 인쇄물(맑은 고딕 래스터, 글꼴 파일 없음), GuardFinish01 자체 표면 재사용.
+- [책상](../ArtSource/Desk02/After4.png) · [전화](../ArtSource/Desk02/After0.png) · [일지](../ArtSource/Desk02/After1.png). MainMenuPreview 6000.7.0f1 URP 도메인 리로드 중 Patrol.cs:218 참조 오류 1회. Play 재시작 후 MainMenu에서 MirimV4 비동기 로드, 장마 복귀, 콘솔 오류 0. Validate.cs로 세 곳 레이캐스트 PickupParcel/Shop/Intercom, 피드 6, 장식 충돌체 0 확인. 실제 E 거래·배달 완주와 지정 버전 빌드는 미실행. 다음은 택배 수령부터 전달까지 실제 입력 검증.
+
+### 독립 차키 CarKey01
+- Assets/World/CarKey01/MirimCarKey.prefab 및 ArtSource/CarKey01 원본만 origin/main 0bfc75e에 푸시. 제작법과 출처는 ArtSource/CarKey01/README.md. Unity 6000.7.0f1 URP 미리보기에서 181.32mm, 재질 10/10 확인. 요청대로 씬·기존 단서 미변경, 배치·플레이 검사 제외. 로컬 main은 기존 작업 보존을 위해 이동하지 않음.
