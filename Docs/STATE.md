@@ -51,3 +51,15 @@ AGENTS.md와 D07에 외부 무료 에셋 사용 보류와 사운드 전량 직�
 ### Unity V4 이관과 F 상호작용 · 2026-12-20
 
 [검증 및 재현](../ArtSource/World/UnityV4/README.md). Assets/Scenes/MirimV4.unity와 Assets/World에 저장. Blender V4의 108세대 및 중앙 현관 3곳을 F로 열고 닫는다. 경비실에서 시작하며 E 승강기, R 복귀를 지원한다. SampleScene과 빌드 목록은 유지했다. Unity 6000.7.0f1 복사본의 편집 모드에서 전 세대 통행 검사 통과, Play 모드 F 개방 및 별도 충돌체로 닫힘 정지·재개 확인. 시작 시 UnityEditor.Search 인덱싱 예외 1건, 이후 조작 검사 중 추가 오류 없음. 다음은 지정 버전 6000.7.1f1에서 본 씬을 열고 빌드 환경의 문 상호작용을 확인하는 것이다.
+
+### CH_Resident_Man 얼굴·모발 · 2026-12-20
+
+[Blender 원본·비교 렌더·출처](../ArtSource/Actors/CH_Resident_Man/README.md) · [표시용 프리팹](../Assets/ActorArt/Prefabs/Resident.prefab). 사용자 선택에 따라 팀 캐릭터 경로에 배치했다. 이전 캐릭터 stash는 보존했다. 4K 피부, 눈가·이마 주름, 수염 자국과 모공, 2K 모발 결 및 관자놀이 흰머리를 적용했다. Blender 5.3.1에서 메시·UV·의상·리그와 Idle/Walk 곡선 일치 확인. 별도 Unity 6000.7.1f1 URP 17.7.0 Linear에서 수정 전후 5개 구도 렌더 및 Humanoid 대기↔보행 전환 검사 통과. FBX와 의상 이미지 해시 일치. 실제 씬이나 빌드에는 연결하지 않았다. 다음은 통합 담당자가 ArtMount에서 복도 조명 아래 근접 시 헤어 경계와 눈가를 확인하는 일이다.
+
+### 캐릭터 5종과 기계실 교체 검사 · 2026-12-20
+
+[원본·프리팹·출처·검증](../ArtSource/Actors/README.md) · [6인 비교](../ArtSource/Actors/CastQA/CastLineup.png) · [기계실 돌진](../ArtSource/Actors/CastQA/RoomLunge.png)
+
+- ArtSource/Actors와 Assets/ActorArt에 ResidentAlt, ResidentGrandmother, Guard, GhostDisguised, GhostRevealed를 추가했다. 요청에 따라 기존 아저씨의 이전 Fabric 원본과 구형 HDRP 패키지만 삭제했다. 최신 Portrait 원본, FBX, Resident 프리팹 해시 유지 확인.
+- Blender 5.3.1 원본 재개방과 6인 렌더, Unity 6000.7.1f1 복사본에서 URP/HDRP 렌더 및 URP Animator 대기↔보행, 경비원 손가락 변형, 두 귀신 프리팹 교체, 그림자 끄기, Lunge 검사 통과. 네 사람은 각자 51본 Humanoid, 본색형은 턱과 손가락을 포함한 40본 Generic이다. 실제 팀 프로젝트는 URP를 유지하고 HDRP 교체 재질은 ArtSource에만 뒀다.
+- V4 기계실 사본 (1, −3.8, −19.95), +Z 기준 변형 경계 상자와 벽·천장 충돌 0/75회. 2.29m 문을 지난 뒤 본색형으로 바꿔야 한다. 확대 시 헤어 카드와 관절 경계가 남는다. 실제 게임 이벤트, 빌드와 성능은 미검증이다. 다음은 통합 담당자가 ArtMount 교체와 플레이어 카메라에서 돌진 타이밍을 확인하는 일이다.

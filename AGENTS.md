@@ -16,6 +16,7 @@
 | [DECISIONS](Docs/DECISIONS.md) | 공간·게임 규칙·기술 선택을 바꾸기 전 기존 이유 확인, 확정한 변경과 대체 관계 기록 |
 | [SPACE](Docs/SPACE.md) | 평면도, 현관·차량·계단 동선, 1인칭 시야와 조명 검증 |
 | [RESIDENT](Docs/RESIDENT.md) | 모델 선정, 인체·리깅·손과 소품, 걷기와 동행 검사 |
+| [캐릭터 에셋](ArtSource/Actors/README.md) | 표시 프리팹, 원본·재질·출처, 기계실 교체 위치와 렌더 검증 |
 | [CASE](Docs/CASE.md) | 민원 두 건의 시연 제안, 보상과 오판 예외. 구현 여부는 STATE와 실제 씬에서 확인 |
 | [QA](Docs/QA.md) | 변경 종류별 회귀 시험, 재현 기록과 빌드 점검 |
 | [대회 시작](Docs/시작.md) | 출품 규정, 역할 분담, 당일 시간표 |
