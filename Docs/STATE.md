@@ -71,6 +71,16 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 
 [Blender 원본·비교 렌더·출처](../ArtSource/Actors/CH_Resident_Man/README.md) · [표시용 프리팹](../Assets/ActorArt/Prefabs/Resident.prefab). 사용자 선택에 따라 팀 캐릭터 경로에 배치했다. 이전 캐릭터 stash는 보존했다. 4K 피부, 눈가·이마 주름, 수염 자국과 모공, 2K 모발 결 및 관자놀이 흰머리를 적용했다. Blender 5.3.1에서 메시·UV·의상·리그와 Idle/Walk 곡선 일치 확인. 별도 Unity 6000.7.1f1 URP 17.7.0 Linear에서 수정 전후 5개 구도 렌더 및 Humanoid 대기↔보행 전환 검사 통과. FBX와 의상 이미지 해시 일치. 실제 씬이나 빌드에는 연결하지 않았다. 다음은 통합 담당자가 ArtMount에서 복도 조명 아래 근접 시 헤어 경계와 눈가를 확인하는 일이다.
 
+## VFX 시연 · 2026-12-20
+- Assets/NightVFX/NightDemo.unity를 열고 Play 후 Reveal, Exorcised, Wrong, Death, Stop으로 시연한다. URP용 자체 제작 셰이더와 Particle System 사용. SampleScene은 변경하지 않았다.
+- Unity 6000.7.1f1 복사본에서 컴파일 및 GameSignals 신호 순회, 부적 표시와 재질 복구 검사 통과. 종료 시 Light 참조 오류 수정 후 재검사 통과. 복사본의 UnityEditor.Search 인덱싱 예외는 남아 있다.
+- 배치 검사로 화면 품질과 빌드는 미검증. 다음은 통합 씬에서 실제 주민과 조명, 열쇠를 연결하고 demo를 끈 뒤 단서 가독성을 확인한다.
+
+### 대사 시스템 초안 · 2026-12-20
+- 첨부 상황별 대사 문서의 임시안을 기준으로 `Assets/Dialogue/DialogueLine.cs`에 ScriptableObject 대사표와 `DialoguePresenter.Play(key)` 호출/UI를 추가했다. 담당자의 동행 상태 파일과 `GameSignals`는 수정하지 않았다.
+- 개별 대사 키의 ScriptableObject 데이터 생성, 씬 배치, 이벤트 연결, 실제 렌더/플레이는 아직 미검증이다. 대사 문서의 신규 제안은 확정 규칙으로 취급하지 않았다.
+- 다음 한 가지: 팀 통합 담당자가 원하는 이벤트 키와 완료 순서를 정한 뒤 대사표를 채우고 실제 호출부에 연결한다.
+
 ### 캐릭터 5종과 기계실 교체 검사 · 2026-12-20
 
 [원본·프리팹·출처·검증](../ArtSource/Actors/README.md) · [6인 비교](../ArtSource/Actors/CastQA/CastLineup.png) · [기계실 돌진](../ArtSource/Actors/CastQA/RoomLunge.png)
@@ -78,6 +88,29 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 - ArtSource/Actors와 Assets/ActorArt에 ResidentAlt, ResidentGrandmother, Guard, GhostDisguised, GhostRevealed를 추가했다. 요청에 따라 기존 아저씨의 이전 Fabric 원본과 구형 HDRP 패키지만 삭제했다. 최신 Portrait 원본, FBX, Resident 프리팹 해시 유지 확인.
 - Blender 5.3.1 원본 재개방과 6인 렌더, Unity 6000.7.1f1 복사본에서 URP/HDRP 렌더 및 URP Animator 대기↔보행, 경비원 손가락 변형, 두 귀신 프리팹 교체, 그림자 끄기, Lunge 검사 통과. 네 사람은 각자 51본 Humanoid, 본색형은 턱과 손가락을 포함한 40본 Generic이다. 실제 팀 프로젝트는 URP를 유지하고 HDRP 교체 재질은 ArtSource에만 뒀다.
 - V4 기계실 사본 (1, −3.8, −19.95), +Z 기준 변형 경계 상자와 벽·천장 충돌 0/75회. 2.29m 문을 지난 뒤 본색형으로 바꿔야 한다. 확대 시 헤어 카드와 관절 경계가 남는다. 실제 게임 이벤트, 빌드와 성능은 미검증이다. 다음은 통합 담당자가 ArtMount 교체와 플레이어 카메라에서 돌진 타이밍을 확인하는 일이다.
+
+### 캐릭터 음성 준비
+- Tools/Voice에 첨부 대본의 발화 79개와 제작 ID, 예정 WAV 경로, 화자 5명의 Voice와 샘플 후보 15개를 저장했다. ID 중복 및 샘플 참조 검사 통과. 공식 권장 모델 gpt-realtime-2.1-mini를 선택했다. 현재 API 키가 없어 모델 접근과 청취는 미확인. 다음은 키 설정 뒤 Tools/Voice/check_access.ps1 실행이다.
+
+### 캐릭터 음성 샘플
+- 공식 OpenAI API 모델 접근 확인. Tools/Voice/generate_samples.ps1로 화자별 3개, 총 15개 WAV 제작. 모든 출력 전사와 원문 대조(공백·문장부호 제외), PCM 24 kHz 모노 16비트 및 무음·클리핑 검사 통과. 귀신 3개에 저음 레이어와 잔향 적용. Tools/Voice/samples.html에서 청취 가능. Unity 편집기 재생은 미검증. 다음은 한국어 발음·캐스팅 청취 승인 후 남은 64개 제작.
+
+### 캐릭터 음성 샘플 2차
+- 5명 15줄의 상황별 연기를 direction-v2.json으로 재설정했다. generate_samples.ps1 -Take2로 생성한 원문 일치 테이크를 기존 WAV 경로에 반영했다. 전사 대조와 PCM 규격·클리핑 검사 완료. 이전 테이크는 Tools/Voice/previous, 비교 청취는 Tools/Voice/samples.html. 실제 연기 선호도 및 Unity 씬 재생은 미확인. 다음은 새 샘플 청취 검토.
+
+### 캐릭터 음성 샘플 3차 · 모델 비교
+- gpt-realtime-2.1로 5명 15줄 생성. Tools/Voice/direction-v3.json의 상황별 지시, 기존 화자 Voice와 귀신 효과 사용. generate_samples.ps1 -Take3으로 재현. Tools/Voice/auditions/take3에 별도 보관. 15개 전사 원문 대조·WAV 형식 확인. samples.html에서 2차와 비교 청취 후 게임용 테이크를 선정한다.
+
+### GPT-4o mini TTS 비교 샘플
+- Tools/Voice/generate_tts.mjs로 5명 15개를 공식 Speech API에서 합성. 3차와 같은 화자 Voice·장면별 지시·후처리 사용. auditions/gpt-4o-mini-tts와 samples.html에 반영. 파일 수 및 WAV 규격 확인, 한국어 발음과 감정은 청취 검토 대기. 다음은 모델 선택.
+
+### 음성 캐스팅 · 할머니부터 개별 검토
+- 사용자가 지정한 [할머니 연기 참고 영상](https://www.youtube.com/shorts/vaRt6TlTU-E). YouTube에서 제목을 확인했고 이번 세션은 오디오 입력을 지원하지 않아 실제 음색·억양은 미확인. 다음은 사용자에게 인상적인 말투를 확인한 뒤 MIR_01_08 한 줄로 기존 gpt-4o-mini-tts 샘플과 비교한다.
+
+- 할머니 개별 샘플 · 사용자 지정 ‘쉰 느낌’으로 gpt-realtime-2.1-mini / sage, MIR_01_08 한 줄 생성. generate_samples.ps1 -GrandmotherHusky. 원문 전사 대조 및 WAV 확인. samples.html 할머니 완료에서 청취 후 강도 결정.
+
+- 할머니 강도 비교 · MIR_01_08을 Realtime mini / sage로 더 걸걸하게 재생성했다(-GrandmotherTone gravelly). 원문 전사와 WAV 확인. samples.html에서 살짝 쉰 버전과 함께 청취 후 강도 선택.
+
 ### 1인칭 플레이 창 · 2026-12-20
 
 - 현재 Assets/Scenes/MirimV4.unity를 Temp/PlayWindow에 복사해 Unity 6000.7.0f1로 실행했다. 원본 지정 버전은 6000.7.1f1이며 원본 설정은 유지했다.
@@ -192,3 +225,22 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 
 ### 장마 메인 통합 · 플레이 검증 중단
 - Assets/Weather01 및 Assets/World/Audio01/PatrolAmbience.cs에 D08 반영. 씬·프리팹·열린 검토 창은 수정하지 않았다. Temp/MonsoonQA에서 금속 적용 씬 해시 일치, 컴파일 및 임포트 성공. 도메인 재로드 비활성으로 검증용 CheckMonsoon의 종료 콜백이 등록되지 않아 백그라운드 검증을 중지했다. UnityEditor.Search 예외도 관찰. 렌더·구역·소리·빌드 미검증. 다음은 검사 시작 전에 콜백과 시간 제한을 명시하는 것. 이전 검증 명령 그대로 재실행 금지.
+### A 5단계 · 더미 주민 동행
+
+ShiftEscort가 플레이어 발자국과 주차장 경유점을 따라 CharacterController로 이동한다. 정상 주민이 3.1m 내에 있고 시야가 연결될 때 분리수거장 확인을 받는다. 차 키 민원에서 V4는 S1 계단 출구, DummyDemo는 차량 북쪽 통로에서 선행을 시작한다. 기계실 문 앞에 도착하면 AtMachineDoor 한 번, 플레이어 합류 시 선택창. 두 씬 원본 편집 없음. Unity 6000.7.1f1 Play Mode 복사본에서 정지·재출발·뒤처짐, 원격 완료 거절, 보상·교체, 선행·단일 도착·해제 통과. 더미는 반층 계단 왕복, V4는 S1 지하 진입과 열린 철문 우회 검증. NPC 몸통과 월드 충돌체 겹침 검사 포함. 로그 Logs/Stage5Escort. 에디터 Search 초기화 예외가 기록됐지만 두 검사 모두 종료 코드 0. 전체 자유 경로·Windows 빌드는 미검증. 다음은 6단계 차 키와 현장 단서다.
+
+### 할머니 일상 행동 · 2026-12-20
+
+기존 5단계의 발자국 추적을 주민 선행 경로로 교체했다. 경비실 근처에서 할머니가 2~4초 쉬고 생활 구역을 왕복한다. Project 창의 Assets/World/Resources/GrandmotherV4 또는 GrandmotherDummy에서 배회 여부·생활 경로(시작점 기준 미터)·대기·속도·대사를 바꾼다. 민원 전에는 조준 후 E로 일상 대화, E 또는 클릭으로 닫는다. 민원이 활성화되면 같은 할머니가 경비실 입구로 걸어오고, 분리수거장 확인 후 원래 구역으로 돌아간다. 두 번째 주민은 별도 몸체를 쓴다.
+
+Unity 6000.7.1f1에서 실제 씬 사본과 가상 E 입력으로 두 맵을 검증했다. 연속 대화 7회와 상태·보상 보존, 배회 비활성/경유점 없음, 생활 구역 왕복, 대화 중 정지·회전과 이동 재개, 동일 인스턴스의 접수·안내·귀가 후 대화 가능, 귀신 본색 전환을 통과했다. DummyDemo 검사는 캐릭터 카탈로그 없이 실행했다. MirimV4 Windows x64 빌드 오류 0. 이번 실행 파일의 수동 플레이는 미검증. Play Mode 로그에 UnityEditor.Search 시작 예외 각 1회가 있었으며 두 시나리오 모두 종료까지 통과했다. 두 원본 씬의 해시를 대조했다. 다음 확인은 MirimV4에서 실제 보행 속도와 대화 거리의 체감이다.
+
+할머니 민원을 택배로 정정했다. 인터폰 접수 → 기존 할머니 경비실 도착 → 택배 수령 → 기존 전달점 배달 → 100코인 1회 및 일상 복귀를 연결했다. 분리수거장 민원은 별도 더미가 안내한다. MirimV4와 외형 카탈로그 없는 DummyDemo의 Play Mode 자동 검사에서 도착 전 수령 거절, 같은 할머니 인스턴스, 중복 전달 보상 방지, 귀가와 후속 민원·귀신 전환까지 통과했다. 이 변경의 Windows 재빌드는 미실행.
+
+할머니 택배 경로 수정 · 수령 성공 시 Cue.Follow(Parcel)을 보내고 할머니가 MirimV4 경비실 → 놀이터 옆 통로 → 102동 로비 → 102호 현관으로 안내한다. 전달 성공 후 역순으로 귀가한다. DummyDemo는 기존 복도 전달점을 사용한다. 분리수거장 민원용 캡슐을 할머니 옆에서 치우고 해당 민원에서만 별도 위치에 표시한다. 원본 두 씬 해시 동일. 양쪽 Play Mode 사본에서 택배 수령 후 이동, 조기 전달 거부, 도착 후 100코인 한 번, 귀가와 후속 민원까지 통과했다. V4에서는 실제 102호 문 콜라이더 앞 도착도 검사했다. Windows x64 빌드 오류 0. 새 실행 파일의 수동 플레이 미검증.
+
+두 번째 민원인 정정 · 별도 분리수거장 캡슐 생성을 제거했다. 부적 구매 후 분리수거장 앞 아저씨 2.5m 이내에서 시야가 이어지면 대화를 시작한다. 분리수거장 확인 뒤 같은 몸체와 위장 외형으로 차 키 민원을 이어간다. MirimV4와 더미 씬의 Play Mode 사본에서 경비실 원격 접수 거부, 현장 대화, 동일 인스턴스·외형 유지, 기계실 도착과 본색 전환을 확인했다. Windows x64 빌드 오류 0. 독립 실행 파일 수동 플레이 미검증.
+
+두 번째 인터폰·동행 호출·보행 속도 적용. Unity 6000.7.1f1에서 MirimV4와 DummyDemo 사본으로 부적 구매 이후 호출 대기, 인터폰 응답 후 경비실 접근·합류, 할머니와 아저씨 각각의 대화창과 반복 방지, 이후 동행과 기계실 전환을 검증했다. 입력으로 측정한 걷기 2.8m/s, 달리기 4.4m/s. Tools > MirimAPT > Validate Night Shift 통과, MirimV4 Windows x64 빌드 오류 0. 독립 실행 파일 수동 플레이 미검증.
+
+NPC 거점·속도·충돌 갱신. 운동기구 손잡이·페달, 그네 좌석과 줄, 시소에 V4 실행 시 충돌체를 배치하고 주민 캡슐 반경을 0.27m로 조정했다. MirimV4 사본 Play Mode에서 기구 5곳에 양방향으로 주민 CharacterController를 이동시킨 검사 10/10 통과. 두 씬에서 일상 보행 0.9775m/s, 안내·아저씨 경비실 이동 약 1.84m/s를 실측했고 택배 왕복, 분리수거장, 계단과 기계실까지 진행했다. 원본 씬 해시 동일. Windows x64 빌드 오류 0. 독립 실행 파일 수동 플레이와 전체 소품의 모든 각도 충돌은 미검증.

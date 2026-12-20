@@ -1,6 +1,6 @@
 public enum ShiftStage
 {
-    AwaitIntercom, CollectParcel, DeliverParcel, BuyCharm, CheckResidentDoor, FindCarKey, Result
+    AwaitIntercom, CollectParcel, DeliverParcel, BuyCharm, CheckResidentDoor, FindCarKey, Result, AwaitResidentIntercom
 }
 
 public enum ShiftReply { Accepted, OutOfOrder, InsufficientCoins, NoCharm }
@@ -38,6 +38,9 @@ public sealed class NightShiftState
                 Coins -= CharmPrice;
                 Charms++;
                 CurrentMission = Mission.Resident;
+                Stage = ShiftStage.AwaitResidentIntercom;
+                break;
+            case (ShiftStage.AwaitResidentIntercom, ActionId.Intercom):
                 Stage = ShiftStage.CheckResidentDoor;
                 break;
             case (ShiftStage.CheckResidentDoor, ActionId.CheckDoor):

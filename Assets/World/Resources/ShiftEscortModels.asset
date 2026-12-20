@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65948541badd4eadbd98ec2da87ffa05, type: 3}
+  m_Name: ShiftEscortModels
+  m_EditorClassIdentifier: Assembly-CSharp::EscortModels
+  grandmother: {fileID: 4922081516334569943, guid: 2fea411d1eef1084892cbf44aa838395, type: 3}
+  disguised: {fileID: 5827813570421633331, guid: 42e79d68550974b42b42b8e74f48179c, type: 3}
+  revealed: {fileID: 5364915801638560313, guid: 007601d3b04667a4593dd38adc86ba6c, type: 3}
