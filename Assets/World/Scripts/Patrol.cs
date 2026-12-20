@@ -15,6 +15,9 @@ namespace Mirim.World
         CharacterController motor;
         Transform eye;
         Light flashlight;
+        NightShift shift;
+        V4ShiftStations stations;
+        ActionId? station;
         Vector3 start;
         Quaternion facing;
         ApartmentDoor focus;
@@ -25,6 +28,9 @@ namespace Mirim.World
 
         void Awake()
         {
+            if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
+            shift.DeliveryGoal = "102동 102호 현관에 택배를 전달하세요.";
+            stations = new V4ShiftStations(gameObject.scene);
             motor = GetComponent<CharacterController>();
             eye = GetComponentInChildren<Camera>().transform;
             eye.localPosition = new Vector3(eye.localPosition.x, 1.6f, eye.localPosition.z);
@@ -61,6 +67,7 @@ namespace Mirim.World
         void SetInputLock(bool locked)
         {
             uiLocked = locked;
+            if (!locked) released = false;
             selecting = false;
             focus = null;
             lockChangedFrame = Time.frameCount;
@@ -104,11 +111,13 @@ namespace Mirim.World
             }
         }
 
+        bool Aim(out RaycastHit hit) => Physics.Raycast(eye.position, eye.forward, out hit, 2.5f,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
         public ApartmentDoor Target()
         {
             // The first solid surface occludes doors behind it.
-            return Physics.Raycast(eye.position, eye.forward, out var hit, 2.5f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            return Aim(out var hit)
                 ? hit.collider.GetComponent<ApartmentDoor>() : null;
         }
 
@@ -168,11 +177,13 @@ namespace Mirim.World
             float speed = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? 5.5f : 3.5f;
             var collisions = motor.Move((transform.TransformDirection(move.normalized)*speed + Vector3.up*fall)*Time.deltaTime);
             if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
-            focus = Target();
+            focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
+            station = stations.Identify(hit, focus, shift.State.Stage);
             LocateLift();
             if (keys.eKey.wasPressedThisFrame)
             {
-                if (focus) focus.Toggle();
+                if (station.HasValue) GameSignals.Send(station.Value);
+                else if (focus) focus.Toggle();
                 else if (lift >= 0) { selecting = true; return; }
             }
             if (keys.fKey.wasPressedThisFrame) flashlight.enabled = !flashlight.enabled;
@@ -194,6 +205,15 @@ namespace Mirim.World
             string text = null;
             if (!locked) text = "Click to resume";
             else if (selecting) text = $"Lift   {lift+101}    /    {floor+1}F     [1 - 6]   Select floor     Esc   Cancel";
+            else if (station.HasValue)
+                text = station.Value switch
+                {
+                    ActionId.Intercom => "[E] Intercom",
+                    ActionId.PickupParcel => "[E] Pick up parcel",
+                    ActionId.Deliver => "[E] Deliver parcel",
+                    ActionId.Shop => "[E] Buy charm (100)",
+                    _ => "[E] Check recycling area"
+                };
             else if (focus)
                 text = focus.label + "     [E]  " + (focus.IsOpen ? "Close" : "Open") +
                     (focus.Blocked ? "   /   Step back" : "");
@@ -201,6 +221,8 @@ namespace Mirim.World
             else if (Time.time < hints) text = "WASD  Walk    Shift  Run    Space  Jump    E  Interact    F  Flashlight    R  Charm    Esc  Cursor";
             if (text != null) GUI.Box(new Rect(0,Screen.height-78,Screen.width,32),text);
         }
+
+        void OnDestroy() => stations?.Dispose();
 
         void OnDisable()
         {

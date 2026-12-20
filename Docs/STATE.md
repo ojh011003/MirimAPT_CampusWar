@@ -78,3 +78,9 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 - ArtSource/Actors와 Assets/ActorArt에 ResidentAlt, ResidentGrandmother, Guard, GhostDisguised, GhostRevealed를 추가했다. 요청에 따라 기존 아저씨의 이전 Fabric 원본과 구형 HDRP 패키지만 삭제했다. 최신 Portrait 원본, FBX, Resident 프리팹 해시 유지 확인.
 - Blender 5.3.1 원본 재개방과 6인 렌더, Unity 6000.7.1f1 복사본에서 URP/HDRP 렌더 및 URP Animator 대기↔보행, 경비원 손가락 변형, 두 귀신 프리팹 교체, 그림자 끄기, Lunge 검사 통과. 네 사람은 각자 51본 Humanoid, 본색형은 턱과 손가락을 포함한 40본 Generic이다. 실제 팀 프로젝트는 URP를 유지하고 HDRP 교체 재질은 ArtSource에만 뒀다.
 - V4 기계실 사본 (1, −3.8, −19.95), +Z 기준 변형 경계 상자와 벽·천장 충돌 0/75회. 2.29m 문을 지난 뒤 본색형으로 바꿔야 한다. 확대 시 헤어 카드와 관절 경계가 남는다. 실제 게임 이벤트, 빌드와 성능은 미검증이다. 다음은 통합 담당자가 ArtMount 교체와 플레이어 카메라에서 돌진 타이밍을 확인하는 일이다.
+
+### A 4단계 · V4 야간 근무 UI
+
+기본 uGUI HUD·인터폰·대화·상점·민원 선택·8초 표시·결과·씬 재시작을 연결했다. 현재 main에 누락됐던 3단계 상태 관리자와 V4 월드 상호작용도 연결했다. 씬과 맵 프리팹 직접 편집 없음. Unity 6000.7.1f1 에디터와 Windows x64 실행 파일에서 한글 렌더, 클릭·Enter·번호키 입력, 구매 연타 방지, UI 입력 잠금, 결과·재시작·EventSystem 1개·영문 대체를 확인했다. 응답 타이머는 Revealed를 수신해 시작한다. 검증은 가상 입력과 월드 신호 주입으로 수행했다. 에디터 Search 초기화 예외 1건, UI 시나리오·빌드·exe 종료 코드 0. 화면과 로그는 Logs/Stage4UI에 있다. 다음은 5단계 더미 주민 동행이다.
+
+- 대화 조작 갱신 · 인터폰·주민·귀신 대화는 클릭 또는 E로 진행한다. V4 복사본 Play Mode에서 최초 E 장기 누름 시 대화 유지, Enter 무반응, 새 E 한 번당 한 줄 진행 확인. 검사 로그는 Logs/DialogueE.log. 두 브랜치의 NightShift.cs 해시 동일.
