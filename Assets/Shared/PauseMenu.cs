@@ -12,7 +12,7 @@ public sealed class PauseMenu : MonoBehaviour
     GUIStyle lettering;
     Texture2D shade;
     float scale;
-    Vector2 origin;
+    float menuTop;
 
     public static bool IsPaused => active && active.paused;
 
@@ -55,17 +55,19 @@ public sealed class PauseMenu : MonoBehaviour
         if (!paused) return;
         if (lettering == null) InitStyles();
         scale = Mathf.Min(Screen.width / 1672f, Screen.height / 941f);
-        origin = new Vector2((Screen.width - 1672f * scale) * .5f, (Screen.height - 941f * scale) * .5f);
+        bool showEndShift = TryGetComponent<NightShift>(out var shift) && shift.CanEndFromPause;
+        float menuHeight = showEndShift ? 304f : 236f;
+        menuTop = (Screen.height - menuHeight * scale) * .5f;
         if (blurredFrame) GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), blurredFrame, ScaleMode.StretchToFill, false);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), shade);
-        Text(Area(-174, 385, 346, 72), "일시정지", 34, Paper);
-        if (MenuButton(485, "계속하기")) SetPaused(false);
-        if (MenuButton(553, "메인 메뉴"))
+        Text(Area(0, 346, 72), "일시정지", 34, Paper);
+        if (MenuButton(100, "계속하기")) SetPaused(false);
+        if (MenuButton(168, "메인 메뉴"))
         {
             Time.timeScale = 1f;
             SceneManager.LoadScene("MainMenu");
         }
-        if (TryGetComponent<NightShift>(out var shift) && shift.CanEndFromPause && MenuButton(621, "업무 중단"))
+        if (showEndShift && MenuButton(236, "업무 중단"))
         {
             SetPaused(false);
             shift.EndShift();
@@ -91,8 +93,8 @@ public sealed class PauseMenu : MonoBehaviour
         shade.Apply(false, true);
     }
 
-    Rect Area(float x, float y, float w, float h) =>
-        new Rect(origin.x + (x + 267) * scale, origin.y + y * scale, w * scale, h * scale);
+    Rect Area(float y, float w, float h) =>
+        new Rect((Screen.width - w * scale) * .5f, menuTop + y * scale, w * scale, h * scale);
 
     void Text(Rect rect, string text, float size, Color color)
     {
@@ -108,7 +110,7 @@ public sealed class PauseMenu : MonoBehaviour
 
     bool MenuButton(float y, string text)
     {
-        Rect rect = Area(-174, y, 346, 68);
+        Rect rect = Area(y, 346, 68);
         bool hover = rect.Contains(Event.current.mousePosition);
         bool down = hover && GUIUtility.hotControl != 0;
         DrawRect(rect, down ? new Color(.30f, .20f, .075f, .92f) : hover ?

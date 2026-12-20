@@ -8,7 +8,7 @@ public sealed partial class NightShift : MonoBehaviour
     enum Page { Field, Intercom, Shop, Daily, Resident, Script, RequestChoice, Choice, Result, WaitCall, ParcelRequest, ParcelThanks, GuideTalk }
     private static NightShift active;
     public NightShiftState State { get; } = new NightShiftState();
-    public string DeliveryGoal { get; set; } = "택배를 전달 지점에 놓으세요.";
+    public string DeliveryGoal { get; set; } = "할머니를 따라가세요. 택배를 전달 지점에 놓으세요.";
     private ShiftCanvas ui;
     private Page page;
     private int line;
@@ -445,9 +445,9 @@ public sealed partial class NightShift : MonoBehaviour
     {
         (string ko,string en) goal=State.Stage switch
         {
-            ShiftStage.AwaitIntercom => ("인터폰에 응답하거나 주민을 호출하세요. [9] 할머니 · [0] 아저씨","Answer the intercom or call [9] Grandmother / [0] Man."),
+            ShiftStage.AwaitIntercom => ("일지를 확인하세요","Answer the intercom or call [9] Grandmother / [0] Man."),
             ShiftStage.CollectParcel => ("할머니가 도착하면 경비실에서 택배를 수령하세요.","When Grandmother arrives, pick up her parcel at the guard office."),
-            ShiftStage.DeliverParcel => ("할머니를 따라가세요. "+DeliveryGoal,DeliveryGoal.Contains("102")?"Follow Grandmother to Building 102, Unit 102 and deliver the parcel.":"Follow Grandmother and deliver the parcel."),
+            ShiftStage.DeliverParcel => (DeliveryGoal,DeliveryGoal.Contains("102")?"Follow Grandmother to Building 102, Unit 102 and deliver the parcel.":"Follow Grandmother and deliver the parcel."),
             ShiftStage.MeetGrandmother or ShiftStage.MeetResident => ("경비실 앞에서 주민과 대화하세요. [E]","Talk to the visitor outside the guard office. [E]"),
             ShiftStage.BuyCharm => ("경비실 책상에서 부적을 구매하세요.","Buy a charm at the guard desk."),
             ShiftStage.AwaitResidentIntercom => ("인터폰으로 아저씨의 전화를 받거나 [0]으로 호출하세요.","Answer the man's intercom call or press [0] to call him."),

@@ -393,3 +393,6 @@ NightShift, NightShift.CarKey, Patrol에서 기계실 대사 → 변신·R·방�
 - 6000.7.0f1 PC_RPAsset MirimV4 Play, Capture.cs로 [천장](../ArtSource/GuardLamp01/After3.png)·[책상](../ArtSource/GuardLamp01/After1.png)·[입구](../ArtSource/GuardLamp01/After2.png) 확인. Validate.cs로 발광 키워드와 감광·모의 소등 검증. 초기화 오류 수정 후 최종 Play 콘솔 오류 0. 저사양·지정 버전 빌드와 실제 프롤로그 전체 정전은 미확인. 다음은 지하 왕복 시 복전 확인.
 
 MirimV4 기계실 반응 복원 · 모델 전환 뒤 1초 이내 R, 이어서 2초 이내 방향키 8개. Unity 6000.7.1f1 씬 사본에서 가상 키보드로 성공, E 무반응 및 1초 만료, 방향키 2초 만료를 확인했다. 검사 장치가 민원 상태와 위치를 준비했다. 로그는 개발 폴더 Logs/V4CaseRepair/OneSecondPlay.log. 독립 빌드 미검증.
+
+### MirimV4 일지·택배·대화 안내와 일시정지 정렬
+NightShift와 Patrol의 한국어 안내 세 곳을 수정했다. PauseMenu는 표시 중인 버튼 수에 맞춰 제목과 버튼 묶음을 화면 중앙에 배치한다. 소스 확인, 다음은 게임 뷰에서 ESC 메뉴와 안내 문구 확인이다.

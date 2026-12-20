@@ -38,7 +38,7 @@ namespace Mirim.World
         {
             if (!TryGetComponent<PauseMenu>(out _)) gameObject.AddComponent<PauseMenu>();
             if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
-            shift.DeliveryGoal = "102동 102호 현관에 택배를 전달하세요.";
+            shift.DeliveryGoal = "할머니를 따라가 102동 102호 현관에 택배를 놓으세요.";
             stations = new V4ShiftStations(gameObject.scene);
             shift.SetOfficeBell(stations.Intercom);
             feeds = FindAnyObjectByType<PatrolFeeds>();
@@ -269,7 +269,7 @@ namespace Mirim.World
             else if (selecting) text = $"{lift+101}동  {floor+1}층     [1 – 6]  층 선택     [Esc]  취소";
             else if (journalTarget) text = "[E]  전직자의 일지 읽기";
             else if (inspectKey) text = "[E] 차 키 확인";
-            else if (greeting) text = "[E] 주민과 대화";
+            else if (greeting) text = "[E] 대화";
             else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
             else if (seatPrompt && feeds) { feeds.Draw(false); return; }
             else if (station.HasValue)

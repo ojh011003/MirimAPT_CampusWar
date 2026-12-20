@@ -160,7 +160,7 @@
 | 보유 코인 표시 | [?] | A | NightShift.Stats/HUD 존재. 미검증. |
 | 보유 부적 표시 | [?] | A | NightShift.Stats/HUD 존재. 미검증. |
 | 퇴마 대응 시간 표시 | [?] | A | Timer UI 호출 있음. 실제 표시 미검증. |
-| 일시정지 메뉴 | [?] | A | `Assets/Shared/PauseMenu.cs`가 저해상도 화면 캡처를 확대해 블러 배경을 만들고 ESC/계속하기로 재개, 메인 메뉴 버튼으로 `MainMenu` 씬 이동 및 timeScale 복구를 구현. `Patrol`, `FirstPersonGuard`에서 런타임 부착. Unity Play Mode에서 입력·블러·씬 이동 검증 필요. |
+| 일시정지 메뉴 | [?] | A | `Assets/Shared/PauseMenu.cs`가 저해상도 화면 캡처를 확대해 블러 배경을 만들고 ESC/계속하기로 재개, 메인 메뉴 버튼으로 `MainMenu` 씬 이동 및 timeScale 복구를 구현. `Patrol`, `FirstPersonGuard`에서 런타임 부착. 제목과 버튼의 공통 가로 중심 및 업무 중단 표시 여부별 세로 중심을 코드로 확인. Unity Play Mode에서 배치·입력·블러·씬 이동 검증 필요. |
 | 메인 메뉴 설정 슬라이더 | [x] | A | `Assets/World/MainMenuController.cs`에서 감도 드래그, 음량 68%, 뒤로, 순찰 진입 후 메뉴 재로드 시 저장값과 AudioListener.volume 확인. `Logs/MenuSliders.png`. |
 | 결과 화면 | [?] | A | NightShift Result 페이지 구현. 빌드 씬에서 결과 도달 미검증. |
 | 다시 시작 및 종료 | [~] | A | 결과에서 씬 재로드 코드 있음. 종료 버튼은 확인되지 않음; 독립 실행 재시작 검증 필요. |
