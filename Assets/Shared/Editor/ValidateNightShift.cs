@@ -41,8 +41,11 @@ public static class ValidateNightShift
         Require(shift.Coins == 100 && shift.Completed == 1, "single parcel reward");
         Require(shift.Apply(ActionId.Shop) == ShiftReply.Accepted, "purchase");
         Require(shift.Apply(ActionId.Shop) == ShiftReply.OutOfOrder, "duplicate purchase");
-        Require(shift.Stage == ShiftStage.CheckResidentDoor && shift.CurrentMission == Mission.Resident &&
+        Require(shift.Stage == ShiftStage.AwaitResidentIntercom && shift.CurrentMission == Mission.Resident &&
             shift.Coins == 0 && shift.Charms == 1, "purchase totals");
+        Require(shift.Apply(ActionId.CheckDoor) == ShiftReply.OutOfOrder, "resident intercom required");
+        Require(shift.Apply(ActionId.Intercom) == ShiftReply.Accepted && shift.Stage == ShiftStage.CheckResidentDoor, "resident intercom");
+        Require(shift.Apply(ActionId.Intercom) == ShiftReply.OutOfOrder, "duplicate resident call");
     }
 
     private static void Require(bool passed, string check)

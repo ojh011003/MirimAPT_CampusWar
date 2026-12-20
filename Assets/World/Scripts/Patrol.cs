@@ -21,6 +21,8 @@ namespace Mirim.World
         Vector3 start;
         Quaternion facing;
         ApartmentDoor focus;
+        ApartmentDoor parcelLobby;
+        bool greeting;
         int lift = -1, floor;
         float pitch, fall, hints;
         bool selecting, released, uiLocked;
@@ -31,6 +33,14 @@ namespace Mirim.World
             if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
             shift.DeliveryGoal = "102동 102호 현관에 택배를 전달하세요.";
             stations = new V4ShiftStations(gameObject.scene);
+            foreach (var candidate in FindObjectsByType<ApartmentDoor>(FindObjectsSortMode.None))
+            {
+                if (candidate.gameObject.scene == gameObject.scene && candidate.kind == ApartmentDoor.Kind.Lobby && candidate.name == "Lobby 102")
+                {
+                    parcelLobby = candidate;
+                    break;
+                }
+            }
             motor = GetComponent<CharacterController>();
             eye = GetComponentInChildren<Camera>().transform;
             eye.localPosition = new Vector3(eye.localPosition.x, 1.6f, eye.localPosition.z);
@@ -123,6 +133,10 @@ namespace Mirim.World
 
         void Update()
         {
+            var grandmother = shift.Grandmother;
+            if (parcelLobby && !parcelLobby.IsOpen && grandmother &&
+                Vector3.Distance(grandmother.transform.position + Vector3.up, parcelLobby.transform.position) < 2.2f)
+                parcelLobby.Toggle();
             var keys = Keyboard.current;
             var mouse = Mouse.current;
             if (keys == null || uiLocked || lockChangedFrame == Time.frameCount) return;
@@ -174,14 +188,16 @@ namespace Mirim.World
             if (motor.isGrounded)
                 fall = keys.spaceKey.wasPressedThisFrame ? 6f : -3f;
             fall -= 18f * Time.deltaTime;
-            float speed = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? 5.5f : 3.5f;
+            float speed = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? 4.4f : 2.8f;
             var collisions = motor.Move((transform.TransformDirection(move.normalized)*speed + Vector3.up*fall)*Time.deltaTime);
             if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
             focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
+            greeting = shift.CanGreet(eye);
             station = stations.Identify(hit, focus, shift.State.Stage);
             LocateLift();
             if (keys.eKey.wasPressedThisFrame)
             {
+                if (greeting) { shift.Greet(eye); return; }
                 if (station.HasValue) GameSignals.Send(station.Value);
                 else if (focus) focus.Toggle();
                 else if (lift >= 0) { selecting = true; return; }
@@ -205,6 +221,7 @@ namespace Mirim.World
             string text = null;
             if (!locked) text = "Click to resume";
             else if (selecting) text = $"Lift   {lift+101}    /    {floor+1}F     [1 - 6]   Select floor     Esc   Cancel";
+            else if (greeting) text = "[E] Talk to grandmother";
             else if (station.HasValue)
                 text = station.Value switch
                 {

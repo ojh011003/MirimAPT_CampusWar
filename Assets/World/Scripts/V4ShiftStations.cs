@@ -1,10 +1,10 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Mirim.World
 {
     // The guard desk, apartment door and recycling enclosure are part of the V4 mesh.
-    // Only the two handheld desk props are added when a shift starts.
+    // Runtime props and equipment collision volumes are owned by the loaded shift.
     internal sealed class V4ShiftStations
     {
         private readonly GameObject props;
@@ -13,12 +13,27 @@ namespace Mirim.World
 
         public V4ShiftStations(Scene scene)
         {
-            props = new GameObject("Shift desk props");
+            props = new GameObject("Shift world objects");
             SceneManager.MoveGameObjectToScene(props, scene);
+            // Bounds in V4 world metres. Keep the passage between the two exercise
+            // stations clear. Their bars and pedals are spread across art meshes.
+            Equipment("Exercise bars", new Vector3(.50f,1.05f,10.50f), new Vector3(2.66f,2.10f,.16f));
+            Equipment("Exercise pedals", new Vector3(4.50f,.80f,10.09f), new Vector3(2.62f,1.60f,.99f));
+            Equipment("Left swing seat and chains", new Vector3(-.95f,1.30f,-4), new Vector3(.83f,2.60f,.38f));
+            Equipment("Right swing seat and chains", new Vector3(.95f,1.30f,-4), new Vector3(.83f,2.60f,.38f));
+            Equipment("Seesaw", new Vector3(0,.37f,0), new Vector3(3.30f,.74f,.52f));
             intercom = DeskProp("Intercom", new Vector3(-5.72f,.94f,-22.22f),
                 new Vector3(.30f,.18f,.20f), Color.gray);
             parcel = DeskProp("Parcel", new Vector3(-7.65f,1f,-22.25f),
                 new Vector3(.40f,.40f,.30f), new Color(.63f,.44f,.24f));
+        }
+
+        private void Equipment(string name, Vector3 center, Vector3 size)
+        {
+            var equipment = new GameObject(name);
+            equipment.transform.SetParent(props.transform, false);
+            equipment.transform.position = center;
+            equipment.AddComponent<BoxCollider>().size = size;
         }
 
         private Collider DeskProp(string name, Vector3 position, Vector3 size, Color color)

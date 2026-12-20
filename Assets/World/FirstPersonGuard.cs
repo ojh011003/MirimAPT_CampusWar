@@ -19,6 +19,8 @@ namespace MirimAPT.World
         private bool released;
         private int lockChangedFrame = -1;
         private WorldInteraction target;
+        private NightShift shift;
+        private bool greeting;
         private Font promptFont;
         private GUIStyle promptStyle;
         private bool korean;
@@ -26,7 +28,7 @@ namespace MirimAPT.World
         private void Awake()
         {
             body = GetComponent<CharacterController>();
-            if (!TryGetComponent<NightShift>(out _)) gameObject.AddComponent<NightShift>();
+            if (!TryGetComponent(out shift)) shift=gameObject.AddComponent<NightShift>();
             eye = GetComponentInChildren<Camera>().transform;
             flashlight = new GameObject("Guard flashlight").AddComponent<Light>();
             flashlight.transform.SetParent(eye, false);
@@ -126,8 +128,10 @@ namespace MirimAPT.World
             }
             bool jump = keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
             Move(direction, running, jump, Time.deltaTime);
-            target = FindTarget();
+            greeting = shift.CanGreet(eye);
+            target = greeting ? null : FindTarget();
             if (keyboard == null) return;
+            if (greeting && keyboard.eKey.wasPressedThisFrame) { shift.Greet(eye); return; }
             if (target && keyboard.eKey.wasPressedThisFrame) GameSignals.Send(target.action);
             if (uiLocked || lockChangedFrame == Time.frameCount) return;
             if (keyboard.fKey.wasPressedThisFrame) flashlight.enabled = !flashlight.enabled;
@@ -138,7 +142,7 @@ namespace MirimAPT.World
         {
             direction = Vector2.ClampMagnitude(direction, 1f);
             Vector3 velocity = (transform.right * direction.x + transform.forward * direction.y)
-                * (running ? runSpeed : walkSpeed);
+                * (running ? runSpeed : walkSpeed) * .8f;
             if (body.isGrounded) fallSpeed = jump ? Mathf.Sqrt(-2f * Physics.gravity.y) : -2f;
             fallSpeed += Physics.gravity.y * dt;
             velocity.y = fallSpeed;
@@ -161,7 +165,7 @@ namespace MirimAPT.World
             float x = Screen.width * .5f;
             float y = Screen.height * .5f;
             GUI.DrawTexture(new Rect(x - 2, y - 2, 4, 4), Texture2D.whiteTexture);
-            if (!target) return;
+            if (!target && !greeting) return;
             if (promptStyle == null)
                 promptStyle = new GUIStyle(GUI.skin.label)
                 {
@@ -169,7 +173,7 @@ namespace MirimAPT.World
                 };
             var rect = new Rect(x - 115, y + 12, 230, 32);
             GUI.DrawTexture(rect, Texture2D.blackTexture);
-            GUI.Label(rect, target.Prompt(korean), promptStyle);
+            GUI.Label(rect, greeting ? (korean ? "[E] 할머니와 대화" : "[E] Talk to grandmother") : target.Prompt(korean), promptStyle);
         }
     }
 }

@@ -1,11 +1,11 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent]
 public sealed class NightShift : MonoBehaviour
 {
-    enum Page { Field, Intercom, Shop, Resident, Ghost, Choice, Result }
+    enum Page { Field, Intercom, Shop, Daily, Resident, Ghost, Choice, Result, WaitCall }
     private static NightShift active;
     public NightShiftState State { get; } = new NightShiftState();
     public string DeliveryGoal { get; set; } = "택배를 전달 지점에 놓으세요.";
@@ -17,6 +17,22 @@ public sealed class NightShift : MonoBehaviour
     private float noticeUntil;
     private bool restarting;
     private bool continued;
+    private ShiftEscort escort;
+    public ResidentRoutine Grandmother => escort ? escort.Grandmother : null;
+    private bool doorChoicePending;
+    private bool heardWaiting;
+    private bool awaitingResident;
+    private string dailyLine;
+    private bool IsDialogue => page==Page.Intercom || page==Page.Daily || page==Page.Resident || page==Page.Ghost || page==Page.WaitCall;
+
+    public bool CanGreet(Transform eye) => page==Page.Field && escort && escort.AimingAtGrandmother(eye);
+
+    public void Greet(Transform eye)
+    {
+        if (!CanGreet(eye) || transitionFrame==Time.frameCount) return;
+        dailyLine=escort.Grandmother.Talk();
+        if (dailyLine!=null) Show(Page.Daily);
+    }
 
     private void OnEnable()
     {
@@ -26,6 +42,7 @@ public sealed class NightShift : MonoBehaviour
     }
     private void Start()
     {
+        if(!TryGetComponent(out escort)) escort=gameObject.AddComponent<ShiftEscort>();
         ui=new ShiftCanvas(transform,Select,Advance,OpenChoice);
         RefreshHud();
     }
@@ -42,6 +59,7 @@ public sealed class NightShift : MonoBehaviour
 
     private void Show(Page next)
     {
+        if(page==Page.Daily && next!=Page.Daily) escort.Grandmother.EndTalk();
         bool locked=page!=Page.Field;
         page=next;
         transitionFrame=Time.frameCount;
@@ -54,17 +72,43 @@ public sealed class NightShift : MonoBehaviour
 
     private void Handle(ActionId action)
     {
+        if(action==ActionId.AtMachineDoor)
+        {
+            if(State.Stage==ShiftStage.FindCarKey && !continued && escort && escort.AtDoor) doorChoicePending=true;
+            return;
+        }
         if(ui==null || page!=Page.Field) return;
         if(Expired()) return;
+        if(awaitingResident) return;
+        if(action==ActionId.Deliver && State.Stage==ShiftStage.DeliverParcel && !escort.AtDelivery)
+        {
+            Notify("할머니와 함께 전달 지점에 도착하세요.","Follow Grandmother to the delivery point.");
+            return;
+        }
+        if(action==ActionId.PickupParcel && State.Stage==ShiftStage.CollectParcel && !escort.Grandmother.AtReception)
+        {
+            Notify("할머니가 경비실 입구로 오고 있습니다.","Grandmother is on her way to the guard office.");
+            return;
+        }
+        if(action==ActionId.EnterMachineRoom && continued && State.Stage==ShiftStage.FindCarKey && deadline<0)
+        {
+            GameSignals.Play(Cue.Reveal,Mission.CarKey);
+            return;
+        }
         if(action==ActionId.Revealed && State.Stage==ShiftStage.FindCarKey && deadline<0)
         {
             deadline=Time.unscaledTimeAsDouble+8;
             return;
         }
         if(Time.frameCount==transitionFrame) return;
-        if(action==ActionId.Intercom && State.Stage==ShiftStage.AwaitIntercom) { Show(Page.Intercom); return; }
+        if(action==ActionId.Intercom && (State.Stage==ShiftStage.AwaitIntercom || State.Stage==ShiftStage.AwaitResidentIntercom))
+        { Show(Page.Intercom); return; }
         if(action==ActionId.Shop && State.CurrentMission==Mission.Parcel) { Show(Page.Shop); return; }
-        if(action==ActionId.AtMachineDoor) { if(!continued) OpenChoice(); return; }
+        if(action==ActionId.CheckDoor && State.Stage==ShiftStage.CheckResidentDoor && !escort.ResidentNearby)
+        {
+            Notify("동행 주민이 도착하면 다시 확인하세요.","Wait for the resident, then check again.");
+            return;
+        }
         Apply(action);
     }
 
@@ -81,12 +125,19 @@ public sealed class NightShift : MonoBehaviour
             return;
         }
         ui.Notice("","");
+        if(action==ActionId.Intercom)
+        {
+            awaitingResident=State.CurrentMission==Mission.Resident;
+            GameSignals.Play(Cue.Spawn,State.CurrentMission);
+        }
+        if(action==ActionId.PickupParcel) GameSignals.Play(Cue.Follow,Mission.Parcel);
+        if(action==ActionId.Deliver) GameSignals.Play(Cue.Dismiss,Mission.Parcel);
         if(action==ActionId.UseCharm)
             GameSignals.Play(previous==Mission.Resident?Cue.Wrong:Cue.Exorcised,previous);
         if(previous!=State.CurrentMission)
         {
-            GameSignals.Play(Cue.Spawn,State.CurrentMission);
-            Show(State.CurrentMission==Mission.Resident?Page.Resident:Page.Ghost);
+            if(State.CurrentMission==Mission.CarKey) GameSignals.Play(Cue.Spawn,Mission.CarKey);
+            Show(State.CurrentMission==Mission.CarKey?Page.Ghost:Page.Field);
         }
         else if(State.Stage==ShiftStage.Result) Finish();
         else Show(Page.Field);
@@ -105,15 +156,20 @@ public sealed class NightShift : MonoBehaviour
     private void Advance()
     {
         if(Time.frameCount==transitionFrame) return;
+        if(page==Page.Daily || page==Page.WaitCall) { Show(Page.Field); return; }
         if(page==Page.Intercom) { Apply(ActionId.Intercom); return; }
         if(page!=Page.Resident && page!=Page.Ghost) return;
         if(line==0) { line=1; transitionFrame=Time.frameCount; DrawPage(); }
-        else Show(Page.Field);
+        else
+        {
+            Show(Page.Field);
+            GameSignals.Play(Cue.Follow,State.CurrentMission);
+        }
     }
     private void Select(int index)
     {
         if(Time.frameCount==transitionFrame || restarting) return;
-        if(page==Page.Intercom || page==Page.Resident || page==Page.Ghost)
+        if(IsDialogue)
         {
             if(index==0) Advance();
             return;
@@ -128,6 +184,8 @@ public sealed class NightShift : MonoBehaviour
             case Page.Choice:
                 if(index==0)
                 {
+                    if(!escort.PlayerAtDoor) { Show(Page.Field); return; }
+                    doorChoicePending=false;
                     bool openDoor=!continued;
                     continued=true;
                     Show(Page.Field);
@@ -176,6 +234,23 @@ public sealed class NightShift : MonoBehaviour
     private void Update()
     {
         if(ui==null || Expired()) return;
+        if(page==Page.Daily && !escort.Grandmother.Talking) Show(Page.Field);
+        if(awaitingResident && page==Page.Field && escort.AtSecondResident)
+        {
+            awaitingResident=false;
+            Show(Page.Resident);
+        }
+        if(!escort.WaitingForPlayer) heardWaiting=false;
+        else if(!heardWaiting && page==Page.Field)
+        {
+            heardWaiting=true;
+            Show(Page.WaitCall);
+        }
+        if(doorChoicePending && page==Page.Field && escort.PlayerAtDoor)
+        {
+            doorChoicePending=false;
+            OpenChoice();
+        }
         if(deadline>=0)
             ui.Timer(Mathf.Max(0,(float)(deadline-Time.unscaledTimeAsDouble)).ToString("0.0")+" s");
         if(noticeUntil>0 && Time.unscaledTime>=noticeUntil) { ui.Notice("",""); noticeUntil=0; }
@@ -183,7 +258,7 @@ public sealed class NightShift : MonoBehaviour
         if(page==Page.Field || Time.frameCount==transitionFrame) return;
         var keys=Keyboard.current;
         if(keys==null) return;
-        if(page==Page.Intercom || page==Page.Resident || page==Page.Ghost)
+        if(IsDialogue)
         {
             if(keys.eKey.wasPressedThisFrame) Advance();
             return;
@@ -203,11 +278,13 @@ public sealed class NightShift : MonoBehaviour
         (string ko,string en) goal=State.Stage switch
         {
             ShiftStage.AwaitIntercom => ("경비실 인터폰에 응답하세요.","Answer the guard office intercom."),
-            ShiftStage.CollectParcel => ("경비실에서 택배를 수령하세요.","Pick up the parcel at the guard office."),
-            ShiftStage.DeliverParcel => (DeliveryGoal,DeliveryGoal.Contains("102")?"Deliver to Building 102, Unit 102.":"Take the parcel to the delivery point."),
+            ShiftStage.CollectParcel => ("할머니가 도착하면 경비실에서 택배를 수령하세요.","When Grandmother arrives, pick up her parcel at the guard office."),
+            ShiftStage.DeliverParcel => ("할머니를 따라가세요. "+DeliveryGoal,DeliveryGoal.Contains("102")?"Follow Grandmother to Building 102, Unit 102 and deliver the parcel.":"Follow Grandmother and deliver the parcel."),
             ShiftStage.BuyCharm => ("경비실 책상에서 부적을 구매하세요.","Buy a charm at the guard desk."),
-            ShiftStage.CheckResidentDoor => ("분리수거장을 확인하세요.","Check the recycling area."),
-            ShiftStage.FindCarKey => (continued?"기계실 안으로 들어가세요.":"차 키 민원 · R 부적 / Esc 민원 선택",continued?"Enter the machine room.":"Missing key: R for charm / Esc for options"),
+            ShiftStage.AwaitResidentIntercom => ("경비실 인터폰으로 아저씨의 전화를 받으세요.","Answer the man's call at the guard office intercom."),
+            ShiftStage.CheckResidentDoor when awaitingResident => ("경비실 앞으로 오는 아저씨를 만나세요.","Meet the man outside the guard office."),
+            ShiftStage.CheckResidentDoor => ("아저씨와 함께 분리수거장 문을 확인하세요.","Check the recycling door with the man."),
+            ShiftStage.FindCarKey => (continued?"기계실 안으로 들어가세요.":"주민을 따라 지하 기계실로 가세요.",continued?"Enter the machine room.":"Follow the resident to the basement machine room."),
             _ => ("근무 결과","Shift report")
         };
         var (stats,enStats)=Stats();
@@ -219,8 +296,32 @@ public sealed class NightShift : MonoBehaviour
         var next=("다음 · E","Next / E");
         switch(page)
         {
+            case Page.WaitCall:
+                bool grandmother=State.CurrentMission==Mission.Parcel;
+                ui.Page(grandmother?"할머니":"아저씨",grandmother?"Grandmother":"Man",
+                    grandmother?"경비 양반, 왜 안 와?":"안 오세요?",
+                    grandmother?"Officer, why aren't you coming?":"Are you coming?",("닫기 · E","Close / E"));
+                break;
+            case Page.Daily:
+                string translation=dailyLine switch
+                {
+                    "경비 양반, 오늘도 고생이 많네." => "Working hard again tonight, officer?",
+                    "밤에는 바람이 좀 차네." => "The wind gets chilly at night.",
+                    "나이 먹으니까 잠도 잘 안 와." => "Sleep doesn't come easily at my age.",
+                    "따뜻하게 입고 다녀." => "Make sure you dress warmly.",
+                    "나는 조금 걷다가 들어가려고." => "I'll walk a little before heading in.",
+                    _ => dailyLine
+                };
+                ui.Page("할머니","Grandmother",dailyLine,translation,("닫기 · E","Close / E"));
+                break;
             case Page.Intercom:
-                ui.Page("경비실 인터폰","Intercom","경비실이죠? 택배 하나 맡겼어요. 전달 부탁드릴게요.","Guard office? I left a parcel with you. Could you deliver it?",next);
+                if(State.Stage==ShiftStage.AwaitResidentIntercom)
+                {
+                    ui.Page("아저씨 · 인터폰","Man / Intercom","경비실이죠? 지금 경비실 앞으로 갈게요. 같이 좀 가 주세요.",
+                        "Guard office? I'll meet you out front. Could you come with me?",next);
+                    break;
+                }
+                ui.Page("할머니 · 택배 민원","Grandmother / Parcel","경비 양반, 나야. 전달을 부탁할 택배가 하나 있어. 지금 경비실로 갈게.","Officer, it's me. I have a parcel for you to deliver. I'll meet you at the guard office.",next);
                 break;
             case Page.Shop:
                 bool afford=State.Coins>=NightShiftState.CharmPrice;
@@ -228,16 +329,18 @@ public sealed class NightShift : MonoBehaviour
                     $"One charm: 100 coins\nBalance: {State.Coins}"+(afford?"":" (insufficient)"),("1   구매","1   Buy"),("2   닫기","2   Close"));
                 break;
             case Page.Resident:
-                ui.Page("주민 · 분리수거장","Resident / Recycling",line==0?"문이요? 글쎄요, 어디였더라…":"아, 분리수거장 문이요. 닫혔는지 같이 봐 주세요.",
+                ui.Page("아저씨 · 분리수거장","Man / Recycling",line==0?"문이요? 글쎄요, 어디였더라…":"아, 분리수거장 문이요. 닫혔는지 같이 봐 주세요.",
                     line==0?"The door? Well, let me think...":"Ah, the recycling door. Could you check whether it is shut?",next);
                 break;
             case Page.Ghost:
-                ui.Page("주민 · 차 키","Resident / Car key",line==0?"지하 2층에 차를 댔는데 키가 없네요.":"아뇨, 지하 1층이요. 처음부터 1층이라고 했잖아요.",
+                ui.Page("아저씨 · 차 키","Man / Car key",line==0?"지하 2층에 차를 댔는데 키가 없네요.":"아뇨, 지하 1층이요. 처음부터 1층이라고 했잖아요.",
                     line==0?"I parked on basement level two. My key is missing.":"No, basement level one. I said level one from the start.",next);
                 break;
             case Page.Choice:
-                ui.Page("차 키 민원","Missing car key","주민을 따라 기계실로 들어갈까요?","Follow the resident into the machine room?",
-                    ("1   계속","1   Continue"),("2   업무 중단","2   End shift"),
+                bool atDoor=escort.PlayerAtDoor;
+                ui.Page("차 키 민원","Missing car key",atDoor?"주민을 따라 기계실로 들어갈까요?":"주민과 동행 중입니다.",
+                    atDoor?"Follow the resident into the machine room?":"You are accompanying the resident.",
+                    atDoor?("1   계속","1   Continue"):("1   동행 복귀","1   Return"),("2   업무 중단","2   End shift"),
                     State.Charms>0?("3   퇴마","3   Use charm"):("부적 없음","No charm"));
                 ui.SetOptionAvailable(2,State.Charms>0);
                 break;
