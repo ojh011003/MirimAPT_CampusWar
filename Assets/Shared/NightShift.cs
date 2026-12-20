@@ -34,6 +34,14 @@ public sealed class NightShift : MonoBehaviour
         if (dailyLine!=null) Show(Page.Daily);
     }
 
+    private bool inOpening;
+    public bool CanOpen => page == Page.Field && deadline < 0 && !restarting && transitionFrame != Time.frameCount;
+    public void SetOpening(bool value)
+    {
+        inOpening = value;
+        ui?.ShowHud(!value);
+    }
+
     private void OnEnable()
     {
         if (active && active != this) { enabled=false; return; }
@@ -44,6 +52,7 @@ public sealed class NightShift : MonoBehaviour
     {
         if(!TryGetComponent(out escort)) escort=gameObject.AddComponent<ShiftEscort>();
         ui=new ShiftCanvas(transform,Select,Advance,OpenChoice);
+        ui.ShowHud(!inOpening);
         RefreshHud();
     }
     private void OnDisable()
@@ -77,7 +86,7 @@ public sealed class NightShift : MonoBehaviour
             if(State.Stage==ShiftStage.FindCarKey && !continued && escort && escort.AtDoor) doorChoicePending=true;
             return;
         }
-        if(ui==null || page!=Page.Field) return;
+        if(inOpening || ui==null || page!=Page.Field) return;
         if(Expired()) return;
         if(awaitingResident) return;
         if(action==ActionId.Deliver && State.Stage==ShiftStage.DeliverParcel && !escort.AtDelivery)
@@ -233,7 +242,7 @@ public sealed class NightShift : MonoBehaviour
 
     private void Update()
     {
-        if(ui==null || Expired()) return;
+        if(inOpening || ui==null || Expired()) return;
         if(page==Page.Daily && !escort.Grandmother.Talking) Show(Page.Field);
         if(awaitingResident && page==Page.Field && escort.AtSecondResident)
         {

@@ -49,7 +49,7 @@ foreach(var nm in new[]{"Station","Sedan","Utility","City"}){
  if(screens.Any(t=>!t))throw new System.Exception("screen");
  root.AddComponent<PatrolFeeds>().panels=screens;
  Solid(new Vector3(0,.405f,0),new Vector3(2.76f,.81f,.73f));
- Solid(new Vector3(-.837f,.47f,.782f),new Vector3(.54f,.94f,.5f));
+ Solid(new Vector3(0,.47f,.782f),new Vector3(.54f,.94f,.5f));
  }else{
  Solid(new Vector3(0,.55f,0),new Vector3(nm=="City"?1.61f:1.83f,.88f,nm=="City"?3.7f:4.39f));
  Solid(new Vector3(0,1.17f,.19f),new Vector3(nm=="City"?1.39f:1.6f,nm=="Utility"?1.04f:.67f,2.44f));

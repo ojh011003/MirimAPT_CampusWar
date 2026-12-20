@@ -45,3 +45,11 @@ MirimV4.prefab을 복사한 별도 검사 프로젝트에서 위치 (1, −3.8, 
 - Blender 5.3.1 백그라운드 bpy와 NumPy, Pillow로 연령별 베이스 변형, 부위별 의상 피팅, UV에 맞춘 직물·꽃무늬·피부 맵 작성, 헤어와 장식 메시, 골격과 모션을 제작했다. 얼굴은 OpenAI ImageGen으로 만든 가상 성인 4인의 자료를 눈·코·입 기준으로 UV에 투영했다. 사람은 여성·남성 각각의 연령 모프와 체형을 사용했다. 괴물은 독립적인 단면과 곡면, 힘줄·갑각·치열, 전용 골격으로 직접 제작했다. 명찰은 Windows 맑은 고딕으로 래스터화했고 폰트 파일을 배포하지 않는다.
 - 기존 남성 제작에서 채택한 [MakeHuman 데이터](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data) 중 base.obj, asian 및 universal 여성·남성 연령·체형, head, cheek, stomach 모프와 기본 골격·웨이트를 사용했다. [MakeHuman System Assets CC0](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) 중 middleage 및 old asian female/male, short04, eyebrow009, high-poly eyes, brown_eye, male_casualsuit01·03·05, shoes04·05를 피팅하거나 재질 제작에 사용했다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 범위의 모델과 맵이며 다른 캐릭터의 모션을 다운로드하지 않았다.
 - Codex 작업 기록은 위의 실제 렌더와 검증 로그에 남겼다. 기존 아저씨는 요청에 따라 구형 Fabric.blend와 ResidentFabric_HDRP.unitypackage를 정리했다. 기존 아저씨 README의 구형 원본을 이용한 비교 재현 단계는 현재 작업 트리에서 바로 실행할 수 없다. 최신 Portrait 원본과 현재 Unity FBX, Resident.prefab의 해시는 동일하게 유지했다.
+
+## InkFace · 검은 눈의 여성 귀신 두상
+
+[원본](InkFace/InkFace.blend) · [정면](InkFace/Front.png) · [반측면](InkFace/Turn.png) · [측면](InkFace/Profile.png) · [URP](InkFace/Unity.png) · [프리팹](../../Assets/ActorArt/InkFace/InkFace.prefab)
+
+사용자가 선택한 대화 내 OpenAI 생성 이미지 InkFace/Reference.png를 피부와 귀의 UV 투영에 사용했다. 자체 제작 메시와 파생 재질로 미림아파트 게임 내 사용과 내부 검토용이다. 외부 배포 에셋은 없다. 정적 두상 84,854삼각형, 높이 약 24cm, Unity 전방 +Z. 양눈과 귀는 각각 독립 메시다. 모발과 검은 눈물은 피부 표면에 표현했다. 원본 음영이 일부 남아 있고 뒷머리는 추정 형상이다.
+
+재생성은 저장소 아래 Temp/InkFaceQA에 URP 17.7 검사용 프로젝트를 만들고 Assets/Settings와 ProjectSettings/QualitySettings.asset을 복사한 뒤 Assets/ActorArt/InkFace 폴더를 준비한다. 이 문서 기준 InkFace/surface.py를 Python 3과 NumPy, Pillow로 실행한 다음 Blender 5.3에서 -b --factory-startup -P 옵션으로 InkFace/build.py를 실행한다. 원본과 렌더가 갱신된다. 검사용 Assets/Editor에 InkFace/Assemble.cs를 복사하고 Unity 배치 모드에서 -executeMethod Assemble.Run으로 검사한다. 갱신 시에는 기존 InkFace 폴더와 .meta를 먼저 검사 프로젝트에 복사해 GUID를 유지한다.

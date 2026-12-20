@@ -4,17 +4,31 @@ using UnityEngine.SceneManagement;
 namespace Mirim.World
 {
     // The guard desk, apartment door and recycling enclosure are part of the V4 mesh.
+    // The phone and charms are modeled in Station.fbx.
     // Runtime props and equipment collision volumes are owned by the loaded shift.
     internal sealed class V4ShiftStations
     {
         private readonly GameObject props;
         private readonly Collider intercom;
-        private readonly Collider parcel;
+        private readonly Collider parcel, charms;
 
         public V4ShiftStations(Scene scene)
         {
             props = new GameObject("Shift world objects");
             SceneManager.MoveGameObjectToScene(props, scene);
+            Collider Target(string name, Vector3 center, Vector3 size)
+            {
+                var target = new GameObject(name);
+                target.transform.SetParent(props.transform, false);
+                target.transform.position = center;
+                var box = target.AddComponent<BoxCollider>();
+                box.size = size;
+                return box;
+            }
+            intercom = Target("Intercom", new Vector3(-5.369f,.895f,-22.396f), new Vector3(.32f,.18f,.31f));
+            charms = Target("Charm stand", new Vector3(-5.828f,.926f,-22.327f), new Vector3(.248f,.232f,.172f));
+            parcel = DeskProp("Parcel", new Vector3(-7.69f,.98f,-22.365f),
+                new Vector3(.346f,.34f,.30f), new Color(.63f,.44f,.24f));
             // Bounds in V4 world metres. Keep the passage between the two exercise
             // stations clear. Their bars and pedals are spread across art meshes.
             Equipment("Exercise bars", new Vector3(.50f,1.05f,10.50f), new Vector3(2.66f,2.10f,.16f));
@@ -22,10 +36,6 @@ namespace Mirim.World
             Equipment("Left swing seat and chains", new Vector3(-.95f,1.30f,-4), new Vector3(.83f,2.60f,.38f));
             Equipment("Right swing seat and chains", new Vector3(.95f,1.30f,-4), new Vector3(.83f,2.60f,.38f));
             Equipment("Seesaw", new Vector3(0,.37f,0), new Vector3(3.30f,.74f,.52f));
-            intercom = DeskProp("Intercom", new Vector3(-5.72f,.94f,-22.22f),
-                new Vector3(.30f,.18f,.20f), Color.gray);
-            parcel = DeskProp("Parcel", new Vector3(-7.65f,1f,-22.25f),
-                new Vector3(.40f,.40f,.30f), new Color(.63f,.44f,.24f));
         }
 
         private void Equipment(string name, Vector3 center, Vector3 size)
@@ -54,8 +64,7 @@ namespace Mirim.World
             if (hit.collider == intercom) return ActionId.Intercom;
             if (hit.collider == parcel) return ActionId.PickupParcel;
             if (!hit.collider) return null;
-            if (hit.collider.name == "Ground-Guard_Solid_Wood" && hit.point.z < -22.1f)
-                return ActionId.Shop;
+            if (hit.collider == charms) return ActionId.Shop;
             if (door && door.label == "102   /   102" && stage == ShiftStage.DeliverParcel)
                 return ActionId.Deliver;
             if (hit.collider.name.StartsWith("Ground-Recycling_Solid_", System.StringComparison.Ordinal))

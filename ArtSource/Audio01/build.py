@@ -9,10 +9,10 @@ OUT = Path(__file__).parent
 PEAK = dict(guard_step=-6, resident_step=-9, door_open=-6, door_close=-4, courtyard_rain=-13)
 
 
-def master(name, samples):
+def master(name, samples, stereo=False, loop=False):
     x = np.asarray(samples, dtype=float).reshape(len(samples), -1)
-    loop = name == 'courtyard_rain'
-    assert x.shape[1] == (2 if loop else 1) and np.isfinite(x).all()
+    loop = loop or name == 'courtyard_rain'
+    assert x.shape[1] == (2 if loop or stereo else 1) and np.isfinite(x).all()
     x = x - x.mean(axis=0)
     if not loop:
         x[:48] *= np.linspace(0, 1, 48)[:, None]
