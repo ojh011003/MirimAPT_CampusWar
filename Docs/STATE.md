@@ -71,6 +71,16 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 
 [Blender 원본·비교 렌더·출처](../ArtSource/Actors/CH_Resident_Man/README.md) · [표시용 프리팹](../Assets/ActorArt/Prefabs/Resident.prefab). 사용자 선택에 따라 팀 캐릭터 경로에 배치했다. 이전 캐릭터 stash는 보존했다. 4K 피부, 눈가·이마 주름, 수염 자국과 모공, 2K 모발 결 및 관자놀이 흰머리를 적용했다. Blender 5.3.1에서 메시·UV·의상·리그와 Idle/Walk 곡선 일치 확인. 별도 Unity 6000.7.1f1 URP 17.7.0 Linear에서 수정 전후 5개 구도 렌더 및 Humanoid 대기↔보행 전환 검사 통과. FBX와 의상 이미지 해시 일치. 실제 씬이나 빌드에는 연결하지 않았다. 다음은 통합 담당자가 ArtMount에서 복도 조명 아래 근접 시 헤어 경계와 눈가를 확인하는 일이다.
 
+## VFX 시연 · 2026-12-20
+- Assets/NightVFX/NightDemo.unity를 열고 Play 후 Reveal, Exorcised, Wrong, Death, Stop으로 시연한다. URP용 자체 제작 셰이더와 Particle System 사용. SampleScene은 변경하지 않았다.
+- Unity 6000.7.1f1 복사본에서 컴파일 및 GameSignals 신호 순회, 부적 표시와 재질 복구 검사 통과. 종료 시 Light 참조 오류 수정 후 재검사 통과. 복사본의 UnityEditor.Search 인덱싱 예외는 남아 있다.
+- 배치 검사로 화면 품질과 빌드는 미검증. 다음은 통합 씬에서 실제 주민과 조명, 열쇠를 연결하고 demo를 끈 뒤 단서 가독성을 확인한다.
+
+### 대사 시스템 초안 · 2026-12-20
+- 첨부 상황별 대사 문서의 임시안을 기준으로 `Assets/Dialogue/DialogueLine.cs`에 ScriptableObject 대사표와 `DialoguePresenter.Play(key)` 호출/UI를 추가했다. 담당자의 동행 상태 파일과 `GameSignals`는 수정하지 않았다.
+- 개별 대사 키의 ScriptableObject 데이터 생성, 씬 배치, 이벤트 연결, 실제 렌더/플레이는 아직 미검증이다. 대사 문서의 신규 제안은 확정 규칙으로 취급하지 않았다.
+- 다음 한 가지: 팀 통합 담당자가 원하는 이벤트 키와 완료 순서를 정한 뒤 대사표를 채우고 실제 호출부에 연결한다.
+
 ### 캐릭터 5종과 기계실 교체 검사 · 2026-12-20
 
 [원본·프리팹·출처·검증](../ArtSource/Actors/README.md) · [6인 비교](../ArtSource/Actors/CastQA/CastLineup.png) · [기계실 돌진](../ArtSource/Actors/CastQA/RoomLunge.png)
@@ -78,3 +88,25 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 - ArtSource/Actors와 Assets/ActorArt에 ResidentAlt, ResidentGrandmother, Guard, GhostDisguised, GhostRevealed를 추가했다. 요청에 따라 기존 아저씨의 이전 Fabric 원본과 구형 HDRP 패키지만 삭제했다. 최신 Portrait 원본, FBX, Resident 프리팹 해시 유지 확인.
 - Blender 5.3.1 원본 재개방과 6인 렌더, Unity 6000.7.1f1 복사본에서 URP/HDRP 렌더 및 URP Animator 대기↔보행, 경비원 손가락 변형, 두 귀신 프리팹 교체, 그림자 끄기, Lunge 검사 통과. 네 사람은 각자 51본 Humanoid, 본색형은 턱과 손가락을 포함한 40본 Generic이다. 실제 팀 프로젝트는 URP를 유지하고 HDRP 교체 재질은 ArtSource에만 뒀다.
 - V4 기계실 사본 (1, −3.8, −19.95), +Z 기준 변형 경계 상자와 벽·천장 충돌 0/75회. 2.29m 문을 지난 뒤 본색형으로 바꿔야 한다. 확대 시 헤어 카드와 관절 경계가 남는다. 실제 게임 이벤트, 빌드와 성능은 미검증이다. 다음은 통합 담당자가 ArtMount 교체와 플레이어 카메라에서 돌진 타이밍을 확인하는 일이다.
+
+### 캐릭터 음성 준비
+- Tools/Voice에 첨부 대본의 발화 79개와 제작 ID, 예정 WAV 경로, 화자 5명의 Voice와 샘플 후보 15개를 저장했다. ID 중복 및 샘플 참조 검사 통과. 공식 권장 모델 gpt-realtime-2.1-mini를 선택했다. 현재 API 키가 없어 모델 접근과 청취는 미확인. 다음은 키 설정 뒤 Tools/Voice/check_access.ps1 실행이다.
+
+### 캐릭터 음성 샘플
+- 공식 OpenAI API 모델 접근 확인. Tools/Voice/generate_samples.ps1로 화자별 3개, 총 15개 WAV 제작. 모든 출력 전사와 원문 대조(공백·문장부호 제외), PCM 24 kHz 모노 16비트 및 무음·클리핑 검사 통과. 귀신 3개에 저음 레이어와 잔향 적용. Tools/Voice/samples.html에서 청취 가능. Unity 편집기 재생은 미검증. 다음은 한국어 발음·캐스팅 청취 승인 후 남은 64개 제작.
+
+### 캐릭터 음성 샘플 2차
+- 5명 15줄의 상황별 연기를 direction-v2.json으로 재설정했다. generate_samples.ps1 -Take2로 생성한 원문 일치 테이크를 기존 WAV 경로에 반영했다. 전사 대조와 PCM 규격·클리핑 검사 완료. 이전 테이크는 Tools/Voice/previous, 비교 청취는 Tools/Voice/samples.html. 실제 연기 선호도 및 Unity 씬 재생은 미확인. 다음은 새 샘플 청취 검토.
+
+### 캐릭터 음성 샘플 3차 · 모델 비교
+- gpt-realtime-2.1로 5명 15줄 생성. Tools/Voice/direction-v3.json의 상황별 지시, 기존 화자 Voice와 귀신 효과 사용. generate_samples.ps1 -Take3으로 재현. Tools/Voice/auditions/take3에 별도 보관. 15개 전사 원문 대조·WAV 형식 확인. samples.html에서 2차와 비교 청취 후 게임용 테이크를 선정한다.
+
+### GPT-4o mini TTS 비교 샘플
+- Tools/Voice/generate_tts.mjs로 5명 15개를 공식 Speech API에서 합성. 3차와 같은 화자 Voice·장면별 지시·후처리 사용. auditions/gpt-4o-mini-tts와 samples.html에 반영. 파일 수 및 WAV 규격 확인, 한국어 발음과 감정은 청취 검토 대기. 다음은 모델 선택.
+
+### 음성 캐스팅 · 할머니부터 개별 검토
+- 사용자가 지정한 [할머니 연기 참고 영상](https://www.youtube.com/shorts/vaRt6TlTU-E). YouTube에서 제목을 확인했고 이번 세션은 오디오 입력을 지원하지 않아 실제 음색·억양은 미확인. 다음은 사용자에게 인상적인 말투를 확인한 뒤 MIR_01_08 한 줄로 기존 gpt-4o-mini-tts 샘플과 비교한다.
+
+- 할머니 개별 샘플 · 사용자 지정 ‘쉰 느낌’으로 gpt-realtime-2.1-mini / sage, MIR_01_08 한 줄 생성. generate_samples.ps1 -GrandmotherHusky. 원문 전사 대조 및 WAV 확인. samples.html 할머니 완료에서 청취 후 강도 결정.
+
+- 할머니 강도 비교 · MIR_01_08을 Realtime mini / sage로 더 걸걸하게 재생성했다(-GrandmotherTone gravelly). 원문 전사와 WAV 확인. samples.html에서 살짝 쉰 버전과 함께 청취 후 강도 선택.
