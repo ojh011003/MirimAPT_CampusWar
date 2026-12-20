@@ -15,7 +15,7 @@ public static class EnvironmentBuild {
  static Transform parent;
  static Vector3 origin;
  static float yaw;
- static Texture2D Tex(string id)=>AssetDatabase.LoadAssetAtPath<Texture2D>(root+"Textures/"+id+".png");
+ static Texture2D Tex(string id)=>AssetDatabase.LoadAssetAtPath<Texture2D>(root+"Textures/"+id+".png") ?? AssetDatabase.LoadAssetAtPath<Texture2D>(root+"Textures/"+id+".jpg");
  static void Paint(string id,string hex,float gloss=.32f,float metal=0,string print=null,float tile=1,bool glow=false){
  var m=new Material(Shader.Find("Universal Render Pipeline/"+(glow?"Unlit":"Lit")));
  ColorUtility.TryParseHtmlString("#"+hex,out var col);m.color=col;
@@ -30,7 +30,8 @@ public static class EnvironmentBuild {
  }
  static void Part(string mat,float x,float y,float z,float w,float h,float d,string shape="Cube",float rx=0,float ry=0,float rz=0){
  if(!groups.ContainsKey(mat))groups[mat]=new();
- groups[mat].Add(new CombineInstance{mesh=Resources.GetBuiltinResource<Mesh>(shape+".fbx"),transform=Matrix4x4.TRS(new(x,y,z),Quaternion.Euler(rx,ry,rz),new(w,shape=="Cylinder"?h/2:h,d))});
+ var primitive=Resources.GetBuiltinResource<Mesh>(shape+".fbx");var size=primitive.bounds.size;
+ groups[mat].Add(new CombineInstance{mesh=primitive,transform=Matrix4x4.TRS(new(x,y,z),Quaternion.Euler(rx,ry,rz),new(w/size.x,h/Max(.001f,size.y),d/Max(.001f,size.z)))});
  }
  static void Disc(string m,float x,float y,float z,float dia,float thick,float rx=90,float rz=0)=>Part(m,x,y,z,dia,thick,dia,"Cylinder",rx,0,rz);
  static void Print(string m,float x,float y,float z,float w,float h,float rx=0,float ry=0)=>Part(m,x,y,z,w,h,1,"Quad",rx,ry);
@@ -52,6 +53,7 @@ public static class EnvironmentBuild {
  }
  static void Make(){
  foreach(var s in "Notice Warning Memo Plate Guide".Split(' '))Paint(s,"ffffff",.21f,0,s);
+ foreach(string id in new[]{"gym","garage","entry","house"})Paint(id,"99caca",0,0,id,1,true);
  Paint("Concrete","ffffff",0,0,"Pour",.25f);Paint("Cream","fff5df",0,0,"Pour",.32f);
  Paint("Tar","dddddf",0,0,"Road",.26f);Paint("Tile","ffffff",0,0,"Glaze",.29f);
  Paint("Jade","ffffff",0,0,"Enamel",.5f);Paint("Blue","89b6ef",0,0,"Enamel",.5f);
@@ -87,8 +89,7 @@ public static class EnvironmentBuild {
  Part("Rubber",x,.014f,-.05f,.28f,.025f,.18f);
  for(int k=0;k<4;k++){
  float a=x-.122f+.244f*(k%2),b=.31f+.18f*(k/2)-.09f;
- Part(k==3?"Ash":"LCD",a,b,.107f,.238f,.172f,.004f);
- for(int j=0;j<6;j++)Part("Ink",a+(j-2.5f)*.03f,b,.111f,.007f,.073f+j*.012f,.003f);
+ Print(new[]{"gym","garage","entry","house"}[(k+2*i)%4],a,b,.107f,.238f,.172f,0,180);
  Part("Signal",a+.085f,b+.068f,.112f,.033f,.006f,.003f);}
  }
  Part("Rubber",-.53f,.015f,.235f,.52f,.03f,.15f);
@@ -135,8 +136,9 @@ public static class EnvironmentBuild {
  foreach(int k in new[]{-1,1})Part("Amber",k*.636f,1.13f,0,.037f,2.23f,.021f);
  Save("MachineDoor");
  foreach(int k in new[]{-1,1}){
- Disc("Steel",0,1.58f,-.081f,.203f,.042f);
+ if(k==1)Disc("Steel",0,1.58f,-.081f,.203f,.042f);
  Disc("Amber",k*.51f,1.58f,-.105f,.06f,.198f);Disc("Rubber",k*.51f,1.58f,-.139f,.071f,.14f);
+ if(k==1){Disc("Ink",0,1.58f,-.107f,.13f,.018f);Disc("Amber",0,1.58f,-.118f,.065f,.014f);}
  for(int i=0;i<5;i++)Disc("Ash",k*.51f,1.58f,-.09f-.022f*i,.074f,.006f);
  }
  Save("Rotor");
@@ -155,6 +157,9 @@ public static class EnvironmentBuild {
  for(int i=0;i<4;i++){
  Part("Paper",.617f,.443f,-.655f+.438f*i,.023f,.735f,.426f);
  Part("Steel",.645f,.715f,-.655f+.438f*i,.042f,.032f,.172f);}
+ for(int i=0;i<3;i++)Part("Steel",.607f,1.651f,-.56f+i*.54f,.037f,.024f,.19f);
+ Part("Steel",.36f,.948f,-.43f,.416f,.012f,.532f);Part("Ash",.36f,.956f,-.43f,.358f,.005f,.472f);
+ Disc("Steel",.345f,.961f,-.37f,.068f,.006f,0);
  Disc("Steel",.181f,1.076f,-.43f,.034f,.29f,0);
  Disc("Steel",.288f,1.214f,-.43f,.034f,.225f,0,90);
  Disc("Steel",.397f,1.189f,-.43f,.04f,.068f,0);
@@ -180,6 +185,10 @@ public static class EnvironmentBuild {
  EditorSceneManager.SaveScene(scene,root+"Review.unity");
  var model=GameObject.Find("Mirim Apartment V4");
  PrefabUtility.UnpackPrefabInstance(model,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+ foreach(var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))if(l.type==LightType.Point && l.color.r>l.color.b){
+ l.color=Color.Lerp(l.color,Color.white,.33f);l.intensity*=.74f;}
+ foreach(string id in new[]{"gym","garage","entry","house"})if(!File.Exists(root+"Textures/"+id+".jpg"))File.Copy(id+".jpg",root+"Textures/"+id+".jpg");
+ AssetDatabase.Refresh();
  Make();
  int count=0;
  foreach(var r in model.GetComponentsInChildren<MeshRenderer>()){
@@ -212,7 +221,7 @@ public static class EnvironmentBuild {
  Put("Kitchen",l,0,c+2.44f);Put("Bed"+((j+b+f)%2==0?"Mint":"Indigo"),r-.92f,0,c+depth*.762f-.425f);
  if((f+j)%2==1)Put("Meal",r-.48f,0,c+2.52f);
  }}
- AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene);Shots();
+ AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene);Shots();ValidateV4.CheckMap();
  }
  static void Picture(Camera camera,string name){
  var rt=new RenderTexture(1280,720,24);
