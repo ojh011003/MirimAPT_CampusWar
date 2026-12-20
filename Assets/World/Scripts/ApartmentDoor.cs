@@ -54,6 +54,13 @@ namespace Mirim.World
             var center = pos + rot * Vector3.Scale(leaf.center, scale);
             Vector3 size = Vector3.Scale(leaf.size, scale);
             var extents = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)) * .5f;
+            // A CharacterController overlap query can under-report the capsule near a panel edge.
+            // Keep escape room along the travel axis while closing, without widening the doorway collider.
+            if (kind == Kind.Bedroom && !IsOpen)
+            {
+                var axis = Quaternion.Inverse(rot) * slide.normalized;
+                extents += new Vector3(Mathf.Abs(axis.x), Mathf.Abs(axis.y), Mathf.Abs(axis.z)) * .105f;
+            }
             int count = Physics.OverlapBoxNonAlloc(center, extents + Vector3.one * .015f,
                 hits, rot, 1 << 2, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)

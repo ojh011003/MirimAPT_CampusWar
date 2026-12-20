@@ -7,7 +7,7 @@ namespace Mirim.World
     public sealed class Patrol : MonoBehaviour
     {
         static readonly Vector3[] Lifts = {
-            new(-18.01f,.8f,1.75f), new(-.78f,.8f,19.81f), new(19.81f,.8f,-.22f)
+            new(-18.01f,.8f,1.75f), new(-.64f,.8f,21.356f), new(21.356f,.8f,-.36f)
         };
         static readonly Key[] Digits = {
             Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6
@@ -94,7 +94,7 @@ namespace Mirim.World
                     if (keys[Digits[i]].wasPressedThisFrame)
                     {
                         Place(Lifts[lift]+Vector3.up*(3*i+.055f),
-                              Quaternion.Euler(0,90+90*lift,0));
+                              Quaternion.Euler(0,lift == 2 ? 180 : 90,0));
                         return;
                     }
                 return;

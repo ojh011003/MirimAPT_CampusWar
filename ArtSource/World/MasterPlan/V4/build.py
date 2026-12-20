@@ -222,14 +222,24 @@ def tower(num,x,y,a):
    for u in (1.57,3.93):box(u,c+1.25,z+1.42,.14,2.5,2.84,'Concrete')
    box(ex,c+2.43,z+1.42,2.5,.14,2.84,'Cream')
    box(ex,c+5.25,z+1.42,2.5,5.5,2.84,'Cream')
-  box(ex,c+.06,z+1.4,2.5 if west else 1.44,.12,2.8,'Ink')
-  for k in (-1,1):trim(ex+.29*k,c-.03,z+1.08,.57,.042,2.16,'Zinc')
-  sign(str(f+1)+' F',ex,c-.06,z+2.49,.28,False,'Gold')
-  trim(ex+.65,c-.06,z+1.35,.085,.06,.18,'Gold')
+  if west:
+   box(ex,c+.06,z+1.4,2.5,.12,2.8,'Ink')
+   for k in (-1,1):trim(ex+.29*k,c-.03,z+1.08,.57,.042,2.16,'Zinc')
+   sign(str(f+1)+' F',ex,c-.06,z+2.49,.28,False,'Gold')
+   trim(ex+.65,c-.06,z+1.35,.085,.06,.18,'Gold')
+  else:
+   # Surface-mounted lift on the left return. Keep both flights clear.
+   box(-1.3758,c+.7,z+1.4,.0216,1.36,2.8,'Ink')
+   for k in (-1,1):trim(-1.335,c+.7+.273889*k,z+1.08,.042,.538333,2.16,'Zinc')
+   trim(-1.305,c+1.31389,z+1.35,.06,.08028,.18,'Gold')
+   area(tag,*(P+R@V((-1.305,c+.7,0)))[:2],a+pi/2)
+   sign(str(f+1)+' F',0,0,z+2.49,.28,False,'Gold')
+   group(str(f+1)+'F')
   trim(0,.68,z+2.74,1.05,.18,.07,'Tube');light(0,.78,z+2.6,28,'ice')
   # switchback stair / 1.40 + 2.70 + 1.40
   for k in (-1,1):box(k*1.445,c+2.75,z+1.5,.11,5.5,3,'Cream')
   box(0,c+2.75,z+1.5,.1,2.7,3,'Jade')
+  if not west and f==0:box(-.72,c+1.34,z+1.4,1.34,.12,2.8,'Cream')
   box(0,c+5.45,z+1.5,2.8,.1,3,'Cream')
   slab(-1.39,1.39,c+4.10,c+5.4,z+1.5)
   for j in range(9):
@@ -256,7 +266,7 @@ def tower(num,x,y,a):
  box(0,c+5.44,20.24,2.8,.12,2.88,'Cream')
  box(0,c+2.75,21.74,3.2,5.7,.12,'Concrete')
  box(0,c+2.75,19.3,.12,2.7,1,'Ink')
- box(.75,c+4.12,19.3,1.32,.08,1,'Ink')
+ # Leave headroom over the switchback landing.
  box(.72,c+1.41,19.3,1.32,.075,1,'Ink')
  box(0,c+.06,21.31,1.32,.12,.7,'Jade')
  hinge('Roof',-.65,c-.015,18.8,1.3,2.13,'Jade',-pi/2)
