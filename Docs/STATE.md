@@ -139,3 +139,56 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 기본 uGUI HUD·인터폰·대화·상점·민원 선택·8초 표시·결과·씬 재시작을 연결했다. 현재 main에 누락됐던 3단계 상태 관리자와 V4 월드 상호작용도 연결했다. 씬과 맵 프리팹 직접 편집 없음. Unity 6000.7.1f1 에디터와 Windows x64 실행 파일에서 한글 렌더, 클릭·Enter·번호키 입력, 구매 연타 방지, UI 입력 잠금, 결과·재시작·EventSystem 1개·영문 대체를 확인했다. 응답 타이머는 Revealed를 수신해 시작한다. 검증은 가상 입력과 월드 신호 주입으로 수행했다. 에디터 Search 초기화 예외 1건, UI 시나리오·빌드·exe 종료 코드 0. 화면과 로그는 Logs/Stage4UI에 있다. 다음은 5단계 더미 주민 동행이다.
 
 - 대화 조작 갱신 · 인터폰·주민·귀신 대화는 클릭 또는 E로 진행한다. V4 복사본 Play Mode에서 최초 E 장기 누름 시 대화 유지, Enter 무반응, 새 E 한 번당 한 줄 진행 확인. 검사 로그는 Logs/DialogueE.log. 두 브랜치의 NightShift.cs 해시 동일.
+
+### 경비실 착석과 CCTV 6채널 · 2026-12-20
+- MirimV4의 PatrolFeeds.cs, Patrol.cs, V4ShiftStations.cs 변경. 씬·프리팹 수정 없이 런타임 카메라 하우징과 거치대 직접 생성. 외부 자료 없음. 의자 근처에서 의자를 보며 E, A/D·화살표·휠 또는 숫자 1~3으로 두 채널씩 선택, Space로 좌·우 확대와 전체 순환, E·Esc 원위치. 1 [주차장·기계실](../ArtSource/Patrol01/WatchParking.png), 2 [102동 102호·분리수거장](../ArtSource/Patrol01/WatchDelivery.png), 3 [경비실 입구·놀이터](../ArtSource/Patrol01/WatchEntrance.png). 6m 이내 두 화면만 순차 갱신. 768×432 채널당 착석 시 최대 약 10Hz, 평상시 4Hz.
+- Temp/PlayWindow 6000.7.0f1 URP에서 야간 UI와 가상 키보드로 착석, 채널 변경과 확대, 이동 차단, E·Esc 복귀, 대화 잠금 시 복귀·재진입 차단 확인. 인터폰·택배·새 책상 상점 레이 판정 확인. 가상 키보드 제거. 콘솔 오류 0. 원본·미리보기 수정 코드 일치. 지정 6000.7.1f1 Windows 빌드와 실제 주민 동행 미검증. 다음은 주민 민원 동선에서 채널별 시야 확인.
+
+### 운동화 5차 청취안
+- ArtSource/Audio01/walk_v5.py, StepsV5, build.py 스테레오 단발 출력 옵션. [합성 근거와 재생성](SOUND.md). 7개 배합 청취 후 선택한 운동화 8종과 스테레오 미리듣기 PCM 재읽기·클리핑 검사 통과. 최종 비교본 청취. V1~4 보존. 원본 제작 범위라 Unity에 연결하거나 빌드하지 않았다. 다음은 보행 시 타격감과 반복감 청취 확인.
+
+- CCTV 야간 배경 수정 · PatrolFeeds.cs에서 렌더 직전 플레이어 카메라의 clearFlags와 backgroundColor를 공유. 6시점 확인, [수정 전](../ArtSource/Patrol01/SkyBefore5.png) · [수정 후](../ArtSource/Patrol01/SkyAfter5.png) · [착석 화면](../ArtSource/Patrol01/NightLive.png). 실행 중 재컴파일 시 Patrol.cs:193에서 stations 참조 유실로 예외 반복. Play 재시작 후 E 착석·3번 화면 확인, 현재 콘솔 오류 0. 원본과 복사본 코드 일치. 빌드 미실행. 다음은 실행 중 코드 리로드 시 근무 상태 재연결 검토.
+
+### 경비실 착석·부적 분리와 CCTV 지주 · 2026-12-20
+- [의자 중앙 정렬](../ArtSource/Patrol01/SeatCenter.png), 약 0.75초 접근·하강·착석, [전용 부적 거치대](../ArtSource/Patrol01/CharmStand.png)만 구매 판정. 인터폰은 전화기와 일치. [실외 지주](../ArtSource/Patrol01/SecurityPole.png) 3개와 실내 천장형 3개. 외부 자료 없이 직접 생성. ArtSource/Patrol01에서 Blender -b --factory-startup -P build.py -- Station, 동일 옵션 -P watch.py -- Watch. watch.py는 PatrolFeeds의 좌표·각도를 읽는다. FBX를 Assets/World/Patrol01로 복사. Make.cs로 초기 Station 생성 후 Mount.cs를 Unity CLI script eval로 한 번 실행. 기존 Station.prefab은 참조를 보존하고 갱신 완료.
+- PlayWindow 6000.7.0f1 URP에서 6개 송출 시야와 경비실 렌더, 의자·모니터·책상 중앙과 거치대·전화기·택배 판정 분리, 별도 카메라 착석 높이 1.62→1.23m 및 복귀 확인. 기둥 3개 중심부 충돌 중복 0. 분리수거장 쪽 4번 지주 반경 0.64m 8방향 중 두 곳은 기존 식재. 현재 콘솔 오류 0. 원본과 복사본 코드·프리팹·FBX 일치. 지정 버전 빌드와 실제 구매·주민 교행 미실행. 다음은 4번 지주 주변 주민 동행 확인.
+
+### 운동화 6차 · 실측 통계 시안
+- [출처와 실행법](SOUND.md). 사용자 허용 범위에서 CC0 미리듣기 59걸음의 집계값만 보관. ArtSource/Audio01의 measure_v6.py, shoe_stats.json, walk_v6.py, StepsV6. 합성 시안 청취, WAV 9개 PCM 재읽기·피크 검사 통과. 8개 단발음 25Hz~10.24kHz 에너지 중 25~127Hz 비율이 V5 71.9%에서 7.8%로 감소. Unity 미연결, 대회 반입 미확정. 다음은 타격감과 마찰 질감 청취 판단.
+
+### 운동화 7차 · 용수철 같은 울림 완화
+- ArtSource/Audio01/walk_v7.py와 StepsV7. 단발음 8개와 비교본 PCM 검사, V6·V7 비교 청취 완료. 8개 단발음의 155~260ms 구간에 Hann 창 적용 후 평균 전력 스펙트럼에서 150~330Hz 비중이 25%에서 3%로 감소. 두 비교본 RMS −27dBFS. 시안 단계라 Unity 미연결. 다음은 실제 청취에서 튕기는 느낌이 남는지 확인.
+
+### 마당 비 2차 · 연속 재생
+- ArtSource/Audio01/rain_v2.py와 RainV2/courtyard_rain.wav. 맑은 물방울 공명음을 제거한 48초 스테레오. 원본 유지. PCM 재읽기와 피크 검사 통과, 경계 변화량 좌우 0.29·1.26배(차분 RMS 기준), 끝과 시작 각 2초 연결 청취 확인. 음원 제작 범위라 Unity 미연결. 다음은 야외 적용 시 루프와 음량 확인.
+
+### 마당 비 3차 · 조용한 밤비
+- ArtSource/Audio01/rain_v3.py 및 RainV3/courtyard_rain.wav. V2 대비 전체 RMS 10.3dB, 3kHz 고역통과 RMS 16.6dB 감소. 60초 PCM 재읽기 및 피크 검사, 강약 구간과 반복 경계 청취 통과. 음원 제작 범위라 Unity 미연결. 다음은 복도에서 동행 발소리와의 균형 확인.
+
+### 야외 빗소리
+- V3는 경비실용으로 보존. ArtSource/Audio01/rain_outdoor.py와 RainOutdoor/courtyard_rain.wav 생성. 60초 PCM 재읽기, 피크, 강약 구간과 반복 경계 청취 통과. 음원만 제작해 Unity 미연결. 다음은 실내외 전환 시 동일 시점으로 두 루프 재생 확인.
+
+### 기본 공포 배경음 시안
+- ArtSource/Audio01/night_patrol.py와 night_patrol.wav. build.py의 master에 선택 인자 loop 추가, 기존 비 반복 동작 유지. 96초 스테레오 PCM 검사, 반복 경계와 중간 발췌 청취 통과. 음원 제작 범위로 Unity 미연결. 다음은 순찰 중 빗소리·주민 발소리와의 음량 확인.
+
+### InkFace · 여성 귀신 얼굴
+- ArtSource/Actors/InkFace/InkFace.blend와 Assets/ActorArt/InkFace/InkFace.prefab 신규. [제작과 렌더](../ArtSource/Actors/README.md#inkface--검은-눈의-여성-귀신-두상). Blender 5.3 세 방향과 별도 Unity 6000.7.0f1 URP PC 프리팹 재로딩 렌더 확인. 5메시 84,854삼각형, 높이 약 24cm. 원본 저장소 6000.7.1f1 미설치로 해당 버전 플레이와 빌드 미검사. 얼굴 단독 요청이라 기존 캐릭터·씬 미변경. 다음은 실제 야간 조명에서 근접 시야 확인.
+
+### CCTV 6대 채택 및 분리수거장 · 2026-12-20
+- MirimV4, PatrolFeeds.cs, Patrol.cs 및 Assets/World/Sort01. 3열 2단 기본 송출로 교체. F8 비교 종료. 착석 1~6 확대, Space 전체. 기존 근거리 갱신 유지.
+- [닫힘](../ArtSource/Sort01/Closed.png) · [열림](../ArtSource/Sort01/Open.png) · [캔](../ArtSource/Sort01/Cans.png) · [봉투](../ArtSource/Sort01/Sacks.png). 외부 자료 없음. ArtSource/Sort01에서 Blender 5.3 -b --factory-startup -t 2 -P build.py -- Tub 실행. Cover, Sacks, Load0~Load4도 동일. FBX 8개를 Sort01 에셋 폴더에 복사하고 교체 전 씬 Before.txt 기준 Make.cs와 Install.cs를 Unity CLI script eval로 실행 후 씬 저장. RemoveOldCans.cs는 중간 검수 기록으로 최종 Install에 포함되어 추가 실행 금지.
+- Temp/PlayWindow Unity 6000.7.0f1 URP에서 5개 조준 판정, 뚜껑 104도 열림·닫힘·재개방, 민원 CheckDoor 중복 없음 확인. 가상 E 입력은 캔 통에서 검사. 메인과 미리보기 씬·관련 코드와 에셋 일치, 6개 모니터 확인, 누락 메시 0, 현재 콘솔 오류 0. Unity 저장 YAML의 빈 value 필드 공백 경고 존재. 지정 6000.7.1f1 빌드와 주민 동행 미실행. 다음은 주민 동행 중 시설 확인 민원 전체 플레이.
+
+### 2026-12-20 · 장마 야간 독립 검토본
+- Temp/WeatherReview의 NightRain 씬에만 적용. 기존 맵과 설정 유지. 거리 안개, 비, 유리, 파문, 구역별 후처리와 합성 빗소리 두 루프. Unity Game 모드와 실외·실내 구역 전환 수치 확인. [검토본 복원 및 검증 기록](../ArtSource/Weather01/STATE.md). 다음은 사용자 피드백 후 강도 조정.
+
+### MirimV4 순찰 오디오
+- [빗소리와 얇은 음악](SOUND.md). Assets/World/Audio01과 Patrol.cs 연결. 원본 및 Temp/PlayWindow의 관련 13개 파일 해시 일치. MirimV4 씬 저장 없음. main 작업 트리 미커밋. 별도 Temp/WeatherReview에는 적용하지 않았다.
+- 6000.7.0f1 URP Play에서 리스너 출력과 세 트랙 시간 진행, 두 비의 샘플 위치 일치 확인. 일시적 카메라 좌표로 야외·경비실·문턱·지하 음량 0.75/0, 0/0.75, 0.375/0.375, 0/0 및 음악 0.075 확인 후 복원. 편집기 로드 시 콘솔 오류 0. 마지막 확인 시 PlayWindow가 닫혀 종료 직전 콘솔 미확인. 실제 보행 청취와 지정 6000.7.1f1 빌드 미실행. 다음은 장마 검토본과 통합 여부 판단.
+
+### MirimV4 노후 금속 01
+- 원본과 Temp/PlayWindow의 MirimV4 및 Assets/World/Metal01(.meta 포함)에 적용, 파일 대조 완료. WeatherReview 미변경. 외부 자료 없이 프로젝트용 직접 합성. ArtSource/Metal01/build.py를 Blender 5.3 -b --factory-startup -t 2 -P 로 실행해 PNG 24개 생성 후 Metal01에 같은 이름으로 복사. Surfaces.cs, Apply.cs는 최초 적용용 Unity CLI eval 기록(Before.txt 기준, 수정 씬에 재실행 금지).
+- 6000.7.0f1 URP에서 전후 4시점 캡처(ArtSource/Metal01/Before0~3 및 After0~3.png), 재로드 후 세대문 108, 승강기 18, CCTV 금속 16그룹 확인. 누락 메시 0. Play에서 102동 1층 103호 Toggle 진행률 0→1→0, 막힘 없음. 콘솔 오류·경고 0. 지정 6000.7.1f1 빌드는 미실행. 다음 확인은 지정 버전 빌드에서 야간 반사 강도.
+
+### 장마 메인 통합 · 플레이 검증 중단
+- Assets/Weather01 및 Assets/World/Audio01/PatrolAmbience.cs에 D08 반영. 씬·프리팹·열린 검토 창은 수정하지 않았다. Temp/MonsoonQA에서 금속 적용 씬 해시 일치, 컴파일 및 임포트 성공. 도메인 재로드 비활성으로 검증용 CheckMonsoon의 종료 콜백이 등록되지 않아 백그라운드 검증을 중지했다. UnityEditor.Search 예외도 관찰. 렌더·구역·소리·빌드 미검증. 다음은 검사 시작 전에 콜백과 시간 제한을 명시하는 것. 이전 검증 명령 그대로 재실행 금지.

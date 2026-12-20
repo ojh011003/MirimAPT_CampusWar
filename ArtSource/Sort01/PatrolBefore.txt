@@ -1,0 +1,252 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Mirim.World
+{
+    [RequireComponent(typeof(CharacterController))]
+    public sealed class Patrol : MonoBehaviour
+    {
+        static readonly Vector3[] Lifts = {
+            new(-18.01f,.8f,1.75f), new(-.64f,.8f,21.356f), new(21.356f,.8f,-.36f)
+        };
+        static readonly Key[] Digits = {
+            Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6
+        };
+        CharacterController motor;
+        Transform eye;
+        Light flashlight;
+        NightShift shift;
+        V4ShiftStations stations;
+        ActionId? station;
+        PatrolFeeds feeds;
+        bool seatPrompt;
+        Vector3 start;
+        Quaternion facing;
+        ApartmentDoor focus;
+        int lift = -1, floor;
+        float pitch, fall, hints;
+        bool selecting, released, uiLocked;
+        int lockChangedFrame = -1;
+
+        void Awake()
+        {
+            if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
+            shift.DeliveryGoal = "102동 102호 현관에 택배를 전달하세요.";
+            stations = new V4ShiftStations(gameObject.scene);
+            feeds = FindAnyObjectByType<PatrolFeeds>();
+            motor = GetComponent<CharacterController>();
+            eye = GetComponentInChildren<Camera>().transform;
+            eye.localPosition = new Vector3(eye.localPosition.x, 1.6f, eye.localPosition.z);
+            flashlight = new GameObject("Patrol flashlight").AddComponent<Light>();
+            flashlight.transform.SetParent(eye, false);
+            flashlight.transform.localPosition = new Vector3(.09f, -.08f, .08f);
+            flashlight.type = LightType.Spot;
+            flashlight.range = 18f;
+            flashlight.spotAngle = 50f;
+            flashlight.innerSpotAngle = 28f;
+            flashlight.intensity = 6f;
+            flashlight.shadows = LightShadows.Soft;
+            flashlight.enabled = false;
+            start = transform.position;
+            facing = transform.rotation;
+            hints = Time.time + 9;
+        }
+
+        void OnEnable()
+        {
+            GameSignals.OnInputLock += SetInputLock;
+            released = false;
+            uiLocked = false;
+            UpdateCursor();
+        }
+
+        void UpdateCursor()
+        {
+            bool capture = isActiveAndEnabled && !released && !uiLocked;
+            Cursor.lockState = capture ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !capture;
+        }
+
+        void SetInputLock(bool locked)
+        {
+            uiLocked = locked;
+            if (locked && feeds) feeds.Restore();
+            seatPrompt = false;
+            if (!locked) released = false;
+            selecting = false;
+            focus = null;
+            lockChangedFrame = Time.frameCount;
+            UpdateCursor();
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (focused || !isActiveAndEnabled) return;
+            if (feeds) feeds.Restore();
+            seatPrompt = false;
+            released = true;
+            selecting = false;
+            focus = null;
+            UpdateCursor();
+        }
+
+        void Place(Vector3 pos, Quaternion rot)
+        {
+            motor.enabled = false;
+            transform.SetPositionAndRotation(pos, rot);
+            eye.localRotation = Quaternion.identity;
+            pitch = fall = 0;
+            motor.enabled = true;
+            selecting = false;
+            focus = null;
+            lift = -1;
+        }
+
+        void LocateLift()
+        {
+            lift = -1;
+            for (int i=0; i<Lifts.Length; i++)
+            {
+                Vector3 offset = transform.position - Lifts[i];
+                int level = Mathf.RoundToInt(offset.y / 3);
+                if (level < 0 || level > 5 || Mathf.Abs(offset.y - level*3) > .16f) continue;
+                offset.y = 0;
+                if (offset.sqrMagnitude > .95f) continue;
+                lift = i;
+                floor = level;
+                return;
+            }
+        }
+
+        bool Aim(out RaycastHit hit) => Physics.Raycast(eye.position, eye.forward, out hit, 2.5f,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+        public ApartmentDoor Target()
+        {
+            // The first solid surface occludes doors behind it.
+            return Aim(out var hit)
+                ? hit.collider.GetComponent<ApartmentDoor>() : null;
+        }
+
+        void Update()
+        {
+            var keys = Keyboard.current;
+            var mouse = Mouse.current;
+            if (keys == null || uiLocked || lockChangedFrame == Time.frameCount) return;
+            if (feeds && feeds.Watching)
+            {
+                feeds.Controls(keys, mouse);
+                return;
+            }
+            if (keys.escapeKey.wasPressedThisFrame)
+            {
+                if (selecting) selecting = false;
+                else
+                {
+                    released = true;
+                    UpdateCursor();
+                }
+                return;
+            }
+            if (released)
+            {
+                if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                {
+                    released = false;
+                    UpdateCursor();
+                }
+                return;
+            }
+            if (transform.position.y < -7)
+            {
+                Place(start, facing);
+                return;
+            }
+            if (selecting)
+            {
+                if (keys.eKey.wasPressedThisFrame) { selecting = false; return; }
+                for (int i=0; i<6; i++)
+                    if (keys[Digits[i]].wasPressedThisFrame)
+                    {
+                        Place(Lifts[lift]+Vector3.up*(3*i+.055f),
+                              Quaternion.Euler(0,lift == 2 ? 180 : 90,0));
+                        return;
+                    }
+                return;
+            }
+            if (mouse != null)
+            {
+                Vector2 delta = mouse.delta.ReadValue() * .1f;
+                transform.Rotate(0, delta.x, 0);
+                pitch = Mathf.Clamp(pitch-delta.y,-85,85);
+                eye.localRotation = Quaternion.Euler(pitch,0,0);
+            }
+            var move = new Vector3(keys.dKey.ReadValue()-keys.aKey.ReadValue(),0,
+                                   keys.wKey.ReadValue()-keys.sKey.ReadValue());
+            if (motor.isGrounded)
+                fall = keys.spaceKey.wasPressedThisFrame ? 6f : -3f;
+            fall -= 18f * Time.deltaTime;
+            float speed = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? 5.5f : 3.5f;
+            var collisions = motor.Move((transform.TransformDirection(move.normalized)*speed + Vector3.up*fall)*Time.deltaTime);
+            if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
+            focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
+            station = stations.Identify(hit, focus, shift.State.Stage);
+            seatPrompt = !station.HasValue && feeds && feeds.isActiveAndEnabled && feeds.CanSit(eye);
+            LocateLift();
+            if (keys.eKey.wasPressedThisFrame)
+            {
+                if (station.HasValue) GameSignals.Send(station.Value);
+                else if (seatPrompt) { feeds.Sit(eye); return; }
+                else if (focus) focus.Toggle();
+                else if (lift >= 0) { selecting = true; return; }
+            }
+            if (keys.fKey.wasPressedThisFrame) flashlight.enabled = !flashlight.enabled;
+            if (keys.rKey.wasPressedThisFrame) GameSignals.Send(ActionId.UseCharm);
+        }
+
+        void OnGUI()
+        {
+            float x = Screen.width*.5f, y = Screen.height*.5f;
+            if (uiLocked) return;
+            if (feeds && feeds.Watching) { feeds.Draw(true); return; }
+            bool locked = !released;
+            if (locked && !selecting)
+            {
+                GUI.color = Color.black;
+                GUI.DrawTexture(new Rect(x-2.5f,y-2.5f,5,5),Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.DrawTexture(new Rect(x-1.5f,y-1.5f,3,3),Texture2D.whiteTexture);
+            }
+            string text = null;
+            if (!locked) text = "Click to resume";
+            else if (selecting) text = $"Lift   {lift+101}    /    {floor+1}F     [1 - 6]   Select floor     Esc   Cancel";
+            else if (seatPrompt && feeds) { feeds.Draw(false); return; }
+            else if (station.HasValue)
+                text = station.Value switch
+                {
+                    ActionId.Intercom => "[E] Intercom",
+                    ActionId.PickupParcel => "[E] Pick up parcel",
+                    ActionId.Deliver => "[E] Deliver parcel",
+                    ActionId.Shop => "[E] Buy charm (100)",
+                    _ => "[E] Check recycling area"
+                };
+            else if (focus)
+                text = focus.label + "     [E]  " + (focus.IsOpen ? "Close" : "Open") +
+                    (focus.Blocked ? "   /   Step back" : "");
+            else if (lift >= 0) text = $"{101+lift}   /   {floor+1}F      [E]  Lift";
+            else if (Time.time < hints) text = "WASD  Walk    Shift  Run    Space  Jump    E  Interact    F  Flashlight    R  Charm    Esc  Cursor";
+            if (text != null) GUI.Box(new Rect(0,Screen.height-78,Screen.width,32),text);
+        }
+
+        void OnDestroy() => stations?.Dispose();
+
+        void OnDisable()
+        {
+            if (feeds) feeds.Restore();
+            GameSignals.OnInputLock -= SetInputLock;
+            selecting = false;
+            released = true;
+            UpdateCursor();
+        }
+    }
+}

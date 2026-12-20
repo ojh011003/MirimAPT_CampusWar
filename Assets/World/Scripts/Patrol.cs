@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace Mirim.World
 {
     [RequireComponent(typeof(CharacterController))]
-    public sealed class Patrol : MonoBehaviour
+    public sealed partial class Patrol : MonoBehaviour
     {
         static readonly Vector3[] Lifts = {
             new(-18.01f,.8f,1.75f), new(-.64f,.8f,21.356f), new(21.356f,.8f,-.36f)
@@ -18,9 +18,12 @@ namespace Mirim.World
         NightShift shift;
         V4ShiftStations stations;
         ActionId? station;
+        PatrolFeeds feeds;
+        bool seatPrompt;
         Vector3 start;
         Quaternion facing;
         ApartmentDoor focus;
+        RecyclingBin bin;
         int lift = -1, floor;
         float pitch, fall, hints;
         bool selecting, released, uiLocked;
@@ -31,8 +34,11 @@ namespace Mirim.World
             if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
             shift.DeliveryGoal = "102동 102호 현관에 택배를 전달하세요.";
             stations = new V4ShiftStations(gameObject.scene);
+            feeds = FindAnyObjectByType<PatrolFeeds>();
             motor = GetComponent<CharacterController>();
             eye = GetComponentInChildren<Camera>().transform;
+            if (!eye.TryGetComponent<PatrolAmbience>(out _))
+                eye.gameObject.AddComponent<PatrolAmbience>();
             eye.localPosition = new Vector3(eye.localPosition.x, 1.6f, eye.localPosition.z);
             flashlight = new GameObject("Patrol flashlight").AddComponent<Light>();
             flashlight.transform.SetParent(eye, false);
@@ -67,6 +73,8 @@ namespace Mirim.World
         void SetInputLock(bool locked)
         {
             uiLocked = locked;
+            if (locked && feeds) feeds.Restore();
+            seatPrompt = false;
             if (!locked) released = false;
             selecting = false;
             focus = null;
@@ -77,6 +85,8 @@ namespace Mirim.World
         void OnApplicationFocus(bool focused)
         {
             if (focused || !isActiveAndEnabled) return;
+            if (feeds) feeds.Restore();
+            seatPrompt = false;
             released = true;
             selecting = false;
             focus = null;
@@ -126,6 +136,11 @@ namespace Mirim.World
             var keys = Keyboard.current;
             var mouse = Mouse.current;
             if (keys == null || uiLocked || lockChangedFrame == Time.frameCount) return;
+            if (feeds && feeds.Watching)
+            {
+                feeds.Controls(keys, mouse);
+                return;
+            }
             if (keys.escapeKey.wasPressedThisFrame)
             {
                 if (selecting) selecting = false;
@@ -162,6 +177,7 @@ namespace Mirim.World
                     }
                 return;
             }
+            if (OpeningInput(keys)) return;
             if (mouse != null)
             {
                 Vector2 delta = mouse.delta.ReadValue() * .1f;
@@ -177,12 +193,17 @@ namespace Mirim.World
             float speed = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed ? 5.5f : 3.5f;
             var collisions = motor.Move((transform.TransformDirection(move.normalized)*speed + Vector3.up*fall)*Time.deltaTime);
             if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
+            if (opening != null) return;
             focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
-            station = stations.Identify(hit, focus, shift.State.Stage);
+            bin = hit.collider ? hit.collider.GetComponentInParent<RecyclingBin>() : null;
+            station = bin ? null : stations.Identify(hit, focus, shift.State.Stage);
+            seatPrompt = !station.HasValue && feeds && feeds.isActiveAndEnabled && feeds.CanSit(eye);
             LocateLift();
             if (keys.eKey.wasPressedThisFrame)
             {
-                if (station.HasValue) GameSignals.Send(station.Value);
+                if (bin) bin.Toggle();
+                else if (station.HasValue) GameSignals.Send(station.Value);
+                else if (seatPrompt) { feeds.Sit(eye); return; }
                 else if (focus) focus.Toggle();
                 else if (lift >= 0) { selecting = true; return; }
             }
@@ -194,6 +215,8 @@ namespace Mirim.World
         {
             float x = Screen.width*.5f, y = Screen.height*.5f;
             if (uiLocked) return;
+            if (opening != null) { DrawOpening(); return; }
+            if (feeds && feeds.Watching) { feeds.Draw(true); return; }
             bool locked = !released;
             if (locked && !selecting)
             {
@@ -205,6 +228,8 @@ namespace Mirim.World
             string text = null;
             if (!locked) text = "Click to resume";
             else if (selecting) text = $"Lift   {lift+101}    /    {floor+1}F     [1 - 6]   Select floor     Esc   Cancel";
+            else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
+            else if (seatPrompt && feeds) { feeds.Draw(false); return; }
             else if (station.HasValue)
                 text = station.Value switch
                 {
@@ -226,6 +251,8 @@ namespace Mirim.World
 
         void OnDisable()
         {
+            if (feeds) feeds.Restore();
+            EndOpening();
             GameSignals.OnInputLock -= SetInputLock;
             selecting = false;
             released = true;

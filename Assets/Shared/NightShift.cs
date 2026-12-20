@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -18,6 +18,14 @@ public sealed class NightShift : MonoBehaviour
     private bool restarting;
     private bool continued;
 
+    private bool inOpening;
+    public bool CanOpen => page == Page.Field && deadline < 0 && !restarting && transitionFrame != Time.frameCount;
+    public void SetOpening(bool value)
+    {
+        inOpening = value;
+        ui?.ShowHud(!value);
+    }
+
     private void OnEnable()
     {
         if (active && active != this) { enabled=false; return; }
@@ -27,6 +35,7 @@ public sealed class NightShift : MonoBehaviour
     private void Start()
     {
         ui=new ShiftCanvas(transform,Select,Advance,OpenChoice);
+        ui.ShowHud(!inOpening);
         RefreshHud();
     }
     private void OnDisable()
@@ -54,7 +63,7 @@ public sealed class NightShift : MonoBehaviour
 
     private void Handle(ActionId action)
     {
-        if(ui==null || page!=Page.Field) return;
+        if(inOpening || ui==null || page!=Page.Field) return;
         if(Expired()) return;
         if(action==ActionId.Revealed && State.Stage==ShiftStage.FindCarKey && deadline<0)
         {
@@ -175,7 +184,7 @@ public sealed class NightShift : MonoBehaviour
 
     private void Update()
     {
-        if(ui==null || Expired()) return;
+        if(inOpening || ui==null || Expired()) return;
         if(deadline>=0)
             ui.Timer(Mathf.Max(0,(float)(deadline-Time.unscaledTimeAsDouble)).ToString("0.0")+" s");
         if(noticeUntil>0 && Time.unscaledTime>=noticeUntil) { ui.Notice("",""); noticeUntil=0; }

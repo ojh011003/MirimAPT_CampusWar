@@ -51,3 +51,42 @@ python -B ArtSource/Audio01/build.py
 ## 운동화 4차 청취안
 
 [콘크리트 복도 8걸음](../ArtSource/Audio01/StepsV4/walk_preview.wav). 밑창의 여러 접촉점에 하중이 분산되는 시간, 뒤꿈치와 앞꿈치의 간격, 고무가 미끄러지며 감속하는 마찰을 걸음마다 다르게 합성한다. 짧은 순간에 집중되는 음량을 눌렀다. 각 0.52초의 sneaker_01~08은 복도 잔향을 제외한 단발음이며 5초 미리듣기에만 반사를 적용했다. 기존 환경에서 프로젝트 루트 기준 `python -B ArtSource/Audio01/walk_v4.py`로 StepsV4의 WAV 9개를 재생성한다. build.py와 walk_v2.py 필요.
+
+## 운동화 5차 청취안
+
+[콘크리트 복도 8걸음](../ArtSource/Audio01/StepsV5/walk_preview.wav) · [합성 코드](../ArtSource/Audio01/walk_v5.py). 프로젝트 루트에서 기존 Python 환경으로 `python -B ArtSource/Audio01/walk_v5.py` 실행. build.py의 24비트 기록기 사용. 고정 시드로 7개 배합 중 인덱스 6을 출력한다. 48kHz 모노 sneaker_01~08은 홀수 왼발·짝수 오른발로 0.49초씩이다. 4.865초 스테레오 미리듣기에만 좌우 시간 및 음량 차이와 복도 반사를 넣는다. 미리듣기는 게임용 단발음과 별도다.
+
+[Turchet 2016](https://www.lucaturchet.it/PUBLIC_DOWNLOADS/publications/journals/Footstep_sounds_synthesis.pdf)의 그림 2와 신발·재질별 합성 방법, [Serafin 등](https://vbn.aau.dk/ws/portalfiles/portal/18424996/serafin_turchet_nordahl.pdf)의 바닥과 신발 성분 분리 개념을 참고했다. 외부 코드·음원·수치 데이터·도표를 반입하거나 배포하지 않는다. 논문 열람만 했으며 자료의 재사용 라이선스는 적용하지 않았다. 측정값 대신 직접 설계한 시간 곡선으로 뒤꿈치에서 앞꿈치로 넘어가는 힘을 근사하고 짧은 마찰과 굽힘을 따로 합성했다.
+
+## 운동화 6차 · 실측 통계 기반 일반 개발 시안
+
+[8걸음 듣기](../ArtSource/Audio01/StepsV6/walk_preview.wav). 48kHz 24비트, 개별 모노 0.51초 8개와 스테레오 5.55초. 지하 녹음의 감쇠 특성이 일부 남아 복도 적용 때 잔향 중복을 확인한다.
+
+- 사용자가 이번 분석에 허용한 참고 자료는 sturmankin의 [concrete_11a_sneakers_walk.wav](https://freesound.org/people/sturmankin/sounds/272259/) 공개 HQ MP3 미리듣기다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 외부 파형은 메모리 분석에만 사용했다. 별도 보관·재생 샘플 사용 없음. 대회 FAQ에서 사전 분석 수치 사용 허용 여부는 확인되지 않았다. 출품본 반입 보류.
+- 선택적 분석 재현은 루트에서 `python -B ArtSource/Audio01/measure_v6.py`. requests와 기존 FFmpeg 실행 파일로 스트림을 디코딩한다. 검출한 64개 중 큰 피크와 마지막 불완전한 구간을 제외한 59개를 고역 비중 순으로 20·20·19개씩 나눠 25대역의 시간별 상대 에너지 중앙값만 shoe_stats.json에 기록한다. 도구는 번들하지 않는다.
+- 오프라인 합성은 `python -B ArtSource/Audio01/walk_v6.py`. 프로젝트의 build.py와 NumPy, SciPy 사용. 고정 시드의 새 난수 신호에 그룹 통계로 계산한 음량 변화를 적용한다. 정적 소음량 차감, 착지 피크 완화, 앞쪽 마찰과 발끝 강도 및 좌우 시차 변화 포함. 원본 녹음과 외부 구현 코드는 필요 없다.
+
+## 운동화 7차 · 착지 후 울림 조정
+
+[8걸음 듣기](../ArtSource/Audio01/StepsV7/walk_preview.wav). V6의 집계값을 재사용해 저음 대역 사이의 비율을 시간에 따라 고정하고 착지 뒤 저음을 빨리 감쇠했다. 첫 접촉 피크도 완화했다. 루트에서 `python -B ArtSource/Audio01/walk_v7.py` 실행. walk_v6.py와 같은 의존성, 네트워크 불필요. V6와 같은 보행 간격과 평균 음량으로 비교 가능.
+
+## 마당의 비 2차 · 48초 반복
+
+[연속 재생용 비](../ArtSource/Audio01/RainV2/courtyard_rain.wav). 48kHz 24비트 스테레오. 기존 마당 비의 평균 레벨을 유지하고 배수구 물방울의 음높이 변화와 공명음을 제거했다. 바닥에 빗방울이 흩어지는 소리만 약하게 섞었다. 프로젝트 루트에서 `python -B ArtSource/Audio01/rain_v2.py`로 재생성. 외부 음원 없음. Unity 적용 시 AudioSource의 Loop를 켜고 전체 구간을 반복한다.
+
+## 마당 비 3차 · 조용한 밤비
+
+[60초 스테레오 루프](../ArtSource/Audio01/RainV3/courtyard_rain.wav). 48kHz 24비트. 먼 비의 고역과 개별 빗방울 수를 줄이고 비가 뜸해지는 간격을 불규칙하게 설정했다. 맑게 울리는 효과음은 없다. 프로젝트 루트에서 `python -B ArtSource/Audio01/rain_v3.py`로 재생성한다. 기존 코드의 PCM 기록기를 사용한 자체 합성이다. 평균 −43.5dBFS로 설정했으므로 V2와 비교할 때 자동 음량 보정을 끈다.
+
+## 경비실과 야외 빗소리
+V3는 경비실 내부용으로 유지한다. [야외 전용 60초 루프](../ArtSource/Audio01/RainOutdoor/courtyard_rain.wav)는 V3와 같은 강약 흐름에 포장면 빗방울과 좌우 도달 시간 차이를 더했다. 48kHz 24비트 스테레오, RMS −38.5dBFS. 기존 환경에서 `python -B ArtSource/Audio01/rain_outdoor.py`로 재생성한다. rain_v3.py와 build.py를 사용하며 외부 소스 없음.
+
+## 야간 순찰 · 기본 공포 배경음 시안
+
+[96초 스테레오 루프](../ArtSource/Audio01/night_patrol.wav). 레 저음 위로 반음씩 하강하는 짧은 건반 동기를 남긴다. 비·효과음은 별도다. 직접 작곡하고 코드로 현과 건반, 잔향까지 합성했다. 외부 음원·샘플 없음. 프로젝트 루트에서 기존 Python 환경으로 `python -B ArtSource/Audio01/night_patrol.py` 실행. build.py의 선택적 반복 출력 사용. 48kHz 24비트, RMS −34dBFS. 순찰 중에는 낮게 깔고 주민의 발걸음이 들리는지 확인한다.
+
+## MirimV4 Unity 재생
+Patrol.Awake에서 1인칭 카메라에 PatrolAmbience를 연결한다. Assets/World/Audio01/Resources/MirimAmbience에 RainOutdoor, RainV3, night_patrol을 각각 OutdoorRain, GuardRain, NightPatrol로 복사했다. 세 소스는 Vorbis 품질 0.85 스트리밍, 동일 DSP 시점으로 시작한다. Rain Level 0.75, Music Level 0.075. 경비실 문턱 앞뒤 45cm에서 선형 혼합하며 지하에서는 비가 사라진다. 다른 지상 구역은 야외와 동일하다. 장마 별도 검토본은 Monsoon이 비 두 종류를 이미 재생하므로 통합할 때 빗소리 중복을 피한다.
+
+### 장마 통합 이후
+MirimV4에서 Monsoon이 PatrolAmbience.SetWeather로 처마·복도·세대·계단의 차폐와 옥상 강도를 전달한다. 야외 빗소리만 별도 자식에서 저역 통과 필터를 적용해 음악과 경비실 비에는 영향을 주지 않는다. F8을 끄면 비만 사라진다. 기존 3개 루프와 DSP 동기화를 그대로 사용한다.
