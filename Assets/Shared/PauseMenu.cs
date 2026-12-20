@@ -10,8 +10,9 @@ public sealed class PauseMenu : MonoBehaviour
     bool paused;
     Font koreanFont;
     GUIStyle lettering;
-    Texture2D shade, titleArt;
+    Texture2D shade;
     float scale;
+    Vector2 origin;
 
     public static bool IsPaused => active && active.paused;
 
@@ -53,41 +54,31 @@ public sealed class PauseMenu : MonoBehaviour
     {
         if (!paused) return;
         if (lettering == null) InitStyles();
-        scale = Mathf.Min(Screen.height / 900f, Screen.width / 820f);
+        scale = Mathf.Min(Screen.width / 1672f, Screen.height / 941f);
+        origin = new Vector2((Screen.width - 1672f * scale) * .5f, (Screen.height - 941f * scale) * .5f);
         if (blurredFrame) GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), blurredFrame, ScaleMode.StretchToFill, false);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), shade);
-        if (titleArt)
+        Text(Area(-174, 385, 346, 72), "일시정지", 34, Paper);
+        if (MenuButton(485, "계속하기")) SetPaused(false);
+        if (MenuButton(553, "메인 메뉴"))
         {
-            var logo = Area(-343, 75, 686, 232);
-            GUI.color = new Color(0, 0, 0, .85f);
-            GUI.DrawTexture(logo, titleArt, ScaleMode.ScaleToFit);
-            GUI.color = Color.white;
-            logo.y -= 4 * scale;
-            GUI.DrawTexture(logo, titleArt, ScaleMode.ScaleToFit);
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("MainMenu");
         }
-        else Text(Area(-400, 155, 800, 100), "미림아파트 야간일지", 66, Paper);
-        Text(Area(-300, 300, 600, 58), "일시정지", 30, Paper);
-        if (MenuButton(390, "계속하기")) SetPaused(false);
-        if (TryGetComponent<NightShift>(out var shift) && shift.CanEndFromPause && MenuButton(568, "업무 중단"))
+        if (TryGetComponent<NightShift>(out var shift) && shift.CanEndFromPause && MenuButton(621, "업무 중단"))
         {
             SetPaused(false);
             shift.EndShift();
             return;
         }
-        if (MenuButton(479, "메인 메뉴"))
-        {
-            Time.timeScale = 1f;
-            SceneManager.LoadScene("MainMenu");
-        }
     }
 
-    static readonly Color Paper = new Color32(244, 243, 226, 255);
-    static readonly Color Accent = new Color32(255, 161, 129, 255);
+    static readonly Color Paper = new Color32(248, 241, 219, 255);
+    static readonly Color Accent = new Color32(225, 164, 78, 255);
 
     void InitStyles()
     {
-        titleArt = Resources.Load<Texture2D>("MirimNightTitle");
-        koreanFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 64);
+        koreanFont = Font.CreateDynamicFontFromOSFont(new[] { "Batang", "바탕", "Malgun Gothic" }, 48);
         lettering = new GUIStyle { font = koreanFont, alignment = TextAnchor.MiddleCenter };
         shade = new Texture2D(128, 72, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         for (int y = 0; y < shade.height; y++)
@@ -101,7 +92,7 @@ public sealed class PauseMenu : MonoBehaviour
     }
 
     Rect Area(float x, float y, float w, float h) =>
-        new Rect(Screen.width * .5f + x * scale, Screen.height * .48f + (y - 432) * scale, w * scale, h * scale);
+        new Rect(origin.x + (x + 267) * scale, origin.y + y * scale, w * scale, h * scale);
 
     void Text(Rect rect, string text, float size, Color color)
     {
@@ -117,17 +108,12 @@ public sealed class PauseMenu : MonoBehaviour
 
     bool MenuButton(float y, string text)
     {
-        Rect rect = Area(-200, y, 400, 68);
+        Rect rect = Area(-174, y, 346, 68);
         bool hover = rect.Contains(Event.current.mousePosition);
         bool down = hover && GUIUtility.hotControl != 0;
-        DrawRect(rect, down ? new Color(.25f, .28f, .21f, .85f) : hover ?
-            new Color(.25f, .065f, .05f, .78f) : new Color(.018f, .052f, .05f, .62f));
-        DrawBorder(rect, hover ? Accent : new Color(.67f, .78f, .69f, .75f), Mathf.Max(1, 1.5f * scale));
-        if (hover)
-        {
-            DrawRect(Area(-200, y, 5, 68), Accent);
-            DrawRect(Area(195, y, 5, 68), Accent);
-        }
+        DrawRect(rect, down ? new Color(.30f, .20f, .075f, .92f) : hover ?
+            new Color(.22f, .15f, .065f, .86f) : new Color(.035f, .04f, .035f, .72f));
+        DrawBorder(rect, hover ? Accent : new Color(.62f, .48f, .27f, .8f), Mathf.Max(1, 1.5f * scale));
         Text(rect, text, 28, hover ? Accent : Paper);
         return GUI.Button(rect, GUIContent.none, GUIStyle.none);
     }

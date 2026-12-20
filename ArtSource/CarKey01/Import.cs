@@ -11,6 +11,11 @@ var mats=mr.sharedMaterials;
 for(int i=0;i<mats.Length;i++){
  var key=mats[i].name;var a=palette[key];string path=dir+key+".mat";
  var mat=AssetDatabase.LoadAssetAtPath<Material>(path);if(!mat){mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(mat,path);}
+ if(key=="Nickel" || key=="Bezel" || key=="Tag"){
+  mat.EnableKeyword("_EMISSION");
+  mat.globalIlluminationFlags=MaterialGlobalIlluminationFlags.None;
+  mat.SetColor("_EmissionColor",new Color(.12f,.067f,.015f));
+ }
  ColorUtility.TryParseHtmlString("#"+a[1],out var col);mat.SetColor("_BaseColor",col);mat.SetFloat("_Metallic",float.Parse(a[2],System.Globalization.CultureInfo.InvariantCulture));mat.SetFloat("_Smoothness",float.Parse(a[3],System.Globalization.CultureInfo.InvariantCulture));EditorUtility.SetDirty(mat);mats[i]=mat;}
 mr.sharedMaterials=mats;
 AssetDatabase.SaveAssets();PrefabUtility.SaveAsPrefabAsset(g,dir+"MirimCarKey.prefab");
