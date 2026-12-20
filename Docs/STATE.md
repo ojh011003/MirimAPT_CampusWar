@@ -312,3 +312,58 @@ MirimV4 동행 대화 · 2m 이내 조준 후 E로 할머니와 아저씨가 각
 ### 오디오 보완 · 보행 1/3, 철문
 - 메인 PatrolSteps.cs에 양발·지하 잔향만 기존의 1/3. ApartmentDoor.cs 및 Resources/UnitDoor 4클립. OpeningQA 단축 Play 검사 종료 0. 3채널 게인과 보행·정지·지하, 문 개방·막힘·반전·닫힘, 프롤로그 통과. 기존 SearchDatabase 초기화 예외 발생.
 - 열린 PlayWindow에서 플레이 유지하며 3채널 0.333과 문 4클립 로드 확인. 현재 플레이 종료 시 이전 해시와 일치하는 미리보기 PatrolSteps.cs 및 ApartmentDoor.cs에만 메인 수정본을 복사하는 일회성 콜백 등록. 종료 전 도메인 재로드나 파일 변경 시 다음 세션에 두 파일 해시 확인. 현재 세션에서 재시작·빌드하지 않음.
+
+### V4 조작 개정 · main
+
+Patrol의 E 문·승강기, F 손전등, Space 점프, R 부적 요청과 플레이 중 커서 숨김을 적용했다. Unity 6000.7.1f1 V4 복사본에서 문 열기, 점프·착지, F/R 장기 누름 1회와 UI 입력 차단을 확인했다. 원본 씬 SHA-256은 02825147559643E3C32BF2EE253D01ABF8B276DFFCCCA9B76BCAF0E05007A0C1로 동일하다. 실제 마우스 표시와 독립 빌드는 미검증. 다음 확인은 Game 뷰에서 Esc와 클릭 전환이다.
+
+### A 3단계 · V4 택배와 상점
+
+NightShift가 상태 한 개를 소유하며 기존 Patrol에 런타임으로 연결된다. 경비실 책상 위 인터폰과 택배 → 102동 102호 문 → 경비실 책상 → 지상 분리수거장 → R 입력으로 결과를 확인했다. 원본 씬과 프리팹을 편집하지 않았다. Unity 6000.7.1f1 복사본 Play Mode에서 검사 장치가 각 대상 앞에 이동해 실제 E/R 입력을 전송했고 종료 코드 0, 최종 100코인·부적 0개·정상 완료 2·퇴마 1을 확인했다. 규칙 재검사 메뉴는 Tools > MirimAPT > Validate Night Shift. Logs/NightShiftStage3.log에 Editor Search 인덱싱 예외가 1건 기록됐다. HUD 육안·전체 보행·Windows 빌드는 미검증. 다음은 4단계 대화·상점 UI다.
+
+### main 스태시 충돌 복구 · 2026-12-20
+
+게임·에디터 스크립트 5개에서 main의 현재 구현을 복원했다. Unity 6000.7.1f1의 컴파일러와 프로젝트 Bee 응답 파일로 런타임·에디터 어셈블리 모두 오류 0개를 확인했다. Unity 배치 실행은 검증 메서드 시작 전에 종료되어 Play Mode는 미확인이다.
+
+### MirimV4 · 숫자 키로 주민 즉시 도착
+
+9로 할머니, 0으로 아저씨를 호출하면 기존 주민이 경비실 앞 접수 위치에 즉시 도착한다. 원본과 씬·관련 스크립트 해시가 같은 사본으로 Unity 6000.7.1f1 Play Mode에서 가상 숫자열 9와 숫자패드 0을 Patrol에 입력했다. 두 경로 모두 입력 프레임의 도착 위치와 대면 접수 후 의뢰 단계를 확인했다. 배치 플레이어의 입력 포커스를 복원하고 임시 시점으로 인사했다. 상태 회귀 검사도 통과했고, Editor Search 초기화 예외 1건이 별도로 기록됐다. 개발 작업 폴더 로그는 Logs/V4ImmediateVisitorsFocus.log. 독립 실행 파일로는 재빌드하지 않았다.
+
+### main 스태시 충돌 · 양쪽 기능 통합 검증
+
+앞선 main 단독 복원을 보완했다. 스태시의 책상 직접 구매·차 키 민원 중단·승강기 Esc 취소와 현재 작업본의 숫자 호출·호출벨·대면 접수를 main의 인터폰·진열대·대화·일시정지와 함께 연결했다. Unity 6000.7.1f1 MirimV4 검사 사본에서 상태 회귀(인터폰, 책상 구매, 숫자 호출, 중복 차단, 보상·오판·결말)가 통과했다. Play Mode에서 프롤로그와 포커스를 고정한 뒤 가상 숫자열 0·숫자패드 9를 각각 Patrol로 전달했다. 두 주민 모두 경비실 도착, 호출음 재생, 임시 시점에서 조준한 주민의 Greet 호출 후 접수 단계와 벨 정지를 확인했다. 개발 폴더의 Logs/FunctionalMergeRuntime.log 및 Logs/FunctionalMergeParcel.log. 기존 Outdoor rain 필터 추가 오류와 Editor Search 인덱스 예외는 남아 있다. 다음 확인은 Windows 빌드에서 인터폰·책상·승강기를 실제 조작하는 것이다.
+
+### MirimV4 · 사용자 제공 호출벨 적용
+
+MirimV4의 OfficeCallBell.wav를 개발본의 최신 사용자 제공 음원으로 교체했다. 두 파일의 SHA-256 일치와 Unity 6000.7.1f1 재임포트를 확인했다. 즉시 도착을 가정한 첫 검사는 보행 중에 판정해 실패했다. 현재 보행 규칙으로 검사한 동일 음원 사본에서는 할머니가 경비실 앞에 도착한 후 재생, 조준 접수 후 정지를 확인했다(개발 폴더 Logs/V4WalkGrandmother.log). 실제 스피커 음량과 Windows 빌드는 미확인.
+
+### MirimV4 · 9·0 호출 후 경비실까지 보행
+
+이전 숫자 호출의 즉시 도착 처리를 제거했다. 9는 할머니의 기존 접수 보행, 0은 아저씨의 경비실 접근 보행을 시작한다. 동일 씬·관련 스크립트의 Unity 6000.7.1f1 사본에서 각 주민을 별도로 호출해 입력 직후 미도착, 여러 프레임에 걸친 이동, 보행 중 벨 무음, 도착 위치·벨 재생, 조준 접수와 벨 정지를 확인했다. 배치 검사는 프롤로그·포커스를 고정하고 가상 키와 임시 시점을 사용했다. 개발 폴더 로그는 Logs/V4WalkGrandmother.log와 Logs/V4WalkMan.log. 독립 실행 파일 재빌드는 미실행.
+
+### 메인 게임 BGM 원본 음량
+- PatrolAmbience.musicLevel 기본값 0.075 → 1.0. NightPatrol.wav와 합성 원본 해시 일치. PlayWindow의 MirimV4에서 플레이 유지하며 NightPatrol 재생·반복·볼륨 1, 경비실 비 0.75, 발소리 3채널 1/3, 콘솔 오류 0 확인. 미리보기 소스는 플레이 종료 시 기존 파일이 그대로인 경우만 동기화하도록 등록했다. 다음 재시작 때 기본값 확인. 계단과 빌드 설정 변경 없음.
+
+### 프롤로그 · 상시 안내
+- 메인과 PlayWindow의 Opening.cs, OpeningGuide.cs, Resources/PatrolTrail.shader. 반투명 배경에 불투명 글자로 다음 행동까지 목표와 키를 유지한다. 손전등과 배전함에는 이름과 움직이는 삼각형 표시. 지상 입구까지 바닥 화살표, 계단에서는 문구, 지하 출구부터 왼쪽 통로에는 별도 바닥 선. 습격이 시작되면 안내 종료.
+- [손전등](../ArtSource/Opening01/GuideDesk.png) · [지상](../ArtSource/Opening01/GuideCourt.png) · [지하](../ArtSource/Opening01/GuideB1.png) · [배전함](../ArtSource/Opening01/GuidePanel.png). PlayWindow 6000.7.0f1 URP에서 검사 위치와 단계를 지정해 실제 UI 캡처, 콘솔 오류 0. OpeningQA 단축 검사에서 경로·복귀·재시작·중단 통과. 지정 버전 빌드 미실행. 다음은 초행 사용자에게 계단참 안내가 충분한지 확인.
+
+### MirimV4 야간 주광·간접광
+- 메인과 Temp/PlayWindow에 PatrolWeather.cs, PC_RPAsset, Night_Renderer, Night Optics(.meta 포함) 반영. GraphicsSettings는 GI가 요구하는 Raw 버퍼 설정만 원본에 추가. 씬과 기존 렌더러 보존. 플레이어 PC 렌더러 1에서 Surface Cache GI 0.33, SSR 0.34, 볼륨 GTAO 0.74. 달빛과 복도·계단·경비실 등기구 조정. 외부 파일 도입 없이 [Unity Reference Look](https://github.com/Unity-Technologies/com.unity.usd-toolkit/blob/main/Samples~/ReferenceLook/README.md) 설정만 참고.
+- PlayWindow 6000.7.0f1 URP DX12 Play로 GI 캐시 1개와 볼륨 값 확인. ArtSource/NightLight01/Before 및 After 0~4 동일 임시 카메라 960×540, 현관·복도·중정·지하 계단·승강기 평균 화면 휘도(0~255) 76.1→79.3, 65.4→67.2, 21.2→21.8, 36.4→35.4, 72.7→73.1. 콘솔 오류 0, 다른 파일 경고 10. 지정 버전 빌드 및 저사양 성능 미확인. 다음은 6000.7.1f1 빌드에서 CCTV 동시 표시 프레임 시간 검증.
+
+### 야간 근무일지 UI
+- 메인과 Temp/PlayWindow의 ShiftCanvas, Opening, OpeningGuide, Patrol에 먹지 배경과 야간 도장, 명조 제목과 불투명 본문, 대사 폭 자막, 조작 가능할 때 E가 붙는 표식을 반영. 시스템 서체 사용. 왼쪽 안내와 표식이 겹치지 않게 위치 보정. 각 프로젝트의 기존 진행 방식 유지.
+- 6000.7.0f1 URP MirimV4 Play에서 기본 화면과 단계별 테스트 위치를 캡처함(ArtSource/Opening01/WorkUI, LogTalk, LogDesk, LogCourt, LogPanel.png). 재시작 후 비·안개·1번 시작 대기 확인, 컴파일 및 콘솔 오류 0. 이번 검사는 구간별 화면 확인이며 전체 수동 완주와 미설치 6000.7.1f1 빌드는 미실시. 다음은 지정 버전 빌드에서 저해상도 한글 줄바꿈 확인.
+
+### 지하 배전함 02
+- [제작·출처](../ArtSource/Breaker02/README.md). 사용자가 허용한 GitHub ambientCG PaintedMetal013 CC0 표면과 Blender 자체 모델. OpeningScene.cs의 기존 박스를 Resources/Breaker02/Cabinet 프리팹으로 교체. 원본·PlayWindow의 프리팹 포함 25개 및 meta, 코드 대조. Opening.cs와 다른 세션 작업은 변경하지 않음.
+- PlayWindow 6000.7.0f1 URP MirimV4에서 Repair 직접 호출, 닫힘 0도 0개, 열림 112도 5개, 마지막 112도 6개. [외관](../ArtSource/Breaker02/Closed.png) · [내부](../ArtSource/Breaker02/Open.png). 손전등을 켜고 수리 단계에서 AtPanel true 확인, 콘솔 오류 0. 지정 6000.7.1f1 빌드와 실제 E 키 전체 진행 미검증. 다음은 메인에서 프롤로그 첫 수리부터 복전까지 실제 키로 확인.
+
+### MirimV4 · 경비실 가까이 주민 배치
+
+ShiftEscort의 MirimV4 시작 좌표를 조정했다. 경비실 접수점까지 할머니는 약 4.2m에서 2.2m, 아저씨는 16.75m에서 5m로 단축했다. Unity 6000.7.1f1 MirimV4 씬 사본에서 시작 거리, 가상 9·0 호출 후 여러 프레임에 걸친 보행, 도착 벨과 조준 접수를 각각 확인했다. 개발 폴더의 Logs/V4CloseGrandmother.log 및 Logs/V4CloseMan.log. 임시 시점으로 접수했고 화면 육안 확인과 독립 실행 파일 재빌드는 미실행.
+
+### GitHub Desktop · main 병합 충돌 해결
+
+Patrol의 한글 일지형 상호작용 안내에 책상·진열대 부적 구매 표시와 Esc 일시정지 안내를 통합했다. 승강기 층 선택 중 Esc 취소와 9·0 주민 호출을 유지했다. Unity 6000.7.1f1 컴파일러로 새 OpeningGuide를 포함한 런타임·에디터 어셈블리가 모두 통과했다. 양쪽 작업 기록을 보존했다. 다음 확인은 MirimV4 Play Mode에서 두 구매 대상 앞 한글 안내를 보는 것이다.

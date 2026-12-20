@@ -24,6 +24,9 @@ public sealed class ShiftEscort : MonoBehaviour
     Transform secondResident;
     CharacterController grandmotherBody;
     public ResidentRoutine Grandmother { get; private set; }
+    public bool AtReception => motion == Motion.Greeting &&
+        (mission == Mission.Resident || (mission == Mission.Parcel && Grandmother.AtReception));
+    public bool AimingAtReception(Transform eye) => AtReception && AimingAt(eye, body);
     public bool AtSecondResident => mission == Mission.Resident && motion == Motion.Greeting && NearPlayer(TalkRange);
 
     public bool AimingAtGrandmother(Transform eye)
@@ -102,8 +105,8 @@ public sealed class ShiftEscort : MonoBehaviour
             capsule.GetComponent<Collider>().enabled = false;
             Destroy(capsule.GetComponent<Collider>());
             new GameObject("ArtMount").transform.SetParent(actor,false);
-            // Office-facing side of the streetlamp outside the guard office.
-            start = new Vector3(-7.35f,0,-14.7f);
+            // Between the streetlamp and the guard office entrance.
+            start = new Vector3(-6.95f,0,-16.65f);
             delivery.AddRange(new[] {
                 new Vector3(-6.5f,0,-18.8f), new Vector3(-6.5f,0,14.5f),
                 new Vector3(0,0,14.5f), new Vector3(0,0,16),
@@ -143,7 +146,7 @@ public sealed class ShiftEscort : MonoBehaviour
         models = Resources.Load<EscortModels>("ShiftEscortModels");
         secondResident = Instantiate(actor, actor.parent);
         secondResident.name = "Car key resident";
-        secondResident.position = layout ? layout.transform.TransformPoint(new Vector3(0,0,7)) : new Vector3(10.25f,0,-18.8f);
+        secondResident.position = layout ? layout.transform.TransformPoint(new Vector3(0,0,7)) : new Vector3(-1.5f,0,-18.8f);
         var secondBody = secondResident.GetComponent<CharacterController>();
         Physics.IgnoreCollision(player,secondBody);
         Physics.IgnoreCollision(body,secondBody);

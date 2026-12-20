@@ -48,6 +48,16 @@ namespace Mirim.Atmosphere
             w.glass = new Material(Asset<Material>("Pane"));
             w.rain = new Material(Asset<Material>("Rain"));
             var data = cam.GetUniversalAdditionalCameraData();
+            // Renderer 0 stays on security feeds and mirror cameras.
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipeline &&
+                pipeline.name == "PC_RPAsset" && SystemInfo.supportsComputeShaders)
+            {
+                data.SetRenderer(1);
+                var optics = Child("Night optics").AddComponent<Volume>();
+                optics.priority = 6;
+                optics.isGlobal = true;
+                optics.sharedProfile = Asset<VolumeProfile>("Night Optics");
+            }
             data.renderPostProcessing = true;
             data.requiresDepthTexture = true;
             data.volumeLayerMask |= 5;
@@ -135,7 +145,9 @@ namespace Mirim.Atmosphere
             if (light.type == LightType.Directional)
             {
                 light.color = new Color(.59f,.75f,.85f);
-                light.intensity = .14f;
+                light.intensity = .205f;
+                light.transform.rotation = Quaternion.Euler(34f, 319f, 0f);
+                light.shadowStrength = .92f;
             }
             if (light.type != LightType.Point) return;
             var p = light.transform.position;
@@ -147,7 +159,10 @@ namespace Mirim.Atmosphere
             light.color = booth ? new Color(1,.80f,.57f) : p.y<0 ? new Color(.55f,.89f,.89f)
                 : hall ? new Color(.79f,.96f,.79f) : stairs ? new Color(1,.89f,.64f)
                 : Color.Lerp(light.color,new Color(.76f,.84f,.81f),.42f);
-            light.intensity *= booth ? .7f : hall ? .84f : .8f;
+            // Keep the floor between fixtures dark and the wall nearest each lamp legible.
+            light.intensity *= booth ? .77f : hall ? .95f : stairs ? .88f : .8f;
+            if (hall || stairs)
+                light.range *= .89f;
         }
     }
 }

@@ -19,7 +19,9 @@ public enum ActionId
     AtMachineDoor,
     Revealed,
     UseCharm,
-    PickupParcel
+    PickupParcel,
+    AcceptRequest,
+    DeskPurchase
 }
 
 public enum Cue
