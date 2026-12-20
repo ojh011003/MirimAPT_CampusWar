@@ -1,0 +1,436 @@
+ARCHITECTURAL MASTER PLAN — MIRIM APARTMENT
+
+The following architectural dimensions and spatial
+relationships must be preserved consistently throughout
+all generated reference images.
+
+All measurements are in meters.
+
+The environment represents a compact, aging South Korean
+residential apartment complex designed for a first-person
+psychological horror game.
+
+Maintain realistic architectural proportions, physically
+connected circulation routes, and consistent building
+dimensions.
+
+==================================================
+01. SITE DIMENSIONS AND COORDINATE SYSTEM
+==================================================
+
+Total site width: 60.00 m
+Total site depth: 53.00 m
+Total site area: 3,180 square meters
+
+Coordinate system:
+
+X-axis: East and West
+Y-axis: North and South
+H-axis: Vertical elevation
+
+Positive X points east.
+Positive Y points north.
+Positive H points upward.
+
+Western boundary: X = -30.00
+Eastern boundary: X = +30.00
+Southern boundary: Y = -24.00
+Northern boundary: Y = +29.00
+
+Ground elevation: 0.00 m
+
+All rectangular coordinates below indicate the
+southwestern corner of each structure.
+
+The main entrance faces south.
+
+The external asphalt road runs horizontally along
+the southern edge of the property.
+
+External road width: 8.00 m
+External sidewalk width: 2.00 m
+
+The apartment complex is enclosed by a continuous
+concrete perimeter wall.
+
+==================================================
+02. RESIDENTIAL BUILDING PLACEMENT
+==================================================
+
+Arrange exactly three six-story apartment buildings
+in a U-shaped configuration.
+
+BUILDING 101 — WESTERN WING
+
+Position: X -27.00, Y -18.00
+Width: 10.08 m
+Length: 34.00 m
+Orientation: Facing east
+Main entrance center: Y -1.00
+
+BUILDING 102 — NORTHERN WING
+
+Position: X -17.00, Y +19.00
+Width: 34.00 m
+Depth: 8.00 m
+Orientation: Facing south
+Main entrance center: X 0.00
+
+BUILDING 103 — EASTERN WING
+
+Position: X +19.00, Y -18.00
+Width: 8.00 m
+Length: 34.00 m
+Orientation: Facing west
+Main entrance center: Y -1.00
+
+SPATIAL RELATIONSHIPS
+
+Distance between the main facades of Buildings
+101 and 103: 35.92 m
+
+Distance between their entrance zones: 31.22 m
+
+Distance between the northern ends of the side
+buildings and Building 102: 3.00 m
+
+Western rear circulation space: 3.00 m
+Eastern rear circulation space: 3.00 m
+Northern rear circulation space: 2.00 m
+
+Preserve these circulation spaces for security patrols,
+maintenance access, and environmental storytelling.
+
+==================================================
+03. BUILDING HEIGHT AND FLOOR LEVELS
+==================================================
+
+Every residential building contains exactly six floors.
+
+First-floor elevation: +0.80 m
+Second-floor elevation: +3.80 m
+Third-floor elevation: +6.80 m
+Fourth-floor elevation: +9.80 m
+Fifth-floor elevation: +12.80 m
+Sixth-floor elevation: +15.80 m
+
+Floor-to-floor height: 3.00 m
+
+Main rooftop elevation: +18.80 m
+Maximum rooftop structure height: approximately 21.80 m
+
+Each building has a flat concrete rooftop with
+a raised staircase enclosure.
+
+The residential elevator terminates at the sixth floor.
+
+The rooftop is accessible exclusively through an
+additional interior staircase.
+
+==================================================
+04. CENTRAL ENTRANCES AND CORRIDORS
+==================================================
+
+Building 101 entrance zone:
+
+Position: X -16.92, Y -2.80
+Dimensions: 1.97 x 3.60 m
+
+Building 102 entrance zone:
+
+Position: X -1.80, Y +16.27
+Dimensions: 3.60 x 2.73 m
+
+Building 103 entrance zone:
+
+Position: X +16.27, Y -2.80
+Dimensions: 2.73 x 3.60 m
+
+Main entrance opening width: 1.40 m
+
+The ground floor is elevated 0.80 meters above
+the surrounding pavement.
+
+Provide five exterior stair risers, each approximately
+0.16 meters high.
+
+Maintain continuous first-floor safety railings.
+
+Nominal exterior corridor depth:
+
+Building 101: 2.08 m
+Building 102: 1.65 m
+Building 103: 1.65 m
+
+The central circulation core of Building 101 contains:
+
+- Stair enclosure: 3.00 x 5.50 m
+- Elevator shaft: 2.50 x 2.50 m
+- 18 stair risers per residential floor
+- Two flights of nine risers
+- A central intermediate landing
+- A 180-degree change in direction
+
+==================================================
+05. CENTRAL COURTYARD FACILITIES
+==================================================
+
+CHILDREN'S PLAYGROUND
+
+Position: X -4.50, Y -8.50
+Dimensions: 13.00 x 13.00 m
+Center: X +2.00, Y -2.00
+
+Include two swings, a children's slide, a seesaw,
+small climbing equipment, and surrounding benches.
+
+SECURITY GUARD OFFICE
+
+Position: X -8.50, Y -23.00
+Dimensions: 4.00 x 3.00 m
+
+Locate the office immediately inside the southern
+main entrance, beside the vehicle access gate.
+
+RECYCLING COLLECTION AREA
+
+Position: X +4.00, Y -23.00
+Dimensions: 5.80 x 3.00 m
+
+The entrance must face inward toward the courtyard.
+
+DESIGNATED SMOKING AREA
+
+Position: X +17.00, Y -23.00
+Dimensions: 4.00 x 3.00 m
+
+BICYCLE STORAGE
+
+Position: X -13.00, Y +14.50
+Dimensions: 9.00 x 2.30 m
+
+Maintain a 2.20-meter clearance between the bicycle
+storage structure and Building 102.
+
+Keep the storage area west of the central entrance.
+
+TRADITIONAL WOODEN PAVILION
+
+Position: X +8.00, Y +8.00
+Dimensions: 5.00 x 5.00 m
+
+OUTDOOR EXERCISE AREA
+
+Position: X -1.50, Y +8.60
+Dimensions: 8.00 x 3.80 m
+
+==================================================
+06. VEHICLE ACCESS AND UNDERGROUND RAMP
+==================================================
+
+Vehicle gate width: 5.20 m
+Pedestrian gate width: 3.00 m
+
+Vehicle waiting area:
+
+Position: X -14.15, Y -24.00
+Dimensions: 5.20 x 6.00 m
+
+Underground parking ramp:
+
+Width: 4.40 m
+Horizontal length: 21.00 m
+Vertical descent: 3.80 m
+Slope gradient: 18.10 percent
+Slope angle: approximately 10.26 degrees
+
+Ramp centerline: X -11.15
+
+Starting point: Y -18.00, H 0.00
+Ending point: Y +3.00, H -3.80
+
+The ramp descends toward the north.
+
+The first 15 meters of the ramp are open to the sky.
+
+The remaining 6 meters pass beneath a continuous
+ground-level pedestrian pavement.
+
+A 2.60-meter-wide pedestrian circulation band crosses
+above the underground ramp near the entrance of
+Building 101.
+
+This pavement must remain completely level and
+unobstructed.
+
+Do not place an elevated ramp cover, pedestrian bridge,
+or additional staircase across this route.
+
+==================================================
+07. UNDERGROUND PARKING GARAGE
+==================================================
+
+Position: X -29.00, Y -23.00
+
+Width: 58.00 m
+Depth: 51.00 m
+Gross floor area: 2,958 square meters
+Floor elevation: -3.80 m
+
+The underground parking garage extends beneath most
+of the apartment complex.
+
+Total parking capacity: 52 vehicles
+
+Individual parking space:
+2.60 m wide x 5.00 m deep
+
+Parking row starting positions:
+
+Row 1: Y -15.00
+Row 2: Y -4.00
+Row 3: Y +10.80
+Row 4: Y +21.80
+
+Vehicle circulation aisle widths:
+
+Southern aisle: 6.00 m
+Central aisle: 9.80 m
+Northern aisle: 6.00 m
+
+Structural concrete columns:
+0.50 x 0.50 m
+
+Include three concrete sight-blocking walls,
+each measuring 0.28 x 4.50 m.
+
+MECHANICAL ROOM
+
+Position: X -4.00, Y -22.00
+Dimensions: 10.00 x 5.00 m
+
+MAINTENANCE STORAGE ROOM
+
+Position: X -9.00, Y -22.00
+Dimensions: 4.70 x 5.00 m
+
+Provide a two-meter-wide pedestrian circulation
+route in front of both utility rooms.
+
+==================================================
+08. INDEPENDENT UNDERGROUND STAIRCASE
+==================================================
+
+Position: X +11.00, Y -22.00
+
+External width: 3.60 m
+External depth: 6.00 m
+External wall thickness: 0.20 m
+Central divider thickness: 0.16 m
+
+Individual stair flight width: 1.52 m
+
+Total vertical difference: 3.80 m
+
+Total stair risers: 22
+Risers per flight: 11
+Individual riser height: approximately 0.173 m
+Individual tread depth: 0.30 m
+
+Intermediate landing depth: 1.30 m
+Intermediate landing elevation: -1.90 m
+
+Steel entrance door width: 1.00 m
+
+Ground-floor doorway center:
+X +11.96, Y -16.00
+
+Basement doorway center:
+X +13.64, Y -16.00
+
+Both entrance doors face north.
+
+The staircase follows a 180-degree switchback layout.
+
+The player enters through a heavy steel door,
+descends the first flight, turns around at the
+intermediate landing, descends the second flight,
+and exits through another heavy steel door.
+
+The underground staircase is fully enclosed inside
+a rectangular reinforced concrete structure.
+
+==================================================
+09. RESIDENTIAL UNIT FLOOR PLANS
+==================================================
+
+Every apartment uses a consistent compact Type B
+residential layout.
+
+Six residential units per floor.
+Six floors per building.
+Thirty-six residential units per building.
+One hundred and eight residential units in total.
+
+Three units are positioned on either side of the
+central circulation core.
+
+BUILDING 101
+
+Units ending in 04, 05, and 06:
+4.333 x 8.000 m
+
+Units ending in 01, 02, and 03:
+5.167 x 8.000 m
+
+BUILDINGS 102 AND 103
+
+All residential units:
+5.167 x 6.344 m
+
+These dimensions include partition walls.
+
+Each residential unit contains:
+
+- A compact entrance vestibule.
+- A combined kitchen and living room.
+- A bathroom positioned near the entrance.
+- A larger bedroom separated by sliding doors.
+- A narrow rear enclosed balcony.
+
+Maintain the same architectural arrangement across
+all residential units while adjusting room proportions
+to fit each building.
+
+==================================================
+10. IMPORTANT SPATIAL CONSTRAINTS
+==================================================
+
+Preserve the exact number of apartment buildings,
+residential floors, and courtyard facilities.
+
+Maintain the original compact U-shaped configuration.
+
+Do not enlarge the central courtyard.
+
+Do not relocate the playground to the geometric
+center of the property.
+
+Do not obstruct apartment entrances with bicycle
+storage, vegetation, parking ramps, or utility buildings.
+
+Do not connect the underground parking garage directly
+to the apartment buildings.
+
+Maintain continuous pedestrian circulation around
+all three residential buildings.
+
+Keep all residential facilities inside the perimeter
+wall.
+
+Preserve the spatial hierarchy, architectural scale,
+and relative proportions of the original master plan.
+
+Generate an architecturally believable, photorealistic
+environment suitable for Blender reconstruction and
+Unity HDRP game production.

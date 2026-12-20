@@ -1,0 +1,76 @@
+using UnityEngine;
+
+namespace Mirim.World
+{
+    [RequireComponent(typeof(BoxCollider))]
+    public sealed class ApartmentDoor : MonoBehaviour
+    {
+        public enum Kind { Unit, Bedroom, Bathroom, Lobby }
+        public Kind kind;
+        public string label;
+        public Vector3 slide;
+        public ApartmentDoor partner;
+        public bool IsOpen { get; private set; }
+        public bool Blocked { get; private set; }
+        public float Progress { get; private set; }
+
+        Vector3 closed;
+        Quaternion rotation;
+        BoxCollider leaf;
+        readonly Collider[] hits = new Collider[8];
+
+        void Awake()
+        {
+            closed = transform.position;
+            rotation = transform.rotation;
+            leaf = GetComponent<BoxCollider>();
+            enabled = false;
+        }
+
+        public void Toggle()
+        {
+            SetTarget(!IsOpen);
+            if (partner) partner.SetTarget(IsOpen);
+        }
+
+        void SetTarget(bool open)
+        {
+            IsOpen = open;
+            Blocked = false;
+            enabled = true;
+        }
+
+        void Pose(float p, out Vector3 pos, out Quaternion rot)
+        {
+            float t = Mathf.SmoothStep(0, 1, p);
+            pos = closed + t * slide;
+            rot = kind == Kind.Unit ? Quaternion.AngleAxis(-90 * t, Vector3.up) * rotation : rotation;
+        }
+
+        bool Occupied(float p)
+        {
+            Pose(p, out var pos, out var rot);
+            var scale = transform.lossyScale;
+            var center = pos + rot * Vector3.Scale(leaf.center, scale);
+            Vector3 size = Vector3.Scale(leaf.size, scale);
+            var extents = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)) * .5f;
+            int count = Physics.OverlapBoxNonAlloc(center, extents + Vector3.one * .015f,
+                hits, rot, 1 << 2, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (hits[i] is CharacterController) return true;
+            return false;
+        }
+
+        void Update()
+        {
+            float target = IsOpen ? 1 : 0;
+            float next = Mathf.MoveTowards(Progress, target, Mathf.Min(.05f, Time.deltaTime) / .46f);
+            Blocked = Occupied(next) || (partner && partner.Occupied(next));
+            if (Blocked) return;
+            Progress = next;
+            Pose(Progress, out var pos, out var rot);
+            transform.SetPositionAndRotation(pos, rot);
+            if (Progress == target) enabled = false;
+        }
+    }
+}
