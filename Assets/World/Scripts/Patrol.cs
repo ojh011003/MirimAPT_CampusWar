@@ -40,6 +40,7 @@ namespace Mirim.World
             stations = new V4ShiftStations(gameObject.scene);
             shift.SetOfficeBell(stations.Intercom);
             feeds = FindAnyObjectByType<PatrolFeeds>();
+            PrepareJournal();
             foreach (var candidate in FindObjectsByType<ApartmentDoor>(FindObjectsSortMode.None))
             {
                 if (candidate.gameObject.scene == gameObject.scene && candidate.kind == ApartmentDoor.Kind.Lobby && candidate.name == "Lobby 102")
@@ -80,7 +81,7 @@ namespace Mirim.World
 
         void UpdateCursor()
         {
-            bool capture = isActiveAndEnabled && !released && !uiLocked;
+            bool capture = isActiveAndEnabled && !released && !uiLocked && !readingJournal;
             Cursor.lockState = capture ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !capture;
         }
@@ -155,6 +156,7 @@ namespace Mirim.World
                 parcelLobby.Toggle();
             var keys = Keyboard.current;
             var mouse = Mouse.current;
+            if (readingJournal) { JournalInput(keys, mouse); return; }
             if (keys != null && keys.escapeKey.wasPressedThisFrame)
             {
                 if (selecting && !PauseMenu.IsPaused) selecting = false;
@@ -216,6 +218,8 @@ namespace Mirim.World
             if (opening != null) return;
             shift.ReadVisitorKeys(keys);
             focus = Aim(out var hit) ? hit.collider.GetComponent<ApartmentDoor>() : null;
+            journalTarget = deskJournal && hit.collider == deskJournal && shift.CanOpen;
+            if (journalTarget && keys.eKey.wasPressedThisFrame) { OpenJournal(); return; }
             bin = hit.collider ? hit.collider.GetComponentInParent<RecyclingBin>() : null;
             greeting = shift.CanGreet(eye);
             station = bin ? null : stations.Identify(hit, focus, shift.State.Stage);
@@ -242,6 +246,7 @@ namespace Mirim.World
         void OnGUI()
         {
             float x = Screen.width*.5f, y = Screen.height*.5f;
+            if (readingJournal) { DrawJournal(); return; }
             if (uiLocked) return;
             if (opening != null) { DrawOpening(); return; }
             if (feeds && feeds.Watching) { feeds.Draw(true); return; }
@@ -256,6 +261,7 @@ namespace Mirim.World
             string text = null;
             if (!locked) text = "클릭하여 계속";
             else if (selecting) text = $"{lift+101}동  {floor+1}층     [1 – 6]  층 선택     [Esc]  취소";
+            else if (journalTarget) text = "[E]  전직자의 일지 읽기";
             else if (bin) { bin.Prompt(feeds ? feeds.LabelFont : null); return; }
             else if (seatPrompt && feeds) { feeds.Draw(false); return; }
             else if (greeting) text = "[E] 할머니와 대화";
@@ -276,11 +282,16 @@ namespace Mirim.World
             if (text != null) JournalCaption(text,null,.91f,.8f);
         }
 
-        void OnDestroy() => stations?.Dispose();
+        void OnDestroy()
+        {
+            stations?.Dispose();
+            if (deskJournal) Destroy(deskJournal.gameObject);
+        }
 
         void OnDisable()
         {
             if (feeds) feeds.Restore();
+            CloseJournal();
             EndOpening();
             GameSignals.OnInputLock -= SetInputLock;
             selecting = false;

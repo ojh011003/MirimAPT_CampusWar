@@ -210,11 +210,11 @@ namespace Mirim.World
             if(beat==Beat.Blackout && elapsed>2.3f)
             {
                 o.Restore();
-                Place(Booth,Quaternion.Euler(0,180,0));
-                pitch=22;eye.localRotation=Quaternion.Euler(pitch,0,0);
-                o.book.SetActive(true); Next(Beat.Wake);
+                Place(Booth,Quaternion.Euler(0,210,0));
+                pitch=28;eye.localRotation=Quaternion.Euler(pitch,0,0);
+                Next(Beat.Wake);
             }
-            else if(beat==Beat.Wake && elapsed>10) EndOpening();
+            else if(beat==Beat.Wake && elapsed>2.8f) EndOpening();
             return true;
         }
 
@@ -283,8 +283,7 @@ namespace Mirim.World
             if(beat==Beat.Wake)
             {
                 Shade(0,h,1-elapsed*.6f);
-                if(elapsed>1.8f && elapsed<7.5f) Caption(elapsed<4.7f ? "전임 경비원의 일지    주민처럼 보인다고 모두 주민인 것은 아니다." : "사람에게 부적을 쓰면 그 대가를 치러야 한다.");
-                if(elapsed>=7.5f) {Shade(0,h,.88f);Caption("미림아파트  야간일지",.46f,1.4f);}
+                if(elapsed>1.1f) Caption("책상 위에 누군가의 일지가 펼쳐져 있다.");
                 return;
             }
             if(beat>=Beat.Stare) return;

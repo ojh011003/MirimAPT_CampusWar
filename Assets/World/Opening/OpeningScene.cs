@@ -42,7 +42,7 @@ namespace Mirim.World
         }
         readonly Animator animator;
         readonly AudioSource audio;
-        public readonly GameObject visitor,book;
+        public readonly GameObject visitor;
         public readonly Transform torch,panel,face;
         public readonly Light fill;
         public readonly GameObject stranded;
@@ -96,15 +96,6 @@ namespace Mirim.World
             Part(torch,"Grip",Vector3.zero,new(.055f,.096f,.055f),Ink,false,PrimitiveType.Cylinder).localEulerAngles=new(90,0,0);
             Part(torch,"Bezel",new(0,0,.1f),new(.083f,.036f,.083f),Amber,false,PrimitiveType.Cylinder).localEulerAngles=new(90,0,0);
             Part(torch,"Lens",new(0,0,.14f),new(.066f,.006f,.066f),Color.white,false,PrimitiveType.Cylinder).localEulerAngles=new(90,0,0);
-            book=Group(root.transform,"Log",new(-6.08f,.833f,-22.33f)).gameObject;
-            Part(book.transform,"Binding",Vector3.zero,new(.33f,.035f,.23f),Ink);
-            foreach(int s in new[]{-1,1}) {
-                Part(book.transform,"Page",new(.08f*s,.021f,0),new(.151f,.012f,.22f),new(.81f,.73f,.57f));
-                for(int i=0;i<7;i++) Part(book.transform,"Writing",new(.08f*s,.028f,.072f-i*.021f),new(.105f,.002f,.003f),Steel);
-            }
-            Part(book.transform,"Seal",new(.07f,.034f,0),new(.065f,.004f,.165f),Amber).localEulerAngles=new(0,13,0);
-            book.SetActive(false);
-
             var spot=new Vector3(4.14f,-3.79f,-12.1f);
             stranded=Instantiate(cast.body,spot,Quaternion.Euler(0,148,0),garage.transform);
             stranded.name="Stranded resident";
