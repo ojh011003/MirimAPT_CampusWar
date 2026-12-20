@@ -56,10 +56,24 @@ namespace MirimAPT.World.Editor
 
             Props(office, hall, garage);
             ActorsAndRoute(root);
-            var camera = Node(root, "PreviewCamera", new V(-.3f,1.6f,-3));
+            var spawn = entries["/Markers/PlayerSpawn"].node;
+            var player = Node(root, "Player", root.InverseTransformPoint(spawn.position));
+            var controller = Component<CharacterController>(player);
+            controller.height = 1.8f;
+            controller.center = V.up * .9f;
+            controller.radius = .28f;
+            controller.skinWidth = .03f;
+            controller.stepOffset = .25f;
+            controller.minMoveDistance = 0;
+            // Keep the original camera's serialized identity across regeneration.
+            var camera = Node(root, "PreviewCamera", V.zero);
+            camera.SetParent(player, false);
+            camera.localPosition = V.up * 1.6f;
             Component<Camera>(camera).nearClipPlane = .05f;
+            Component<Camera>(camera).fieldOfView = 70;
             camera.tag = "MainCamera";
             Component<AudioListener>(camera);
+            Component<FirstPersonGuard>(player);
             var sun = Node(root, "NightFill", V.zero);
             sun.localRotation = Quaternion.Euler(60,-35,0);
             var fill = Component<Light>(sun);
@@ -109,12 +123,16 @@ namespace MirimAPT.World.Editor
             foreach (int side in new[] {-1,1})
                 Shape(desk,"Leg"+side,new V(0,.4f,side*.68f),new V(1,.8f,.12f),"Steel");
             Box(desk,new V(0,.43f,0),new V(1.2f,.86f,1.7f));
-            Block(office,"Parcel",new V(-1.55f,1.035f,-2.35f),new V(.46f,.35f,.38f),"Wood");
+            Component<WorldInteraction>(desk).action = ActionId.Shop;
+            var parcel = Block(office,"Parcel",new V(-1.55f,1.035f,-2.35f),new V(.46f,.35f,.38f),"Wood");
+            Component<WorldInteraction>(parcel).action = ActionId.PickupParcel;
             var intercom = Block(office,"Intercom",new V(-1.55f,.94f,-1.55f),new V(.32f,.16f,.25f),"Rubber");
+            Component<WorldInteraction>(intercom).action = ActionId.Intercom;
             Shape(intercom,"Button",new V(.08f,.087f,0),new V(.06f,.014f,.06f),"Amber");
             var delivery = Item(hall,"DeliveryPoint",new V(1.15f,0,2.7f));
             Shape(delivery,"Panel",new V(0,1.06f,0),new V(.08f,.48f,.36f),"Blue");
-            Box(delivery,new V(-.03f,1.06f,0),new V(.14f,.5f,.4f),true);
+            Box(delivery,new V(0,1.06f,0),new V(.08f,.48f,.36f));
+            Component<WorldInteraction>(delivery).action = ActionId.Deliver;
             var mat = Item(hall,"RubberMat",new V(0,0,4.5f));
             Shape(mat,"Mat",new V(0,.009f,0),new V(2.15f,.018f,1.3f),"Rubber");
             Box(mat,new V(0,.9f,0),new V(2.2f,1.8f,1.3f),true);
@@ -122,6 +140,7 @@ namespace MirimAPT.World.Editor
             Shape(dim,"UnlitFixture",new V(0,2.8f,0),new V(.25f,.1f,.8f),"Rubber");
             Box(dim,new V(0,1.4f,0),new V(2.4f,2.8f,2),true);
             var recycling = Block(garage,"RecyclingDoor",new V(4.6f,1.05f,-2.95f),new V(1.2f,2.1f,.1f),"Steel");
+            Component<WorldInteraction>(recycling).action = ActionId.CheckDoor;
             Shape(recycling,"Handle",new V(.45f,0,.09f),new V(.15f,.05f,.08f),"Amber");
 
             var car = Item(garage,"Car",new V(8,0,2));

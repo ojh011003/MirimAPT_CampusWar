@@ -1012,6 +1012,7 @@ GameObject:
   m_Component:
   - component: {fileID: 71626082}
   - component: {fileID: 71626083}
+  - component: {fileID: 71626084}
   m_Layer: 0
   m_Name: Parcel
   m_TagString: Untagged
@@ -1057,6 +1058,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.46, y: 0.35, z: 0.38}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &71626084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71626081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a07f3eea8f498a045912ca914eb930da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MirimAPT.World.WorldInteraction
+  action: 9
 --- !u!1 &93202358
 GameObject:
   m_ObjectHideFlags: 0
@@ -2361,6 +2375,80 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1378456105}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &263988866
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 263988867}
+  - component: {fileID: 263988869}
+  - component: {fileID: 263988868}
+  m_Layer: 0
+  m_Name: Player
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &263988867
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263988866}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.3, y: 0, z: -3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2061509154}
+  m_Father: {fileID: 1648294774}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &263988868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263988866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88b0da2189b8ca44a855554338159688, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MirimAPT.World.FirstPersonGuard
+  walkSpeed: 3.5
+  runSpeed: 5.5
+  degreesPerPixel: 0.12
+--- !u!143 &263988869
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263988866}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 1.8
+  m_Radius: 0.28
+  m_SlopeLimit: 45
+  m_StepOffset: 0.25
+  m_SkinWidth: 0.03
+  m_MinMoveDistance: 0
+  m_Center: {x: 0, y: 0.9, z: 0}
 --- !u!1 &264521946
 GameObject:
   m_ObjectHideFlags: 0
@@ -3621,6 +3709,7 @@ GameObject:
   m_Component:
   - component: {fileID: 445445131}
   - component: {fileID: 445445132}
+  - component: {fileID: 445445133}
   m_Layer: 0
   m_Name: Intercom
   m_TagString: Untagged
@@ -3666,6 +3755,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.32, y: 0.16, z: 0.25}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &445445133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445445130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a07f3eea8f498a045912ca914eb930da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MirimAPT.World.WorldInteraction
+  action: 0
 --- !u!1 &453499739
 GameObject:
   m_ObjectHideFlags: 0
@@ -4684,6 +4786,7 @@ GameObject:
   m_Component:
   - component: {fileID: 591109296}
   - component: {fileID: 591109297}
+  - component: {fileID: 591109298}
   m_Layer: 0
   m_Name: Desk
   m_TagString: Untagged
@@ -4729,6 +4832,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2, y: 0.86, z: 1.7}
   m_Center: {x: 0, y: 0.43, z: 0}
+--- !u!114 &591109298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591109295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a07f3eea8f498a045912ca914eb930da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MirimAPT.World.WorldInteraction
+  action: 2
 --- !u!1 &604640498
 GameObject:
   m_ObjectHideFlags: 0
@@ -6922,6 +7038,7 @@ GameObject:
   m_Component:
   - component: {fileID: 961317630}
   - component: {fileID: 961317631}
+  - component: {fileID: 961317632}
   m_Layer: 0
   m_Name: RecyclingDoor
   m_TagString: Untagged
@@ -6967,6 +7084,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2, y: 2.1, z: 0.1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &961317632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961317629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a07f3eea8f498a045912ca914eb930da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MirimAPT.World.WorldInteraction
+  action: 3
 --- !u!1 &975349227
 GameObject:
   m_ObjectHideFlags: 0
@@ -8614,6 +8744,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1178865492}
   - component: {fileID: 1178865493}
+  - component: {fileID: 1178865494}
   m_Layer: 0
   m_Name: DeliveryPoint
   m_TagString: Untagged
@@ -8653,12 +8784,25 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.14, y: 0.5, z: 0.4}
-  m_Center: {x: -0.03, y: 1.06, z: 0}
+  m_Size: {x: 0.08, y: 0.48, z: 0.36}
+  m_Center: {x: 0, y: 1.06, z: 0}
+--- !u!114 &1178865494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1178865491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a07f3eea8f498a045912ca914eb930da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MirimAPT.World.WorldInteraction
+  action: 1
 --- !u!1 &1193998111
 GameObject:
   m_ObjectHideFlags: 0
@@ -12659,6 +12803,8 @@ MonoBehaviour:
     node: {fileID: 184862895}
   - key: /GhostRevealed/DummyVisual/Neck
     node: {fileID: 1770101628}
+  - key: /Player
+    node: {fileID: 263988867}
 --- !u!4 &1648294774
 Transform:
   m_ObjectHideFlags: 0
@@ -12680,8 +12826,8 @@ Transform:
   - {fileID: 1156526807}
   - {fileID: 1647633012}
   - {fileID: 584376982}
-  - {fileID: 2061509154}
   - {fileID: 277974555}
+  - {fileID: 263988867}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1652075207
@@ -15594,11 +15740,11 @@ Transform:
   m_GameObject: {fileID: 2061509153}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.3, y: 1.6, z: -3}
+  m_LocalPosition: {x: 0, y: 1.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1648294774}
+  m_Father: {fileID: 263988867}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!81 &2061509155
 AudioListener:
@@ -15641,7 +15787,7 @@ Camera:
     height: 1
   near clip plane: 0.05
   far clip plane: 1000
-  field of view: 60
+  field of view: 70
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
