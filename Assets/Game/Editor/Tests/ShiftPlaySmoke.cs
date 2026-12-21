@@ -31,6 +31,7 @@ public static class ShiftPlaySmoke
     {
         EditorApplication.update -= Tick;
         GameSignals.OnInputLock -= RecordLock;
+        GameSignals.OnCue -= RecordCue;
         SessionState.EraseBool(Key);
         EditorApplication.Exit(code);
     }
@@ -39,6 +40,17 @@ public static class ShiftPlaySmoke
     {
         if (!condition) throw new System.Exception("Play smoke failed at phase " + phase);
     }
+
+    // Exercise the live dispatch/UI layer without having to navigate the map.
+    // Apply bypasses proximity gates, which require a separate walking test.
+    static void Invoke(object target, string method, params object[] args)
+    {
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        target.GetType().GetMethod(method, flags).Invoke(target, args);
+    }
+
+    static readonly System.Collections.Generic.List<(Cue, Mission)> cues = new();
+    static void RecordCue(Cue cue, Mission mission) => cues.Add((cue, mission));
 
     static void Tick()
     {
@@ -76,6 +88,40 @@ public static class ShiftPlaySmoke
                     break;
                 case 4:
                     Check(door.IsOpen == initial);
+                    Invoke(patrol, "BeginOpening");
+                    Check(!shift.Grandmother.enabled && !patrol.GetComponent<ShiftEscort>().enabled);
+                    break;
+                case 5:
+                    Invoke(patrol, "EndOpening");
+                    Check(shift.CanOpen && shift.Grandmother.enabled && patrol.GetComponent<ShiftEscort>().enabled);
+                    GameSignals.OnCue += RecordCue;
+                    break;
+                case 6:
+                    Invoke(shift, "Apply", ActionId.Intercom);
+                    Check(shift.State.Stage == ShiftStage.CollectParcel && cues.Contains((Cue.Spawn, Mission.Parcel)));
+                    break;
+                case 7:
+                    Invoke(shift, "Apply", ActionId.PickupParcel);
+                    Check(cues.Contains((Cue.Follow, Mission.Parcel)));
+                    break;
+                case 8:
+                    Invoke(shift, "Apply", ActionId.Deliver);
+                    Check(shift.State.Coins == 100 && inputLocked && cues.Contains((Cue.Dismiss, Mission.Parcel)));
+                    break;
+                case 9:
+                    Invoke(shift, "Apply", ActionId.DeskPurchase);
+                    Check(shift.State.Charms == 1 && !inputLocked && cues.Contains((Cue.Spawn, Mission.Resident)));
+                    break;
+                case 10:
+                    Invoke(shift, "Apply", ActionId.CheckDoor);
+                    Check(shift.State.Completed == 2 && cues.Contains((Cue.Spawn, Mission.CarKey)));
+                    break;
+                case 11:
+                    Invoke(shift, "Apply", ActionId.UseCharm);
+                    Check(shift.State.Exorcisms == 1 && cues.Contains((Cue.Exorcised, Mission.CarKey)));
+                    break;
+                case 12:
+                    Check(shift.State.Stage == ShiftStage.Result);
                     Debug.Log("MIRIM PLAY SMOKE PASS");
                     Finish(0);
                     break;

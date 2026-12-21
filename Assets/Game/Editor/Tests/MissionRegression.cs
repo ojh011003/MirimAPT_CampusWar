@@ -12,6 +12,7 @@ public static class MissionRegression
 
     public static void Run()
     {
+        VerifyChallenge();
         var inputs = new List<Func<NightShiftState, string>>();
         foreach (ActionId action in Enum.GetValues(typeof(ActionId)))
             inputs.Add(s => s.Apply(action).ToString());
@@ -45,5 +46,25 @@ public static class MissionRegression
         if (digest != "qJsIKkQIgLPfe3wCzt/6lhDfEGM3a//QY6PpEAVGhLE=")
             throw new InvalidOperationException("Shift transition regression: " + digest);
         Debug.Log($"MISSION TRACE {visited.Count} states {visited.Count * inputs.Count} edges {digest}");
+    }
+
+    static void VerifyChallenge()
+    {
+        if (!ExorcismChallenge.CanReact(.999f) || ExorcismChallenge.CanReact(1f))
+            throw new InvalidOperationException("R reaction boundary");
+
+        var run = new ExorcismChallenge();
+        for (int i = 0; i < 8; i++) run.Directions[i] = i % 4;
+        for (int i = 0; i < 7; i++) run.Enqueue(i % 4);
+        if (run.Evaluate(1f) != ExorcismChallenge.Outcome.Pending || run.Matched != 7)
+            throw new InvalidOperationException("Arrow order");
+        run.Enqueue(3);
+        if (run.Evaluate(1.999f) != ExorcismChallenge.Outcome.Success)
+            throw new InvalidOperationException("Eighth arrow");
+        var wrong = new ExorcismChallenge();
+        wrong.Enqueue(1);
+        if (wrong.Evaluate(.1f) != ExorcismChallenge.Outcome.Failure ||
+            new ExorcismChallenge().Evaluate(2f) != ExorcismChallenge.Outcome.Failure)
+            throw new InvalidOperationException("Wrong arrow / timeout");
     }
 }

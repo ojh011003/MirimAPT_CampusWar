@@ -1,15 +1,14 @@
 using System;
-using System.Collections.Generic;
+using static ExorcismChallenge;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using static UnityEngine.Object;
 
 // One encounter owns the camera and the two independent input windows.
-internal sealed class MachineRoomScare : IDisposable
+internal sealed partial class MachineRoomScare : IHorrorEncounter
 {
     enum Phase { Change, React, Sequence, Attack, Dodge }
-    const float ReactionTime=1f, SequenceTime=2f;
     readonly NightShiftState state;
     readonly ShiftCanvas ui;
     readonly Func<Animator> reveal;
@@ -21,15 +20,13 @@ internal sealed class MachineRoomScare : IDisposable
     readonly Light fill;
     readonly AudioSource sound;
     readonly AudioClip impact, charge;
-    readonly int[] directions=new int[8];
-    readonly Queue<int> presses=new();
+    readonly ExorcismChallenge challenge = new();
     readonly InputAction arrows=new("Exorcism",InputActionType.PassThrough);
     Phase phase;
     double started;
     bool fleeSpoken;
     readonly Action<CaseLine> caption;
     float Age => (float)(Time.timeAsDouble-started);
-    int matched;
     float approach;
     bool paused, burning, hit;
     Animator monster;
@@ -75,19 +72,19 @@ internal sealed class MachineRoomScare : IDisposable
     {
         if(PauseMenu.IsPaused || !context.ReadValueAsButton()) return;
         var key=((KeyControl)context.control).keyCode;
-        presses.Enqueue(key switch { Key.UpArrow=>0, Key.RightArrow=>1, Key.DownArrow=>2, _=>3 });
+        challenge.Enqueue(key switch { Key.UpArrow=>0, Key.RightArrow=>1, Key.DownArrow=>2, _=>3 });
     }
 
     public void React()
     {
-        if(phase!=Phase.React || Age>=ReactionTime) return;
+        if(phase!=Phase.React || !CanReact(Age)) return;
         if(state.Charms==0) { caption(CaseLine.Empty); return; }
         approach=.27f*Mathf.Clamp01(Age/ReactionTime);
-        for(int i=0;i<directions.Length;i++) directions[i]=UnityEngine.Random.Range(0,4);
+        for(int i=0;i<challenge.Directions.Length;i++) challenge.Directions[i]=UnityEngine.Random.Range(0,4);
         phase=Phase.Sequence;
         started=Time.timeAsDouble;
         arrows.Enable();
-        ui.ShowSequence(directions);
+        ui.ShowSequence(challenge.Directions);
         ui.ChallengeTime(SequenceTime,SequenceTime,0);
     }
 
@@ -110,17 +107,13 @@ internal sealed class MachineRoomScare : IDisposable
         }
         if(phase==Phase.React)
         {
-            if(Age>=ReactionTime) Resolve(false);
+            if(!CanReact(Age)) Resolve(false);
             else if(keys!=null && keys.rKey.wasPressedThisFrame) React();
         }
         else if(phase==Phase.Sequence)
         {
-            if(Age>=SequenceTime) { Resolve(false); return; }
-            while(presses.Count>0)
-            {
-                if(presses.Dequeue()!=directions[matched]) { Resolve(false); return; }
-                if(++matched==directions.Length) { Resolve(true); return; }
-            }
+            var outcome = challenge.Evaluate(Age);
+            if (outcome != Outcome.Pending) Resolve(outcome == Outcome.Success);
         }
     }
 
@@ -163,62 +156,20 @@ internal sealed class MachineRoomScare : IDisposable
         switch(phase)
         {
             case Phase.Change:
-                mount.position=actor.position+stageOffset*Mathf.SmoothStep(0,1,t/.32f);
-                var look=actor.position+stageOffset+Vector3.up*1.69f-eye.position;
-                fill.transform.position=mount.position+Vector3.up*1.65f+actor.forward*.85f;
-                eye.rotation=Quaternion.Slerp(originalRotation,Quaternion.LookRotation(look),
-                    Mathf.SmoothStep(0,1,t/.27f));
-                fill.intensity=1+4*Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/.72f));
-                if(t<.27f) break;
-                Burn();
-                ink.SetFloat("_Progress",Mathf.Lerp(.06f,.86f,(t-.27f)/.45f));
-                if(t<.72f) break;
-                monster=reveal();
-                if(monster)
-                    foreach(var bone in monster.GetComponentsInChildren<Transform>())
-                        if(bone.name=="Jaw") jaw=bone;
-                burning=false;
-                fill.color=new Color(.66f,.81f,1);
-                fill.intensity=4;
-                sound.PlayOneShot(impact,.42f);
-                phase=Phase.React;
-                started=Time.timeAsDouble;
-                ui.ChallengeTime(ReactionTime,ReactionTime,0);
-                GameSignals.Send(ActionId.Revealed);
-                break;
+                return TickChange(t);
             case Phase.React:
             case Phase.Sequence:
                 float limit=phase==Phase.React ? ReactionTime : SequenceTime;
-                ui.ChallengeTime(limit-t,limit,matched);
+                ui.ChallengeTime(limit-t,limit,challenge.Matched);
                 float advance=phase==Phase.React ? .27f*Mathf.Clamp01(t/ReactionTime) : Mathf.Lerp(approach,.6f,t/limit);
                 mount.position=actor.position+stageOffset+actor.forward*advance;
                 fill.transform.position=mount.position+Vector3.up*1.75f+actor.forward*1.24f;
                 fill.intensity=1.4f+2.6f*Mathf.Exp(-8*t);
                 break;
             case Phase.Attack:
-                float rush=Mathf.Clamp01(t/.415f);
-                Vector3 mouth=jaw ? jaw.position : mount.position+Vector3.up*1.8f;
-                var destination=eye.position+eye.forward*.48f+Vector3.up*.12f-(mouth-mount.position);
-                mount.position=Vector3.Lerp(launch,destination,rush*rush);
-                fill.transform.position=eye.position+eye.right*.14f+eye.up*.13f;
-                fill.intensity=.12f+1.3f*(1-rush);
-                if(rush>=1)
-                {
-                    Impact();
-                    eye.rotation=Quaternion.LookRotation(-actor.forward)*Quaternion.Euler(
-                        2*Mathf.Sin(t*101),1.2f*Mathf.Sin(t*84),-4);
-                }
-                if(t>=.69f) ui.Blackout();
-                return t>=2.5f;
+                return TickAttack(t);
             case Phase.Dodge:
-                dodge.Pose(t);
-                if(t>=GuardDodge.Contact) Impact();
-                if(t>=1.72f)
-                {
-                    Burn();
-                    ink.SetFloat("_Progress",Mathf.InverseLerp(1.72f,2.46f,t));
-                }
-                return t>=2.65f;
+                return TickDodge(t);
         }
         return false;
     }
