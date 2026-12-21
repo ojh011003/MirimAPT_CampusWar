@@ -2,6 +2,15 @@
 
 이 파일은 여러 세션이 공유하는 현재 상태다. 초기값은 미확인이다. 이 문서를 설치했다는 이유로 프로젝트를 새로 만들거나 기존 작업을 초기화하지 않는다.
 
+## 분리 브랜치의 순찰 리팩토링
+
+- 일반 개발. codex/refactor-mirim-v4 작업 트리에서만 진행. 기준 main b876258과 백업 태그 codex/backup-b876258 보존. 병합 전 MirimV4.unity의 Patrol.layout 참조를 함께 유지한다.
+- Unity 6000.7.1f1 URP. PatrolMovement, PatrolLayout, V4ShiftStations, ShiftObjectives, CarKeyDialogue, MachineRoomFixtures로 분리. ShiftEscort의 귀신 등장 요청은 NightShift가 구독한다. PreviewShortcuts는 기본 키를 유지하고 MIRIM_DISABLE_PREVIEW_SHORTCUTS 정의로 1·Backspace·F8 미리보기만 끌 수 있다.
+- Assets/Shared/Editor/ShiftRegression.Run으로 변경 전후 민원 상태, 씬 누락 스크립트, 세대 문 108개와 연결 검사 통과. ShiftPlaySmoke.Run은 -batchmode에서 -quit 없이 실행. MirimV4에서 상점 잠금 해제, Escape 일시정지·재개, 재개 프레임 차단, 세대 문 상태 토글 통과. 물리 입력과 화면 검증은 제외.
+- ShiftRegression.Build Windows x64 성공. 로컬 Logs/Build.log와 Logs/Win64/Mirim.exe. 숨김 창으로 시작과 종료 확인. MainMenu 버튼 조작 미확인. 자동 변경된 프로젝트 설정은 커밋에서 제외.
+- Logs/Play.log와 Play2.log에서 UnityEditor.Search.SearchDatabase 초기화 중 ArgumentOutOfRangeException 재현. 검사 자체는 통과했으나 에디터 검색 예외는 미해결. Windows 시작 로그에 동일 예외 없음.
+- 다음 검증은 Windows 메인 메뉴에서 새 게임을 시작해 택배, 부적 구매, 주민 동행, 기계실, 결말과 재시작을 한 번에 확인하는 것이다.
+
 ## 프로젝트
 
 - 작업 구분 · 일반 개발 기본. 출품 작업은 사용자 지시와 적용 규정 확인 후 명시

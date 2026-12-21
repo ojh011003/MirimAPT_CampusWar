@@ -7,7 +7,9 @@ public static class ShiftPlaySmoke
 {
     const string Key = "Mirim.ShiftPlaySmoke";
     static int phase, lastFrame;
-    static bool initial;
+    static bool initial, inputLocked;
+
+    static void RecordLock(bool value) => inputLocked = value;
 
     public static void Run()
     {
@@ -28,6 +30,7 @@ public static class ShiftPlaySmoke
     static void Finish(int code)
     {
         EditorApplication.update -= Tick;
+        GameSignals.OnInputLock -= RecordLock;
         SessionState.EraseBool(Key);
         EditorApplication.Exit(code);
     }
@@ -51,20 +54,27 @@ public static class ShiftPlaySmoke
             {
                 case 0:
                     Check(patrol.Layout.Valid && shift.Grandmother && !PauseMenu.IsPaused);
+                    GameSignals.OnInputLock += RecordLock;
+                    GameSignals.Send(ActionId.Shop);
+                    Check(inputLocked);
+                    shift.Escape();
+                    Check(!inputLocked && !PauseMenu.IsPaused);
+                    break;
+                case 1:
                     initial = door.IsOpen;
                     door.Toggle();
                     shift.Escape();
                     break;
-                case 1:
+                case 2:
                     Check(door.IsOpen != initial && PauseMenu.IsPaused && Time.timeScale == 0);
                     shift.Escape();
                     Check(PauseMenu.BlocksInput);
                     break;
-                case 2:
+                case 3:
                     Check(!PauseMenu.BlocksInput && Time.timeScale == 1);
                     door.Toggle();
                     break;
-                case 3:
+                case 4:
                     Check(door.IsOpen == initial);
                     Debug.Log("MIRIM PLAY SMOKE PASS");
                     Finish(0);

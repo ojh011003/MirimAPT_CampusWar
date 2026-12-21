@@ -160,7 +160,7 @@
 | 보유 코인 표시 | [?] | A | NightShift.Stats/HUD 존재. 미검증. |
 | 보유 부적 표시 | [?] | A | NightShift.Stats/HUD 존재. 미검증. |
 | 퇴마 대응 시간 표시 | [?] | A | Timer UI 호출 있음. 실제 표시 미검증. |
-| 일시정지 메뉴 | [?] | A | `Assets/Shared/PauseMenu.cs`가 저해상도 화면 캡처를 확대해 블러 배경을 만들고 ESC/계속하기로 재개, 메인 메뉴 버튼으로 `MainMenu` 씬 이동 및 timeScale 복구를 구현. `Patrol`, `FirstPersonGuard`에서 런타임 부착. 제목과 버튼의 공통 가로 중심 및 업무 중단 표시 여부별 세로 중심을 코드로 확인. Unity Play Mode에서 배치·입력·블러·씬 이동 검증 필요. |
+| 일시정지 메뉴 | [~] | A | Assets/Shared/PauseMenu.cs, NightShift.cs, Editor/ShiftPlaySmoke.cs. 분리 브랜치 MirimV4 Play에서 Escape 호출로 정지와 재개, 시간 배율 0과 1, 재개 프레임 입력 차단 확인. 물리 키와 마우스 입력, 블러, 메인 메뉴 복귀는 추가 검증 필요. |
 | 메인 메뉴 설정 슬라이더 | [x] | A | `Assets/World/MainMenuController.cs`에서 감도 드래그, 음량 68%, 뒤로, 순찰 진입 후 메뉴 재로드 시 저장값과 AudioListener.volume 확인. `Logs/MenuSliders.png`. |
 | 결과 화면 | [?] | A | NightShift Result 페이지 구현. 빌드 씬에서 결과 도달 미검증. |
 | 다시 시작 및 종료 | [~] | A | 결과에서 씬 재로드 코드 있음. 종료 버튼은 확인되지 않음; 독립 실행 재시작 검증 필요. |
@@ -207,12 +207,12 @@
 | 캐릭터와 맵 통합 | [?] | A/B/C | 통합 자산/씬과 과거 검사 기록 존재. 전체 캐릭터 연결 미검증. |
 | 플레이어와 NPC 상호작용 연결 | [?] | A | 입력/주민/상태 코드 존재. 현 시작 씬에 연결 안 됨. |
 | 민원과 대화 연결 | [?] | A | 민원 대사 하드코딩과 상태 코드 존재. 총합 대사 데이터 및 씬 연동 미검증. |
-| 코인 및 부적 연동 | [?] | A | 상태·UI·상점 처리 코드 존재. 연결 실행 미검증. |
+| 코인 및 부적 연동 | [?] | A | ValidateNightShift 상태 검사 통과. ShiftPlaySmoke에서 상점 진입 및 Escape 입력 잠금 해제 확인. 실제 구매와 퇴마 연동은 미확인. |
 | 귀신 및 엔딩 연동 | [?] | A | VFX·상태 코드 존재. 정상/사망 전체 경로 미검증. |
 | 처음부터 엔딩까지 플레이 테스트 | [ ] | A | MainMenu에서 순찰 진입까지만 확인. |
 | 진행 불가 버그 확인 | [ ] | A | 현재 빌드 대상에 대한 종단 플레이 시험 미실시. |
-| 콘솔 오류 확인 | [?] | A | 과거 사본 검사 기록은 있으나 현재 Editor/Console을 열지 않음. |
-| Windows 빌드 | [~] | A | STATE에 MirimV4의 과거 Windows x64 빌드 오류 0 기록. MainMenu를 추가한 설정으로는 빌드하지 않음. |
+| 콘솔 오류 확인 | [?] | A | Logs/Play.log와 Play2.log에서 UnityEditor.Search.SearchDatabase 초기화 예외 재현. 플레이 검사 통과. Logs/PlayerSmoke.log의 실행 구간에서는 예외 미관찰. |
+| Windows 빌드 | [x] | A | codex/refactor-mirim-v4에서 ShiftRegression.Build 성공. MainMenu와 MirimV4 포함 확인. Logs/Win64/Mirim.exe 시작 및 창 종료 요청 후 입력 시스템 종료 확인. 화면과 게임 종료 버튼, 종단 플레이는 별도 확인 필요. |
 | 다른 PC에서 빌드 실행 확인 | [ ] | A | 확인 기록 없음. |
 | 시연 영상 촬영 | [ ] | A | 게임 완주 시연 영상 기록 없음. |
 | 최종 기획서 정리 | [~] | A | Docs 기획·시나리오 문서는 존재하나 코드/씬과 차이 정리 미완료. |
@@ -241,12 +241,12 @@
 | 분류 | 항목 수 |
 |---|---:|
 | 필수 기능 전체 | 123 |
-| 완료 `[x]` | 12 |
+| 완료 `[x]` | 13 |
 | 부분 완료 `[~]` | 7 |
 | 미구현 `[ ]` | 11 |
-| 검증 필요 `[?]` | 93 |
+| 검증 필요 `[?]` | 92 |
 | 후순위 `[-]` | 9 |
-| 필수 기능 구현률 | 9.76% (12 ÷ 123) |
+| 필수 기능 구현률 | 10.57% (13 ÷ 123) |
 
 ### 우선순위 TOP 5
 
