@@ -6,9 +6,8 @@ public sealed partial class NightShift
     CaseLine[] script;
     Action afterScript;
     bool caseWalking, headingToDoor;
-    bool hallSpoken, basementSpoken, carSpoken, shadowObserved, silenceObserved;
-    float waitingTime;
-    int waitCall, doorPrompt;
+    readonly CarKeyDialogue dialogue = new CarKeyDialogue();
+    int doorPrompt;
     string choiceKo, choiceEn;
 
     void ShowCaption(CaseLine id)
@@ -91,20 +90,7 @@ public sealed partial class NightShift
     {
         if(State.Stage!=ShiftStage.FindCarKey || page!=Page.Field || !caseWalking) return;
         if(continued) return;
-        if(escort.WaitingForPlayer || (escort.ManWalking && escort.GuardStopped)) waitingTime+=Time.deltaTime;
-        else waitingTime=0;
-        if(waitingTime>=6) waitCall=2;
-        else if(waitingTime>=1 && waitCall==0) waitCall=1;
-    }
-
-    CaseLine? RouteLine()
-    {
-        if(waitCall>0) return waitCall==2 ? CaseLine.LostGuard : CaseLine.Wait;
-        if(escort.FlashlightOn && !shadowObserved) return CaseLine.Shadow;
-        if(!hallSpoken && escort.OnCarRoute && !escort.NearGarage) return CaseLine.Hall;
-        if(!basementSpoken && escort.NearGarage) return CaseLine.Basement;
-        if(!silenceObserved && escort.ManWalking) return CaseLine.Silent;
-        return null;
+        dialogue.Tick(escort.WaitingForPlayer || (escort.ManWalking && escort.GuardStopped), Time.deltaTime);
     }
 
     void TalkOnRoute()
@@ -112,29 +98,19 @@ public sealed partial class NightShift
         if(continued && escort.ReadyInside) { Speak(RevealGhost,CaseLine.Inside,CaseLine.Latch,CaseLine.Stare); return; }
         if(continued) { Speak(ReturnToField,CaseLine.Hurry); return; }
         if(escort.PlayerAtDoor) { Speak(OpenDoorChoice,CaseLine.Door); return; }
-        if(escort.FlashlightOn && !shadowObserved)
+        if (dialogue.ObserveShadow(escort.FlashlightOn))
         {
-            shadowObserved=true;
             ShowCaption(CaseLine.Shadow);
             return;
         }
         if(escort.InParking)
         {
-            if(!carSpoken) { carSpoken=true; Speak(ReturnToField,CaseLine.Car); return; }
+            if (dialogue.FirstVisitToCar()) { Speak(ReturnToField,CaseLine.Car); return; }
             if(State.HasSeenKey) Speak(LeadToDoor,CaseLine.Deny,CaseLine.Lead);
             else Speak(LeadToDoor,CaseLine.Lead);
             return;
         }
-        var id=RouteLine();
-        if(!id.HasValue) { Speak(ReturnToField,headingToDoor ? CaseLine.Hurry : CaseLine.Silent); return; }
-        switch(id.Value)
-        {
-            case CaseLine.Hall: hallSpoken=true; break;
-            case CaseLine.Basement: basementSpoken=true; break;
-            case CaseLine.Silent: silenceObserved=true; break;
-            default: waitCall=0; waitingTime=0; break;
-        }
-        Speak(ReturnToField,id.Value);
+        Speak(ReturnToField, dialogue.Next(escort, headingToDoor));
     }
 
     void LeadToDoor()
