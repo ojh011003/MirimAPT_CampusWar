@@ -95,10 +95,10 @@ namespace MirimAPT.World
             var mouse = Mouse.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                PauseMenu.Toggle();
+                shift.Escape();
                 return;
             }
-            if (PauseMenu.IsPaused || shift.InScare) return;
+            if (PauseMenu.BlocksInput || shift.InScare) return;
             if (uiLocked || lockChangedFrame == Time.frameCount) return;
             if (released)
             {

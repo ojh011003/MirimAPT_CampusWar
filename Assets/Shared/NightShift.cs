@@ -270,11 +270,13 @@ public sealed partial class NightShift : MonoBehaviour
     }
     private void OpenChoice()
     {
+        if (PauseMenu.BlocksInput) return;
         if(page==Page.Field && !continued && escort.PlayerAtDoor && State.Stage==ShiftStage.FindCarKey && !InScare)
             Speak(OpenDoorChoice,CaseLine.Door);
     }
     private void Advance()
     {
+        if (PauseMenu.BlocksInput) return;
         if(Time.frameCount==transitionFrame) return;
         if(IsDialogue && ui.Skip()) { transitionFrame=Time.frameCount; return; }
         if(page==Page.Script) { AdvanceScript(); return; }
@@ -312,6 +314,7 @@ public sealed partial class NightShift : MonoBehaviour
     }
     private void Select(int index)
     {
+        if (PauseMenu.BlocksInput) return;
         if(Time.frameCount==transitionFrame || restarting) return;
         if(IsDialogue)
         {
@@ -393,9 +396,17 @@ public sealed partial class NightShift : MonoBehaviour
         SceneManager.LoadScene(path);
     }
 
+    // Both controllers route Escape here. A modal shop owns it before the pause menu.
+    public void Escape()
+    {
+        if (!PauseMenu.IsPaused && page == Page.Shop) Show(Page.Field);
+        else PauseMenu.Toggle();
+    }
+
     private void Update()
     {
         if(inOpening || ui==null) return;
+        if (!InScare && PauseMenu.BlocksInput) return;
         ui.UpdateTimedFeedback();
         if(InScare)
         {
@@ -406,7 +417,7 @@ public sealed partial class NightShift : MonoBehaviour
         UpdateCase();
         if(page==Page.Field && State.Stage==ShiftStage.CollectParcel && !requestedParcel && escort.Grandmother.AtReception)
             ShowParcelRequest();
-        ui.Tick(Time.unscaledDeltaTime);
+        ui.Tick(Time.deltaTime);
         if(page==Page.Daily && !escort.Grandmother.Talking) Show(Page.Field);
         if(parkingPrompt!=escort.InParking) { parkingPrompt=escort.InParking; RefreshHud(); }
         if(awaitingResident && page==Page.Field && escort.AtSecondResident)
@@ -434,7 +445,6 @@ public sealed partial class NightShift : MonoBehaviour
         if(keys.digit1Key.wasPressedThisFrame || keys.numpad1Key.wasPressedThisFrame) Select(0);
         else if(keys.digit2Key.wasPressedThisFrame || keys.numpad2Key.wasPressedThisFrame) Select(1);
         else if(keys.digit3Key.wasPressedThisFrame || keys.numpad3Key.wasPressedThisFrame) Select(2);
-        else if(page==Page.Shop && keys.escapeKey.wasPressedThisFrame) Show(Page.Field);
     }
 
     private (string,string) Stats() =>

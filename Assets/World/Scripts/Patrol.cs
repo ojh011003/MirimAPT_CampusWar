@@ -163,10 +163,10 @@ namespace Mirim.World
             if (keys != null && keys.escapeKey.wasPressedThisFrame)
             {
                 if (selecting && !PauseMenu.IsPaused) selecting = false;
-                else PauseMenu.Toggle();
+                else shift.Escape();
                 return;
             }
-            if (PauseMenu.IsPaused || shift.InScare) return;
+            if (PauseMenu.BlocksInput || shift.InScare) return;
             if (keys == null || uiLocked || lockChangedFrame == Time.frameCount) return;
             if (feeds && feeds.Watching)
             {

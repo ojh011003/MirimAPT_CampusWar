@@ -28,7 +28,7 @@ public sealed partial class NightShift
         foreach(var id in lines)
         {
             ShowCaption(id);
-            yield return new WaitForSecondsRealtime(2.5f);
+            yield return new WaitForSeconds(2.5f);
         }
 
         Finish();

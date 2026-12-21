@@ -8,6 +8,11 @@ public sealed class PauseMenu : MonoBehaviour
     static PauseMenu active;
     Texture2D blurredFrame;
     bool paused;
+    int changedFrame = -1;
+    CursorLockMode previousLock;
+    bool previousVisible;
+
+    public static bool BlocksInput => active && (active.paused || active.changedFrame == Time.frameCount);
     Font koreanFont;
     GUIStyle lettering;
     Texture2D shade;
@@ -25,10 +30,16 @@ public sealed class PauseMenu : MonoBehaviour
     void SetPaused(bool value)
     {
         if (paused == value) return;
+        changedFrame = Time.frameCount;
+        if (value)
+        {
+            previousLock = Cursor.lockState;
+            previousVisible = Cursor.visible;
+        }
         paused = value;
         Time.timeScale = paused ? 0f : 1f;
-        Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
-        Cursor.visible = paused;
+        Cursor.lockState = paused ? CursorLockMode.None : previousLock;
+        Cursor.visible = paused || previousVisible;
         if (paused) CaptureBlur();
         else if (blurredFrame) { Destroy(blurredFrame); blurredFrame = null; }
     }
