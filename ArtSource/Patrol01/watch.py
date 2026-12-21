@@ -57,7 +57,7 @@ def quad(a,b,c,d,m):
  geo([a,b,c,d],[(0,1,2,3),(3,2,1,0)],m)
 # Build the camera kit from the same optical centers and angles used by Unity.
 import re
-code=(out.parents[1]/'Assets/World/Patrol01/PatrolFeeds.cs').read_text(encoding='utf8')
+code=(out.parents[1]/'Assets/Game/Interaction/PatrolFeeds.cs').read_text(encoding='utf8')
 def data(key):
  text=code.split(key+' = {',1)[1].split('};',1)[0]
  return [tuple(float(x.strip().rstrip('f')) for x in p.split(',')) for p in re.findall(r'new\(([^)]+)\)',text)]

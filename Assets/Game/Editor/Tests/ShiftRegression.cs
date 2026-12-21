@@ -18,6 +18,7 @@ public static class ShiftRegression
     {
         Check(Application.isBatchMode, "Run with -batchmode");
         ValidateNightShift.Run();
+        MissionRegression.Run();
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         Check(scenes.Take(2).SequenceEqual(new[] {"Assets/Scenes/MainMenu.unity", "Assets/Scenes/MirimV4.unity"}), "Build order");
         foreach (var path in scenes.Take(2))
