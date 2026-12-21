@@ -8,7 +8,7 @@
 
 1. [DialogueVoices.asset](../Assets/World/Resources/DialogueVoices.asset)을 선택한다. Inspector에서 기본 간격 0.04초, 문장부호 추가 지연 0.12초, 화자별 Pitch, Volume, Speed를 조절한다. 글자 간격은 기본 간격을 Speed로 나눈 값이다.
 2. Recordings의 원문과 일치하는 항목에 AudioClip을 지정한다. 새 원문은 항목을 추가한다. 별도 DialogueSet은 DialogueLine.clip을 우선하고 비어 있으면 key로 조회한다. 등록 음성은 원래 피치로 한 번 재생하며 스킵이나 페이지 이동 시 정지한다.
-3. 클립이 없으면 [DialoguePlayback.cs](../Assets/Dialogue/DialoguePlayback.cs)의 Synthesize가 실행 시 24 kHz 모노 40 ms 전자음을 만든다. 520 Hz에서 내려가는 기본음과 2배음을 합성하고 2 ms 페이드인과 제곱 감쇠를 적용한다. 외부 샘플이나 WAV는 필요 없다. MirimV4 인터폰으로 재현한다.
+3. 클립이 없으면 [DialoguePlayback.cs](../Assets/Game/UI/Dialogue/DialoguePlayback.cs)의 Synthesize가 실행 시 24 kHz 모노 40 ms 전자음을 만든다. 520 Hz에서 내려가는 기본음과 2배음을 합성하고 2 ms 페이드인과 제곱 감쇠를 적용한다. 외부 샘플이나 WAV는 필요 없다. MirimV4 인터폰으로 재현한다.
 4. 문자·숫자 2~3개마다 재생하며 피치는 ±3.5% 변한다. 위장 중에는 표시 화자(차 키는 아저씨)를 사용한다. 본체로 드러난 귀신만 귀신 프로필을 쓰며 피치 ±22%, 간격 0.7~1.4배다. 이펙트 난수는 게임 난수와 분리한다.
 
 ## 1차 청취용 원본 5개
@@ -103,7 +103,7 @@ Patrol.Awake에서 1인칭 카메라에 PatrolAmbience를 연결한다. 두 빗�
 MirimV4에서 Monsoon이 PatrolAmbience.SetWeather로 처마·복도·세대·계단의 차폐와 옥상 강도를 전달한다. 야외 빗소리만 별도 자식에서 저역 통과 필터를 적용해 음악과 경비실 비에는 영향을 주지 않는다. F8을 끄면 비만 사라진다.
 
 ## 1번 프롤로그 · 배전함과 돌진
-[7.9초 시청용 믹스](../ArtSource/Audio01/OpeningPreview.wav)는 플레이 대기 구간을 줄이고 기존 암전 충격은 제외한 예시다. [효과음 연결](../Assets/World/Opening/OpeningAudio.cs)은 배전함과 주민, 돌진하는 괴물의 서로 다른 위치에서 재생한다.
+[7.9초 시청용 믹스](../ArtSource/Audio01/OpeningPreview.wav)는 플레이 대기 구간을 줄이고 기존 암전 충격은 제외한 예시다. [효과음 연결](../Assets/Game/Audio/OpeningAudio.cs)은 배전함과 주민, 돌진하는 괴물의 서로 다른 위치에서 재생한다.
 
 - E 점검 2초 중 첫 0.667초에 PanelOpen의 걸쇠·경첩·멈춤 소리를 낸다. 이후 Repair의 접점 5개를 스위치가 올라가는 시점에 맞춘다. E를 놓거나 조준에서 벗어나면 작업음을 멈추며 재개 시 진행도에 맞춰 재생한다.
 - 점검 완료 뒤 기존 노크 대신 플레이어 뒤 주민 위치에서 Presence가 울린다. 다시 확인하고 E로 복전할 때 뚜껑은 열린 상태를 유지한다. 1.65초 수리 뒤 Breaker가 재생된다.

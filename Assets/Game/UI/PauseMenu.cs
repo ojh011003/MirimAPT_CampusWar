@@ -46,6 +46,7 @@ public sealed class PauseMenu : MonoBehaviour
 
     void CaptureBlur()
     {
+        if (Application.isBatchMode) return; // No Game view render target.
         var shot = ScreenCapture.CaptureScreenshotAsTexture();
         if (!shot) return;
         int width = Mathf.Max(1, shot.width / 12), height = Mathf.Max(1, shot.height / 12);

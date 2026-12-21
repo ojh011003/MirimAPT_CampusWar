@@ -10,14 +10,14 @@
 >
 > AGENTS.md와 현재 상태를 확인해. Unity 6000.7.1f1, 기존 URP와 Input System을 유지해. Assets/Shared, Assets/World, Assets/Scenes 및 대응 .meta를 사용해. B와 C의 폴더는 수정하지 마. 기존 작업을 삭제하거나 자동으로 커밋·푸시·병합하지 마. 단계별 변경 파일, 실제 실행한 검사, 내가 눌러야 할 메뉴와 예상 결과를 알려줘. 자동 검증 실패와 미실행을 구분해.
 >
-> 지금은 0단계만 진행해. git status -sb와 브랜치 차이를 확인해. 기존 Assets/Shared/GameSignals.cs와 두 .meta가 미커밋이면 보존해. 기존 코드를 다시 만들지 말고 Send, Play, LockInput, SetZone의 전달·해제와 Play 재진입 초기화를 점검해. Unity가 닫혀 있으면 설치된 같은 버전의 batchmode로 컴파일하고 종료 코드와 새 로그를 확인해. 열려 있다면 중복 실행하지 마. TEAM_PLAN의 치수와 A가 사용할 문·캐릭터·차량 기준을 B와 C에게 전달할 표로 만들어 줘.
+> 지금은 0단계만 진행해. git status -sb와 브랜치 차이를 확인해. 기존 Assets/Game/Core/GameSignals.cs와 두 .meta가 미커밋이면 보존해. 기존 코드를 다시 만들지 말고 Send, Play, LockInput, SetZone의 전달·해제와 Play 재진입 초기화를 점검해. Unity가 닫혀 있으면 설치된 같은 버전의 batchmode로 컴파일하고 종료 코드와 새 로그를 확인해. 열려 있다면 중복 실행하지 마. TEAM_PLAN의 치수와 A가 사용할 문·캐릭터·차량 기준을 B와 C에게 전달할 표로 만들어 줘.
 
 **브랜치** 작성 시점에는 main에 미추적 Shared 파일이 있었다. 실제 상태가 같다면 해당 파일과 문서를 확인하고 먼저 작업 브랜치에 보존한다. 아래는 새 임시 브랜치에 선택한 파일만 저장하는 예시다. 충돌이 있으면 자동 덮어쓰기 없이 양쪽 내용을 확인한다.
 
 ~~~powershell
 git status -sb
 git switch -c codex/a-start
-git add -- Assets/Shared.meta Assets/Shared/GameSignals.cs Assets/Shared/GameSignals.cs.meta TEAM_PLAN.md Docs/A_CLI.md Docs/STATE.md Docs/DECISIONS.md AGENTS.md
+git add -- Assets/Shared.meta Assets/Game/Core/GameSignals.cs Assets/Game/Core/GameSignals.cs.meta TEAM_PLAN.md Docs/A_CLI.md Docs/STATE.md Docs/DECISIONS.md AGENTS.md
 git diff --cached --name-only
 git commit -m "공통 이벤트와 더미 기반 개발 계획 정리"
 git fetch origin

@@ -33,9 +33,9 @@ namespace Mirim.World
                 // Isolate the roof filter from music, guard rain and the listener.
                 host = new GameObject("Outdoor rain");
                 host.transform.SetParent(transform, false);
-                rainFilter = host.AddComponent<AudioLowPassFilter>();
             }
             var source = host.AddComponent<AudioSource>();
+            if (id == "OutdoorRain") rainFilter = host.AddComponent<AudioLowPassFilter>();
             source.playOnAwake = false;
             source.loop = true;
             source.spatialBlend = 0;

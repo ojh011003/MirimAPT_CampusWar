@@ -67,3 +67,11 @@ MirimV4 주민 시작 위치를 경비실 앞으로 당겼다. 경비실 접수�
 차 키 민원의 기계실 입장 대사와 문 닫힘·응시를 마치면 원격 main의 변신 연출, R 반응과 방향키 입력으로 이어진다. 이 연출이 성공·실패를 판정하고 로컬 결말 자막 뒤에 결과를 표시한다.
 
 기계실 대응 시간 확정 · 공개 후 부적은 R로 1초 안에 꺼낸다. R을 받은 시점부터 별도 2초 동안 화면의 방향키 8개를 순서대로 입력한다. 기존 8초 반응과 공개 4초 경과 대사는 이 규칙으로 대체한다.
+
+### 민원 및 공포 이벤트 분리
+
+Assets/Game 아래 Core는 근무 상태와 공통 신호, Player는 조작, Interaction은 현장 판정, NPC는 동행, Audio와 UI는 재생과 표시를 맡는다. 원본 모델, 씬, Resources와 직렬화된 컴포넌트 식별자는 유지한다.
+
+Missions의 Parcel, Resident, CarKey는 각각 IShiftMission으로 판정과 목표를 제공한다. NightShiftState.Modules와 NightShift.Missions의 RegisterMissions에 규칙과 현장 처리를 등록한다. 민원이 전환되는 입력은 이전 민원의 Accepted에서 처리해 보상과 다음 주민 등장 순서를 지킨다. 방문자 단축키와 교대 진행은 공통 코드에 남는다.
+
+HorrorEvents에서 Opening은 차단기와 돌진, MachineRoom은 공개·입력·공격·회피, Effects는 효과 신호, Environment는 환경 동작을 담당한다. 카메라를 점유하는 기계실 연출은 IHorrorEncounter를 구현한다. 새 이벤트가 기존 규칙을 바꾼다면 변경된 입력 경로를 먼저 검토한 다음 MissionRegression 기준을 갱신한다.

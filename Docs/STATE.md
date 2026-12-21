@@ -2,11 +2,20 @@
 
 이 파일은 여러 세션이 공유하는 현재 상태다. 초기값은 미확인이다. 이 문서를 설치했다는 이유로 프로젝트를 새로 만들거나 기존 작업을 초기화하지 않는다.
 
+## 민원 및 공포 이벤트 모듈화
+
+- 일반 개발. 기준 b876258, 직전 리팩토링 ebcfcef, 작업 브랜치 codex/refactor-mirim-v4. 병합 대상 로컬 main. 기존 스크립트 55개의 .meta GUID 일치 확인.
+- Assets/Game/Missions에서 택배, 분리수거장 문 확인, 차 키 분실 규칙과 현장 처리를 분리했다. HorrorEvents에서 프롤로그, 기계실, 환경과 시각 효과를 나눴다. 등록 위치는 DECISIONS의 민원 및 공포 이벤트 분리 항목을 참조한다.
+- Unity 6000.7.1f1 URP. Assets/Game/Editor/Tests의 MissionRegression이 ebcfcef에서 기록한 30개 상태와 510개 입력 결과를 재현했다. R 1초, 방향키 8개 2초, 시간 초과·오입력 판정도 통과했다.
+- 분리 작업 폴더 Logs/FinalModulesPlay.log에서 ShiftPlaySmoke 통과. 상점, 일시정지, 세대 문 상태, 실외 빗소리 필터, 프롤로그 시작과 종료, 주민 동행 활성화 복구, 직접 Apply 호출에 따른 보상·구매·주민 등장·퇴마 신호와 결과 상태를 검사했다. 배치에서는 블러 캡처를 건너뛴다.
+- 분리 작업 폴더 Logs/FinalModulesBuild.log에 Windows x64 빌드 성공 기록. 결과는 Logs/Win64/Mirim.exe이며 Git 추적 대상에서 제외한다. 실외 빗소리 소스 생성 뒤 필터를 연결하는 순서로 고쳤다.
+- 다음 확인은 메인 메뉴부터 실제 조작으로 주민 동행과 기계실 진입, 퇴마 성공 및 실패 연출, 재시작까지 진행하는 것이다. 물리 입력, 화면과 소리 품질, 전체 경로는 자동 검사만으로 확인되지 않았다.
+
 ## 분리 브랜치의 순찰 리팩토링
 
 - 일반 개발. codex/refactor-mirim-v4 작업 트리에서만 진행. 기준 main b876258과 백업 태그 codex/backup-b876258 보존. 병합 전 MirimV4.unity의 Patrol.layout 참조를 함께 유지한다.
 - Unity 6000.7.1f1 URP. PatrolMovement, PatrolLayout, V4ShiftStations, ShiftObjectives, CarKeyDialogue, MachineRoomFixtures로 분리. ShiftEscort의 귀신 등장 요청은 NightShift가 구독한다. PreviewShortcuts는 기본 키를 유지하고 MIRIM_DISABLE_PREVIEW_SHORTCUTS 정의로 1·Backspace·F8 미리보기만 끌 수 있다.
-- Assets/Shared/Editor/ShiftRegression.Run으로 변경 전후 민원 상태, 씬 누락 스크립트, 세대 문 108개와 연결 검사 통과. ShiftPlaySmoke.Run은 -batchmode에서 -quit 없이 실행. MirimV4에서 상점 잠금 해제, Escape 일시정지·재개, 재개 프레임 차단, 세대 문 상태 토글 통과. 물리 입력과 화면 검증은 제외.
+- Assets/Game/Editor/Tests/ShiftRegression.Run으로 변경 전후 민원 상태, 씬 누락 스크립트, 세대 문 108개와 연결 검사 통과. ShiftPlaySmoke.Run은 -batchmode에서 -quit 없이 실행. MirimV4에서 상점 잠금 해제, Escape 일시정지·재개, 재개 프레임 차단, 세대 문 상태 토글 통과. 물리 입력과 화면 검증은 제외.
 - ShiftRegression.Build Windows x64 성공. 로컬 Logs/Build.log와 Logs/Win64/Mirim.exe. 숨김 창으로 시작과 종료 확인. MainMenu 버튼 조작 미확인. 자동 변경된 프로젝트 설정은 커밋에서 제외.
 - Logs/Play.log와 Play2.log에서 UnityEditor.Search.SearchDatabase 초기화 중 ArgumentOutOfRangeException 재현. 검사 자체는 통과했으나 에디터 검색 예외는 미해결. Windows 시작 로그에 동일 예외 없음.
 - 다음 검증은 Windows 메인 메뉴에서 새 게임을 시작해 택배, 부적 구매, 주민 동행, 기계실, 결말과 재시작을 한 번에 확인하는 것이다.
@@ -23,20 +32,20 @@
 
 ### 임시 대화 음성 · 2026-12-20
 
-- TTS 제작 후순위. [설정 및 재현](SOUND.md). Assets/Dialogue, Assets/World/Resources/DialogueVoices.asset, Assets/Shared/NightShift.cs 및 ShiftCanvas.cs에 적용했다. 기존 13개 원문과 민원 판정 유지. 별도 DialogueSet과 DialoguePresenter는 Unity 파일명에 맞춰 분리했다.
+- TTS 제작 후순위. [설정 및 재현](SOUND.md). Assets/Dialogue, Assets/World/Resources/DialogueVoices.asset, Assets/Game/Core/NightShift.cs 및 ShiftCanvas.cs에 적용했다. 기존 13개 원문과 민원 판정 유지. 별도 DialogueSet과 DialoguePresenter는 Unity 파일명에 맞춰 분리했다.
 - Unity 6000.7.1f1 URP MirimV4 Play Mode에서 인터폰 타이핑과 전자음 재생, 가상 E로 4자 → 41자 완성 후 접수 대기 유지, 다음 E로 CollectParcel 전환, 동일 프레임 이중 진행 방지 및 버튼 콜백 확인. Logs/DialogueQA.txt, Logs/DialogueTyping.png. 다섯 음색, 위장 매핑, 공백·기호, 2~3자 간격, 자연 종료와 스킵, 코드 합성 시험 클립의 우선 재생과 미등록 대체 검사 통과. Validate Night Shift PASS.
 - 실제 청취와 Windows 빌드, 모든 민원 완주는 미실시. 다음은 빗소리 속에서 인터폰과 주민 음량을 청취하고 조절한다.
 
 - 작업명 · ESC 일시정지 메뉴 / 진행 중 / Unity 6000.7.1f1
 - 목표와 완료 조건 · 플레이 중 ESC를 누르면 블러 배경의 일시정지 메뉴가 열리고 계속하기 또는 메인 메뉴 이동이 된다.
-- 수정한 파일 · `Assets/Shared/PauseMenu.cs` 및 `.meta`, `Assets/World/FirstPersonGuard.cs`, `Assets/World/Scripts/Patrol.cs`, `Docs/IMPLEMENTATION_CHECKLIST.md`
+- 수정한 파일 · `Assets/Game/UI/PauseMenu.cs` 및 `.meta`, `Assets/Game/Player/FirstPersonGuard.cs`, `Assets/Game/Player/Patrol.cs`, `Docs/IMPLEMENTATION_CHECKLIST.md`
 - 마지막으로 확인한 결과 · 두 플레이어 컨트롤러에 런타임 일시정지 메뉴 부착. 블러 배경 위에 메인 메뉴와 같은 종이색 글자, 코랄 포인트, 테두리 버튼, 그림자 글자 및 비네트를 적용했다. 시간 정지와 계속하기/메인 메뉴 연결 확인. Unity 에디터 실행·Play Mode 검증은 미실시.
 - 실패·미검증 · 블러 캡처, 기존 대화/감시 화면과 입력 우선순위, 메인 메뉴 전환을 에디터에서 확인하지 않음.
 - 다음 한 가지 · MirimV4 Play Mode에서 ESC 일시정지/재개와 메인 메뉴 복귀를 확인한다.
 
 - 작업명 · 메인 메뉴 및 설정 · 2026-12-20 · 현재 체크아웃
 - 상태 · Unity 6000.7.1f1 URP Play Mode 확인 완료. Windows 독립 실행 검증 대기.
-- Assets/Scenes/MainMenu.unity, Assets/World/MainMenuController.cs. 순찰 HUD 생성 전 NightShift 비활성화, 실제 날씨 카메라 선회, 반투명 버튼과 고딕체, 붉은 강조 적용.
+- Assets/Scenes/MainMenu.unity, Assets/Game/UI/MainMenuController.cs. 순찰 HUD 생성 전 NightShift 비활성화, 실제 날씨 카메라 선회, 반투명 버튼과 고딕체, 붉은 강조 적용.
 - Assets/World/Resources/MirimNightTitle.png와 .meta는 이 세션에서 OpenAI 이미지 생성으로 직접 만든 메뉴 전용 붓글씨다. 외부 폰트 파일을 포함하지 않았다.
 - Logs/MenuBefore.png → Logs/NightTitle.png, Logs/MenuSliders.png, Logs/MenuProbe.txt. 3840×2160에서 설정, 감도 드래그, 음량, 뒤로, 시작 후 순찰 HUD 표시, 메뉴 재로드 시 감도 0.28 및 음량 68% 복원 확인. 검사 후 설정 원복. 종료 버튼으로 Play Mode 종료 확인.
 - 다음 한 가지 · Windows 빌드에서 프로세스 종료와 실제 음량 청취 확인. 이번 검증은 에디터에서 수행했다.
@@ -106,7 +115,7 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 - 배치 검사로 화면 품질과 빌드는 미검증. 다음은 통합 씬에서 실제 주민과 조명, 열쇠를 연결하고 demo를 끈 뒤 단서 가독성을 확인한다.
 
 ### 대사 시스템 초안 · 2026-12-20
-- 첨부 상황별 대사 문서의 임시안을 기준으로 `Assets/Dialogue/DialogueLine.cs`에 ScriptableObject 대사표와 `DialoguePresenter.Play(key)` 호출/UI를 추가했다. 담당자의 동행 상태 파일과 `GameSignals`는 수정하지 않았다.
+- 첨부 상황별 대사 문서의 임시안을 기준으로 `Assets/Game/UI/Dialogue/DialogueLine.cs`에 ScriptableObject 대사표와 `DialoguePresenter.Play(key)` 호출/UI를 추가했다. 담당자의 동행 상태 파일과 `GameSignals`는 수정하지 않았다.
 - 개별 대사 키의 ScriptableObject 데이터 생성, 씬 배치, 이벤트 연결, 실제 렌더/플레이는 아직 미검증이다. 대사 문서의 신규 제안은 확정 규칙으로 취급하지 않았다.
 - 다음 한 가지: 팀 통합 담당자가 원하는 이벤트 키와 완료 순서를 정한 뒤 대사표를 채우고 실제 호출부에 연결한다.
 
@@ -253,7 +262,7 @@ Cycles 경비실·접근·현관·마당 4컷 확인, 재개방 및 가동부 43
 - 6000.7.0f1 URP에서 전후 4시점 캡처(ArtSource/Metal01/Before0~3 및 After0~3.png), 재로드 후 세대문 108, 승강기 18, CCTV 금속 16그룹 확인. 누락 메시 0. Play에서 102동 1층 103호 Toggle 진행률 0→1→0, 막힘 없음. 콘솔 오류·경고 0. 지정 6000.7.1f1 빌드는 미실행. 다음 확인은 지정 버전 빌드에서 야간 반사 강도.
 
 ### 장마 메인 통합 · 플레이 검증 중단
-- Assets/Weather01 및 Assets/World/Audio01/PatrolAmbience.cs에 D08 반영. 씬·프리팹·열린 검토 창은 수정하지 않았다. Temp/MonsoonQA에서 금속 적용 씬 해시 일치, 컴파일 및 임포트 성공. 도메인 재로드 비활성으로 검증용 CheckMonsoon의 종료 콜백이 등록되지 않아 백그라운드 검증을 중지했다. UnityEditor.Search 예외도 관찰. 렌더·구역·소리·빌드 미검증. 다음은 검사 시작 전에 콜백과 시간 제한을 명시하는 것. 이전 검증 명령 그대로 재실행 금지.
+- Assets/Weather01 및 Assets/Game/Audio/PatrolAmbience.cs에 D08 반영. 씬·프리팹·열린 검토 창은 수정하지 않았다. Temp/MonsoonQA에서 금속 적용 씬 해시 일치, 컴파일 및 임포트 성공. 도메인 재로드 비활성으로 검증용 CheckMonsoon의 종료 콜백이 등록되지 않아 백그라운드 검증을 중지했다. UnityEditor.Search 예외도 관찰. 렌더·구역·소리·빌드 미검증. 다음은 검사 시작 전에 콜백과 시간 제한을 명시하는 것. 이전 검증 명령 그대로 재실행 금지.
 ### A 5단계 · 더미 주민 동행
 
 ShiftEscort가 플레이어 발자국과 주차장 경유점을 따라 CharacterController로 이동한다. 정상 주민이 3.1m 내에 있고 시야가 연결될 때 분리수거장 확인을 받는다. 차 키 민원에서 V4는 S1 계단 출구, DummyDemo는 차량 북쪽 통로에서 선행을 시작한다. 기계실 문 앞에 도착하면 AtMachineDoor 한 번, 플레이어 합류 시 선택창. 두 씬 원본 편집 없음. Unity 6000.7.1f1 Play Mode 복사본에서 정지·재출발·뒤처짐, 원격 완료 거절, 보상·교체, 선행·단일 도착·해제 통과. 더미는 반층 계단 왕복, V4는 S1 지하 진입과 열린 철문 우회 검증. NPC 몸통과 월드 충돌체 겹침 검사 포함. 로그 Logs/Stage5Escort. 에디터 Search 초기화 예외가 기록됐지만 두 검사 모두 종료 코드 0. 전체 자유 경로·Windows 빌드는 미검증. 다음은 6단계 차 키와 현장 단서다.
@@ -374,7 +383,7 @@ MirimV4의 OfficeCallBell.wav를 개발본의 최신 사용자 제공 음원으�
 - 6000.7.0f1 URP PlayWindow 저장·재로드, MainMenuPreview 실제 Play에서 기존 메시 19개와 마감 12개 확인. 추가 충돌체 0, CCTV RenderTexture 6개 생성과 화면 출력, 정면 CanSit true, 콘솔 오류 0. [실내](../ArtSource/GuardFinish01/After1.png) · [상판](../ArtSource/GuardFinish01/After2.png). 실제 E 착석·부적 구매 및 6000.7.1f1 빌드는 미검증. 다음은 메뉴부터 착석·퇴장 입력 확인.
 
 ### 경비실 책상 소품 Desk02
-- Assets/Scenes/MirimV4.unity, Assets/World/Desk02, Assets/World/Scripts/V4ShiftStations.cs 메인·MainMenuPreview 적용. 전화기·잔·무전기·부적·키보드·마우스·일지·달력·열쇠 번호표 및 102동 102호 소포. ArtSource/Desk02에서 blender -b --factory-startup -P model.py 후 Print.ps1 실행, Print.png를 Desk02에 복사. Import.cs는 UnityEngine, UnityEditor, System.Linq using을 앞에 추가해 Unity CLI script eval로 실행. Apply.cs는 기존 Desk02 적용 전 씬에서만 사용. 원본 모델·자체 인쇄물(맑은 고딕 래스터, 글꼴 파일 없음), GuardFinish01 자체 표면 재사용.
+- Assets/Scenes/MirimV4.unity, Assets/World/Desk02, Assets/Game/Interaction/V4ShiftStations.cs 메인·MainMenuPreview 적용. 전화기·잔·무전기·부적·키보드·마우스·일지·달력·열쇠 번호표 및 102동 102호 소포. ArtSource/Desk02에서 blender -b --factory-startup -P model.py 후 Print.ps1 실행, Print.png를 Desk02에 복사. Import.cs는 UnityEngine, UnityEditor, System.Linq using을 앞에 추가해 Unity CLI script eval로 실행. Apply.cs는 기존 Desk02 적용 전 씬에서만 사용. 원본 모델·자체 인쇄물(맑은 고딕 래스터, 글꼴 파일 없음), GuardFinish01 자체 표면 재사용.
 - [책상](../ArtSource/Desk02/After4.png) · [전화](../ArtSource/Desk02/After0.png) · [일지](../ArtSource/Desk02/After1.png). MainMenuPreview 6000.7.0f1 URP 도메인 리로드 중 Patrol.cs:218 참조 오류 1회. Play 재시작 후 MainMenu에서 MirimV4 비동기 로드, 장마 복귀, 콘솔 오류 0. Validate.cs로 세 곳 레이캐스트 PickupParcel/Shop/Intercom, 피드 6, 장식 충돌체 0 확인. 실제 E 거래·배달 완주와 지정 버전 빌드는 미실행. 다음은 택배 수령부터 전달까지 실제 입력 검증.
 
 ### 독립 차키 CarKey01
@@ -397,7 +406,7 @@ MainMenuController가 게임 시작 버튼에서 MirimV4 로드 완료 시 Patro
 NightShift, NightShift.CarKey, Patrol에서 기계실 대사 → 변신·R·방향키 → 결말 자막을 연결하고 일지와 연출 HUD를 보존했다. Unity 6000.7.1f1 런타임·에디터 어셈블리 컴파일 및 기존 상태 검사(별도 실행기) 통과. 원격 에셋 Git LFS 무결성 확인. 다음 검증은 MirimV4 Play Mode에서 대사부터 방향키 성공·실패까지 직접 조작하는 것이다.
 
 ### 경비실 노후 형광등 GuardLamp01
-- Assets/Weather01/PatrolWeather.cs에서 Assets/World/GuardLamp01/Resources/BoothLights.prefab을 런타임 생성. 기존 점광원 3개만 비활성, 천장 2등·천장 반사 보조광·전후 보호망 벽등. 경비실 유리 첫 재질만 광택 완화. 빗방울·씬 저장·상호작용 변경 없음.
+- Assets/Game/HorrorEvents/Environment/PatrolWeather.cs에서 Assets/World/GuardLamp01/Resources/BoothLights.prefab을 런타임 생성. 기존 점광원 3개만 비활성, 천장 2등·천장 반사 보조광·전후 보호망 벽등. 경비실 유리 첫 재질만 광택 완화. 빗방울·씬 저장·상호작용 변경 없음.
 - ArtSource/GuardLamp01/build.py를 Blender 5.3 -b --factory-startup -P 로 실행. Daylight/Tungsten PNG를 에셋 폴더에 복사 후 Import.cs를 Unity CLI script eval로 실행. 자체 형상·형광관 열화 무늬, 기존 Breaker02 도장(ambientCG PaintedMetal013 CC0) 재사용.
 - 6000.7.0f1 PC_RPAsset MirimV4 Play, Capture.cs로 [천장](../ArtSource/GuardLamp01/After3.png)·[책상](../ArtSource/GuardLamp01/After1.png)·[입구](../ArtSource/GuardLamp01/After2.png) 확인. Validate.cs로 발광 키워드와 감광·모의 소등 검증. 초기화 오류 수정 후 최종 Play 콘솔 오류 0. 저사양·지정 버전 빌드와 실제 프롤로그 전체 정전은 미확인. 다음은 지하 왕복 시 복전 확인.
 

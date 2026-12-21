@@ -66,6 +66,8 @@ public static class ShiftPlaySmoke
             {
                 case 0:
                     Check(patrol.Layout.Valid && shift.Grandmother && !PauseMenu.IsPaused);
+                    var rain = patrol.GetComponentInChildren<PatrolAmbience>().transform.Find("Outdoor rain");
+                    Check(rain && rain.GetComponent<AudioSource>() && rain.GetComponent<AudioLowPassFilter>());
                     GameSignals.OnInputLock += RecordLock;
                     GameSignals.Send(ActionId.Shop);
                     Check(inputLocked);
