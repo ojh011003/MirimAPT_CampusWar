@@ -31,8 +31,9 @@ public static class ShiftRegression
         Check(player && player.GetComponent<CharacterController>() && player.GetComponentInChildren<Camera>(), "Player");
         var doors = UnityEngine.Object.FindObjectsByType<ApartmentDoor>();
         Check(doors.Count(d=>d.kind==ApartmentDoor.Kind.Unit)==108, "Unit count");
-        Check(doors.Count(d=>d.label=="102   /   102")==1, "Delivery target");
-        Check(GameObject.Find("B1-Garage_Leaf기계실_Blue")?.GetComponent<Collider>(), "Machine door");
+        Check(player.Layout.Valid, "Patrol references");
+        Check(player.Layout.deliveryDoor.label == "102   /   102", "Delivery target");
+        Check(player.Layout.machineDoor.GetComponent<Collider>(), "Machine door");
         var light = Resources.Load<GameObject>("BoothLights");
         foreach (var child in new[] {"Weak","Steady","Porch","Rear"})
             Check(light.transform.Find(child)?.GetComponent<Renderer>(), "Booth "+child);

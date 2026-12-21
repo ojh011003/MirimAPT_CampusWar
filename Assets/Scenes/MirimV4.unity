@@ -10651,6 +10651,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6534519088689665317, guid: 3e440b381da2eb348bbcd44e4487b2b0, type: 3}
   m_PrefabInstance: {fileID: 447179503}
   m_PrefabAsset: {fileID: 0}
+--- !u!64 &447298842 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 1672646814894974685, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &447298843 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 4989976787346121591, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &447298844 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 5760887606197299102, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &447298845 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 8847948645419246765, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &447298846 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 2517645659547554854, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &447298847 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 8048108399529897252, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &447298848 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 1625144118217408580, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &447298849 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 793895465575424577, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7860b35da8ac2c488feac2b9f521a6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Mirim.World.ApartmentDoor
+--- !u!114 &447298850 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4513142960428641903, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7860b35da8ac2c488feac2b9f521a6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Mirim.World.ApartmentDoor
+--- !u!4 &447298851 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8081015021957215376, guid: 41a30b5e654a2484f9caef60bf83a824, type: 3}
+  m_PrefabInstance: {fileID: 2551309248507790559}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &448067123
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -43328,6 +43390,63 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Mirim.World.Patrol
   autoStartOpening: 0
+  layout:
+    machineDoor: {fileID: 447298851}
+    deliveryDoor: {fileID: 447298850}
+    lobby: {fileID: 447298849}
+    desk: {fileID: 447298848}
+    recycling:
+    - {fileID: 447298847}
+    - {fileID: 447298846}
+    - {fileID: 447298845}
+    - {fileID: 447298844}
+    - {fileID: 447298843}
+    - {fileID: 447298842}
+    intercom: {x: -5.369, y: 0.895, z: -22.396}
+    charms: {x: -5.828, y: 0.926, z: -22.327}
+    parcel: {x: -7.69, y: 0.98, z: -22.365}
+    journal: {x: -7.246, y: 0.855, z: -22.389}
+    deskEdge: -22.1
+    lifts:
+    - {x: -18.01, y: 0.8, z: 1.75}
+    - {x: -0.64, y: 0.8, z: 21.356}
+    - {x: 21.356, y: 0.8, z: -0.36}
+    booth: {x: -6.5, y: 0.04, z: -21.08}
+    machineInterior: {x: 1, y: -3.8, z: -19.95}
+    residentStart: {x: -6.95, y: 0, z: -16.65}
+    deliveryRoute:
+    - {x: -6.5, y: 0, z: -18.8}
+    - {x: -6.5, y: 0, z: 14.5}
+    - {x: 0, y: 0, z: 14.5}
+    - {x: 0, y: 0, z: 16}
+    - {x: 0, y: 0.8, z: 18.5}
+    - {x: 0, y: 0.8, z: 19.85}
+    - {x: -10.8, y: 0.8, z: 19.85}
+    recyclingRoute:
+    - {x: -6.5, y: 0, z: -18.8}
+    - {x: 4.7, y: 0, z: -18.8}
+    - {x: 4.7, y: 0, z: -20.25}
+    garageRoute:
+    - {x: 4.7, y: 0, z: -18.8}
+    - {x: 7.5, y: 0, z: -18.8}
+    - {x: 7.5, y: 0, z: -14}
+    - {x: 11.96, y: 0, z: -14}
+    - {x: 11.96, y: -1.9, z: -21.05}
+    - {x: 13.64, y: -1.9, z: -21.05}
+    - {x: 13.64, y: -3.8, z: -14.5}
+    - {x: 12.4, y: -3.8, z: -14.5}
+    - {x: 12.4, y: -3.8, z: -15.6}
+    - {x: 8.2, y: -3.8, z: -15.6}
+    - {x: 1, y: -3.8, z: -15.85}
+    openingRoute:
+    - {x: -6.5, y: 0, z: -19.2}
+    - {x: -6.5, y: 0, z: -13.8}
+    - {x: 11.96, y: 0, z: -13.8}
+    - {x: 11.96, y: 0, z: -16.8}
+    - {x: 11.96, y: -1.9, z: -21.1}
+    - {x: 13.64, y: -1.9, z: -21.1}
+    - {x: 13.64, y: -3.8, z: -16.6}
+    - {x: 13.64, y: -3.8, z: -14.49}
 --- !u!143 &1803273726
 CharacterController:
   m_ObjectHideFlags: 0

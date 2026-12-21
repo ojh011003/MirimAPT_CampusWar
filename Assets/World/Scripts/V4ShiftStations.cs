@@ -14,8 +14,11 @@ namespace Mirim.World
 
         public Transform Intercom => intercom.transform;
 
-        public V4ShiftStations(Scene scene)
+        readonly PatrolLayout layout;
+
+        public V4ShiftStations(Scene scene, PatrolLayout layout)
         {
+            this.layout = layout;
             props = new GameObject("Shift world objects");
             SceneManager.MoveGameObjectToScene(props, scene);
             Collider Target(string name, Vector3 center, Vector3 size)
@@ -27,9 +30,9 @@ namespace Mirim.World
                 box.size = size;
                 return box;
             }
-            intercom = Target("Intercom", new Vector3(-5.369f,.895f,-22.396f), new Vector3(.32f,.18f,.31f));
-            charms = Target("Charm stand", new Vector3(-5.828f,.926f,-22.327f), new Vector3(.248f,.232f,.172f));
-            parcel = DeskProp("Parcel", new Vector3(-7.69f,.98f,-22.365f),
+            intercom = Target("Intercom", layout.intercom, new Vector3(.32f,.18f,.31f));
+            charms = Target("Charm stand", layout.charms, new Vector3(.248f,.232f,.172f));
+            parcel = DeskProp("Parcel", layout.parcel,
                 new Vector3(.346f,.34f,.30f), new Color(.63f,.44f,.24f));
             // Bounds in V4 world metres. Keep the passage between the two exercise
             // stations clear. Their bars and pedals are spread across art meshes.
@@ -77,11 +80,11 @@ namespace Mirim.World
             if (hit.collider == parcel) return ActionId.PickupParcel;
             if (!hit.collider) return null;
             if (hit.collider == charms) return ActionId.Shop;
-            if (hit.collider.name == "Ground-Guard_Solid_Wood" && hit.point.z < -22.1f)
+            if (hit.collider == layout.desk && hit.point.z < layout.deskEdge)
                 return ActionId.DeskPurchase;
-            if (door && door.label == "102   /   102" && stage == ShiftStage.DeliverParcel)
+            if (door && door == layout.deliveryDoor && stage == ShiftStage.DeliverParcel)
                 return ActionId.Deliver;
-            if (hit.collider.name.StartsWith("Ground-Recycling_Solid_", System.StringComparison.Ordinal))
+            if (System.Array.IndexOf(layout.recycling, hit.collider) >= 0)
                 return ActionId.CheckDoor;
             return null;
         }

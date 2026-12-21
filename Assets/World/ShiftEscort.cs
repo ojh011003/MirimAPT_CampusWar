@@ -149,29 +149,16 @@ public sealed class ShiftEscort : MonoBehaviour
             capsule.GetComponent<Collider>().enabled = false;
             Destroy(capsule.GetComponent<Collider>());
             new GameObject("ArtMount").transform.SetParent(actor,false);
-            // Between the streetlamp and the guard office entrance.
-            start = new Vector3(-6.95f,0,-16.65f);
-            delivery.AddRange(new[] {
-                new Vector3(-6.5f,0,-18.8f), new Vector3(-6.5f,0,14.5f),
-                new Vector3(0,0,14.5f), new Vector3(0,0,16),
-                new Vector3(0,.8f,18.5f), new Vector3(0,.8f,19.85f),
-                new Vector3(-10.8f,.8f,19.85f)
-            });
-            route.Add(new Vector3(-6.5f,0,-18.8f));
-            route.Add(new Vector3(4.7f,0,-18.8f));
-            route.Add(new Vector3(4.7f,0,-20.25f));
-            recycling = route.Count-1;
-            route.AddRange(new[] {
-                new Vector3(4.7f,0,-18.8f), new Vector3(7.5f,0,-18.8f), new Vector3(7.5f,0,-14),
-                new Vector3(11.96f,0,-14), new Vector3(11.96f,-1.9f,-21.05f),
-                new Vector3(13.64f,-1.9f,-21.05f), new Vector3(13.64f,-3.8f,-14.5f),
-                new Vector3(12.4f,-3.8f,-14.5f), new Vector3(12.4f,-3.8f,-15.6f),
-                new Vector3(8.2f,-3.8f,-15.6f), new Vector3(1,-3.8f,-15.85f)
-            });
-            parking = route.Count-2;
-            inside = new Vector3(1,-3.8f,-19.95f);
-            roomInterior = new Bounds(inside,new Vector3(6,1.5f,5.1f));
-            door = GameObject.Find("B1-Garage_Leaf기계실_Blue")?.transform;
+            var sceneLayout = patrol.Layout;
+            start = sceneLayout.residentStart;
+            delivery.AddRange(sceneLayout.deliveryRoute);
+            route.AddRange(sceneLayout.recyclingRoute);
+            recycling = route.Count - 1;
+            route.AddRange(sceneLayout.garageRoute);
+            parking = route.Count - 2;
+            inside = sceneLayout.machineInterior;
+            roomInterior = new Bounds(inside, new Vector3(6, 1.5f, 5.1f));
+            door = sceneLayout.machineDoor;
         }
         if(door) closedRotation=door.rotation;
         float nearest=float.PositiveInfinity;

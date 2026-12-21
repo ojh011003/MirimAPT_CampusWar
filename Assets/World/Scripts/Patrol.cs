@@ -6,9 +6,9 @@ namespace Mirim.World
     [RequireComponent(typeof(CharacterController))]
     public sealed partial class Patrol : MonoBehaviour
     {
-        static readonly Vector3[] Lifts = {
-            new(-18.01f,.8f,1.75f), new(-.64f,.8f,21.356f), new(21.356f,.8f,-.36f)
-        };
+        [SerializeField] PatrolLayout layout = new PatrolLayout();
+        public PatrolLayout Layout => layout;
+        Vector3[] Lifts => layout.lifts;
         static readonly Key[] Digits = {
             Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6
         };
@@ -39,18 +39,11 @@ namespace Mirim.World
             if (!TryGetComponent<PauseMenu>(out _)) gameObject.AddComponent<PauseMenu>();
             if (!TryGetComponent(out shift)) shift = gameObject.AddComponent<NightShift>();
             shift.DeliveryGoal = "할머니를 따라가 102동 102호 현관에 택배를 놓으세요.";
-            stations = new V4ShiftStations(gameObject.scene);
+            stations = new V4ShiftStations(gameObject.scene, layout);
             shift.SetOfficeBell(stations.Intercom);
             feeds = FindAnyObjectByType<PatrolFeeds>();
             PrepareJournal();
-            foreach (var candidate in FindObjectsByType<ApartmentDoor>(FindObjectsSortMode.None))
-            {
-                if (candidate.gameObject.scene == gameObject.scene && candidate.kind == ApartmentDoor.Kind.Lobby && candidate.name == "Lobby 102")
-                {
-                    parcelLobby = candidate;
-                    break;
-                }
-            }
+            parcelLobby = layout.lobby;
             motor = GetComponent<CharacterController>();
             steps = new PatrolSteps(transform);
             if (!TryGetComponent<GuardAppearance>(out _)) gameObject.AddComponent<GuardAppearance>();

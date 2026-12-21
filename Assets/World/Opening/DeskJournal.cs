@@ -18,7 +18,7 @@ namespace Mirim.World
             var target = new GameObject("전직자의 일지");
             target.transform.SetParent(feeds.transform, false);
             // Centre and dimensions of the teal ledger in Station.fbx.
-            target.transform.position = new Vector3(-7.246f, .855f, -22.389f);
+            target.transform.position = layout.journal;
             target.transform.rotation = Quaternion.Euler(0,-1.43f,0);
             var box = target.AddComponent<BoxCollider>();
             box.size = new Vector3(.524f,.020f,.355f);

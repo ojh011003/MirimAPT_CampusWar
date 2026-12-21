@@ -17,12 +17,8 @@ namespace Mirim.World
         Vector3 aimPoint, launch;
         Quaternion turnFrom;
         bool savedLight;
-        static readonly Vector3 Booth = new(-6.5f,.04f,-21.08f);
-        static readonly Vector3[] PathToB1 = {
-            new(-6.5f,0,-19.2f), new(-6.5f,0,-13.8f), new(11.96f,0,-13.8f),
-            new(11.96f,0,-16.8f),new(11.96f,-1.9f,-21.1f),new(13.64f,-1.9f,-21.1f),
-            new(13.64f,-3.8f,-16.6f),new(13.64f,-3.8f,-14.49f)
-        };
+        Vector3 Booth => layout.booth;
+        Vector3[] PathToB1 => layout.openingRoute;
 
         void Next(Beat next) { beat=next; elapsed=0; lost=0; }
         void BeginOpening()
