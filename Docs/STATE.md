@@ -396,3 +396,5 @@ MirimV4 기계실 반응 복원 · 모델 전환 뒤 1초 이내 R, 이어서 2�
 
 ### MirimV4 일지·택배·대화 안내와 일시정지 정렬
 NightShift와 Patrol의 한국어 안내 세 곳을 수정했다. PauseMenu는 표시 중인 버튼 수에 맞춰 제목과 버튼 묶음을 화면 중앙에 배치한다. 소스 확인, 다음은 게임 뷰에서 ESC 메뉴와 안내 문구 확인이다.
+
+2026-12-20 로비 BGM · MainMenuController와 PatrolAmbience가 NightPatrolMusic으로 야간 순찰을 공유한다. Unity 6000.7.1f1 PC_RPAsset Play에서 MirimV4 → MainMenu → MirimV4 전환 시 동일한 소스 1개와 리스너 1개, 음악 음량 1.0, 96초 루프의 위치 91.43 → 4.16 → 11.93초를 확인했다. 로비 실청과 독립 빌드는 미검증. 별도로 GuardLamp.cs 89행 LateUpdate에서 NullReferenceException 반복을 관찰했다. 다음은 조명 초기화 실패 여부 확인.

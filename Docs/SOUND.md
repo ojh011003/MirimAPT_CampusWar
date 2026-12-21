@@ -95,10 +95,12 @@ V3는 경비실 내부용으로 유지한다. [야외 전용 60초 루프](../Ar
 [96초 스테레오 루프](../ArtSource/Audio01/night_patrol.wav). 레 저음 위로 반음씩 하강하는 짧은 건반 동기를 남긴다. 비·효과음은 별도다. 직접 작곡하고 코드로 현과 건반, 잔향까지 합성했다. 외부 음원·샘플 없음. 프로젝트 루트에서 기존 Python 환경으로 `python -B ArtSource/Audio01/night_patrol.py` 실행. build.py의 선택적 반복 출력 사용. 48kHz 24비트, RMS −34dBFS. 순찰 중에는 낮게 깔고 주민의 발걸음이 들리는지 확인한다.
 
 ## MirimV4 Unity 재생
-Patrol.Awake에서 1인칭 카메라에 PatrolAmbience를 연결한다. Assets/World/Audio01/Resources/MirimAmbience에 RainOutdoor, RainV3, night_patrol을 각각 OutdoorRain, GuardRain, NightPatrol로 복사했다. 세 소스는 Vorbis 품질 0.85 스트리밍, 동일 DSP 시점으로 시작한다. Rain Level 0.75, Music Level 1.0 (원본 음량). 경비실 문턱 앞뒤 45cm에서 선형 혼합하며 지하에서는 비가 사라진다. 다른 지상 구역은 야외와 동일하다. 장마 별도 검토본은 Monsoon이 비 두 종류를 이미 재생하므로 통합할 때 빗소리 중복을 피한다.
+Assets/World/Audio01/Resources/MirimAmbience에 RainOutdoor, RainV3, night_patrol을 각각 OutdoorRain, GuardRain, NightPatrol로 복사했다. 세 소스는 Vorbis 품질 0.85 스트리밍을 사용한다. MainMenuController와 PatrolAmbience는 NightPatrolMusic을 통해 같은 2D 음악 소스 하나를 공유한다. MainMenu와 MirimV4를 오갈 때 재생 위치를 유지하고 Music Level 1.0에 전체 음량 설정을 적용한다.
+
+Patrol.Awake에서 1인칭 카메라에 PatrolAmbience를 연결한다. 두 빗소리는 같은 DSP 시점에 시작한다. Rain Level 0.75로 경비실 문턱 앞뒤 45cm에서 선형 혼합하며 지하에서는 비가 사라진다. 다른 지상 구역은 야외와 동일하다. 장마 별도 검토본은 Monsoon이 비 두 종류를 이미 재생하므로 통합할 때 빗소리 중복을 피한다.
 
 ### 장마 통합 이후
-MirimV4에서 Monsoon이 PatrolAmbience.SetWeather로 처마·복도·세대·계단의 차폐와 옥상 강도를 전달한다. 야외 빗소리만 별도 자식에서 저역 통과 필터를 적용해 음악과 경비실 비에는 영향을 주지 않는다. F8을 끄면 비만 사라진다. 기존 3개 루프와 DSP 동기화를 그대로 사용한다.
+MirimV4에서 Monsoon이 PatrolAmbience.SetWeather로 처마·복도·세대·계단의 차폐와 옥상 강도를 전달한다. 야외 빗소리만 별도 자식에서 저역 통과 필터를 적용해 음악과 경비실 비에는 영향을 주지 않는다. F8을 끄면 비만 사라진다.
 
 ## 1번 프롤로그 · 배전함과 돌진
 [7.9초 시청용 믹스](../ArtSource/Audio01/OpeningPreview.wav)는 플레이 대기 구간을 줄이고 기존 암전 충격은 제외한 예시다. [효과음 연결](../Assets/World/Opening/OpeningAudio.cs)은 배전함과 주민, 돌진하는 괴물의 서로 다른 위치에서 재생한다.
