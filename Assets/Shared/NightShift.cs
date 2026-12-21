@@ -126,10 +126,13 @@ public sealed partial class NightShift : MonoBehaviour
         if (active && active != this) { enabled=false; return; }
         active=this;
         GameSignals.OnAction+=Handle;
+        if (escort) escort.RevealRequested += BeginScare;
     }
     private void Start()
     {
         if(!TryGetComponent(out escort)) escort=gameObject.AddComponent<ShiftEscort>();
+        escort.RevealRequested -= BeginScare;
+        escort.RevealRequested += BeginScare;
         if (!bell)
         {
             foreach (var station in FindObjectsByType<MirimAPT.World.WorldInteraction>())
@@ -146,6 +149,7 @@ public sealed partial class NightShift : MonoBehaviour
     private void OnDisable()
     {
         GameSignals.OnAction-=Handle;
+        if (escort) escort.RevealRequested -= BeginScare;
         if (active!=this) return;
         EndScare();
         if (bell) bell.Stop();
@@ -364,7 +368,7 @@ public sealed partial class NightShift : MonoBehaviour
         Show(Page.Result);
     }
 
-    internal void BeginScare(Transform actor, Transform mount, System.Func<Animator> reveal)
+    private void BeginScare(Transform actor, Transform mount, System.Func<Animator> reveal)
     {
         scare = new MachineRoomScare(State,ui,GetComponentInChildren<Camera>(),actor,mount,reveal,ShowCaption);
     }

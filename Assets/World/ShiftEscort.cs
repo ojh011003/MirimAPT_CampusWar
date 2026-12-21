@@ -17,8 +17,8 @@ public sealed class ShiftEscort : MonoBehaviour
     Bounds roomInterior;
     ShiftClues clues;
     Mirim.World.Patrol patrol;
-    Light roomLight;
-    Quaternion closedRotation;
+    MachineRoomFixtures room;
+    internal event System.Action<Transform, Transform, System.Func<Animator>> RevealRequested;
     public bool ReadyInside => PlayerInside && (motion==Motion.Inside || motion==Motion.Entering && roomInterior.Contains(actor.position));
     public bool OnCarRoute => mission==Mission.CarKey && waypoint>recycling+1;
     public bool NearGarage => OnCarRoute && actor.position.y<=route[parking].y+.6f;
@@ -38,25 +38,14 @@ public sealed class ShiftEscort : MonoBehaviour
 
     public void CloseRoom()
     {
-        if(door) door.rotation=closedRotation;
+        room.Close();
         clues.PlayLatch();
-        if(roomLight) StartCoroutine(FlickerRoom());
+        StartCoroutine(room.FlickerRoom());
     }
 
-    System.Collections.IEnumerator FlickerRoom()
-    {
-        float initial=roomLight.intensity;
-        for(int i=0;i<2;i++)
-        {
-            roomLight.intensity=initial*.08f;
-            yield return new WaitForSecondsRealtime(.12f);
-            roomLight.intensity=initial;
-            yield return new WaitForSecondsRealtime(.2f);
-        }
-    }
     public bool InParking => motion == Motion.Parking;
     public bool PlayerInside => roomInterior.Contains(transform.position);
-    Transform actor, mount, door;
+    Transform actor, mount;
     GameObject dummy, monsterDummy, model;
     CharacterController player, body;
     Transform secondResident;
@@ -111,6 +100,7 @@ public sealed class ShiftEscort : MonoBehaviour
         patrol = GetComponent<Mirim.World.Patrol>();
         var layout = GetComponentInParent<DummyDemoLayout>();
         Vector3 start;
+        Transform door;
         if (layout)
         {
             var root = layout.transform;
@@ -160,15 +150,7 @@ public sealed class ShiftEscort : MonoBehaviour
             roomInterior = new Bounds(inside, new Vector3(6, 1.5f, 5.1f));
             door = sceneLayout.machineDoor;
         }
-        if(door) closedRotation=door.rotation;
-        float nearest=float.PositiveInfinity;
-        foreach(var lamp in FindObjectsByType<Light>(FindObjectsSortMode.None))
-        {
-            float gap=(lamp.transform.position-inside).sqrMagnitude;
-            if(lamp.type!=LightType.Point || lamp.gameObject.scene!=gameObject.scene || gap>=nearest) continue;
-            roomLight=lamp;
-            nearest=gap;
-        }
+        room = new MachineRoomFixtures(gameObject.scene, door, inside);
         mount = actor.Find("ArtMount");
         dummy = actor.Find("DummyVisual").gameObject;
         actor.position = start;
@@ -279,7 +261,7 @@ public sealed class ShiftEscort : MonoBehaviour
                 break;
             case Cue.OpenDoor:
                 if (motion != Motion.Door) break;
-                if (door) door.rotation = Quaternion.AngleAxis(90,Vector3.up)*door.rotation;
+                room.Open();
                 motion = Motion.Entering;
                 break;
             case Cue.Reveal:
@@ -288,7 +270,7 @@ public sealed class ShiftEscort : MonoBehaviour
                 if (motion != Motion.Inside) break;
                 motion = Motion.Revealed;
                 Face(transform.position,360);
-                GetComponent<NightShift>().BeginScare(actor,mount,RevealMonster);
+                RevealRequested?.Invoke(actor, mount, RevealMonster);
                 break;
             case Cue.Exorcised:
             case Cue.Dismiss:
