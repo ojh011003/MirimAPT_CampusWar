@@ -207,7 +207,7 @@ namespace Mirim.World
             {
                 o.Restore();
                 Place(Booth,Quaternion.Euler(0,210,0));
-                pitch=28;eye.localRotation=Quaternion.Euler(pitch,0,0);
+                movement.SetPitch(28);
                 Next(Beat.Wake);
             }
             else if(beat==Beat.Wake && elapsed>2.8f) EndOpening();
