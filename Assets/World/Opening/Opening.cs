@@ -68,7 +68,7 @@ namespace Mirim.World
 
         bool OpeningInput(Keyboard keys)
         {
-            if(opening==null && (autoStartOpening && !started || keys.digit1Key.wasPressedThisFrame || keys.numpad1Key.wasPressedThisFrame))
+            if(opening==null && (autoStartOpening && !started || PreviewShortcuts.StartOpening(keys)))
                 BeginOpening();
             if(opening==null) return false;
             var o=opening;
@@ -77,7 +77,7 @@ namespace Mirim.World
             if(beat<Beat.Blackout)o.Adapt(eye.position.y);
             UpdateTrails();
             var p=transform.position;
-            if(keys.backspaceKey.wasPressedThisFrame || p.y < -6.5f)
+            if(PreviewShortcuts.StopOpening(keys) || p.y < -6.5f)
             {
                 Place(Booth,Quaternion.identity);
                 EndOpening();

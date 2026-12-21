@@ -10695,7 +10695,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d7860b35da8ac2c488feac2b9f521a6b, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Mirim.World.ApartmentDoor
 --- !u!114 &447298850 stripped
 MonoBehaviour:
@@ -10706,7 +10706,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d7860b35da8ac2c488feac2b9f521a6b, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Mirim.World.ApartmentDoor
 --- !u!4 &447298851 stripped
 Transform:

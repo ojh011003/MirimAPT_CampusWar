@@ -24,7 +24,7 @@ namespace Mirim.Atmosphere {
     Apply(true);
  }
  void LateUpdate(){
-   if(Keyboard.current!=null && Keyboard.current.f8Key.wasPressedThisFrame)enabledLook=!enabledLook;
+   if(PreviewShortcuts.ToggleWeather(Keyboard.current))enabledLook=!enabledLook;
    Apply(false);
  }
  public void Apply(bool snap){
